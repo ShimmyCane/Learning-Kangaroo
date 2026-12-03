@@ -1,6 +1,6 @@
 # Learning Kangaroo — brief (for Claude)
 
-**What it is:** Math Kangaroo-style worksheets (our own questions), two tracks (Joey younger, Roo older), one sheet = two pages = four questions. Folder `learning-kangaroo/` inside the Felix-Maze repo, self-contained.
+**What it is:** Math Kangaroo-style worksheets (our own questions), two tracks (Joey younger, Roo older) in three subjects (Math, English, Chinese; the home page has a folder per subject), one sheet = two pages = four questions. Folder `learning-kangaroo/` inside the Felix-Maze repo, self-contained.
 
 **State (2026-11-09, round 1):**
 - 6 worksheets / 24 questions in `data/questions.js`; `tools/check_sheets.js` passes; answer letters A3 B5 C6 D6 E4.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@500;600;700&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
 <title>Learning Kangaroo Print in Bulk</title>
 <style>
@@ -13,6 +13,7 @@
   .pair h3 { font: 22px var(--hand); margin: 0 0 6px; }
   .pair .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .pair img { width: 100%; aspect-ratio: 8.5 / 11; border: 2px solid #eee4cc; border-radius: 8px; background: #fff; }
+  .grp { margin: 10px 0 14px; } .grphead { display: flex; align-items: center; gap: 10px; font: 26px var(--hand); }
   .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 </style>
 </head>
@@ -38,6 +39,8 @@
 </main>
 <script src="js/kangaroo.js"></script>
 <script src="data/questions.js"></script>
+<script src="data/questions-english.js"></script>
+<script src="data/questions-chinese.js"></script>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 <script src="js/bank.js"></script>
@@ -50,7 +53,10 @@
     let copies = store.get("lkg.copies", 1), flip = store.get("lkg.flip", "long");
     const list = () => BANK.sheets(view).filter(s => chosen.has(s.code) && !APP.isFlagged(s.code));
     function render() {
-      document.getElementById("pick").innerHTML = BANK.sheets(view).map(s => `<button class="tag${chosen.has(s.code) ? " on" : ""}" data-code="${s.code}" type="button"${APP.isFlagged(s.code) ? " disabled" : ""}>${APP.isFlagged(s.code) ? "🚩 " : ""}${esc(LKG.TRACKS[s.code[0]].name)} ${s.code.slice(1)} · ${esc(s.title)}</button>`).join("");
+      document.getElementById("pick").innerHTML = BANK.bySubject(BANK.sheets(view)).map(g => {
+        const all = g.sheets.every(s => chosen.has(s.code) || APP.isFlagged(s.code));
+        return `<div class="grp"><div class="grphead"><b>${g.info.icon} ${esc(g.info.name)}</b> <button class="tag" data-subject="${g.key}" type="button">${all ? "Clear" : "Select all"}</button></div><div class="tags">` + g.sheets.map(s => `<button class="tag${chosen.has(s.code) ? " on" : ""}" data-code="${s.code}" type="button"${APP.isFlagged(s.code) ? " disabled" : ""}>${APP.isFlagged(s.code) ? "🚩 " : ""}${esc(BANK.trackName(s))} ${s.code.replace(/^[A-Z]+/, "")} · ${esc(s.title)}</button>`).join("") + "</div></div>";
+      }).join("");
       document.getElementById("copies").innerHTML = [1, 2, 3].map(n => `<button class="tag${copies === n ? " on" : ""}" data-copies="${n}" type="button">${n}</button>`).join("");
       document.querySelectorAll("input[name=flip]").forEach(x => { x.checked = x.value === flip; });
       const l = list();
@@ -64,7 +70,10 @@
         APP.lazyThumb(a, s.code + "/1", () => LKG.page(s, 1), 300); APP.lazyThumb(b, s.code + "/2", () => LKG.page(s, 2), 300);
       });
     }
-    document.getElementById("pick").addEventListener("click", e => { const b = e.target.closest("[data-code]"); if (!b) return; chosen.has(b.dataset.code) ? chosen.delete(b.dataset.code) : chosen.add(b.dataset.code); store.set(packKey, [...chosen]); render(); });
+    document.getElementById("pick").addEventListener("click", e => {
+      const g = e.target.closest("[data-subject]");
+      if (g) { const mine = BANK.sheets(view).filter(s => BANK.subjectOf(s) === g.dataset.subject && !APP.isFlagged(s.code)), on = mine.every(s => chosen.has(s.code)); mine.forEach(s => on ? chosen.delete(s.code) : chosen.add(s.code)); store.set(packKey, [...chosen]); render(); return; }
+      const b = e.target.closest("[data-code]"); if (!b) return; chosen.has(b.dataset.code) ? chosen.delete(b.dataset.code) : chosen.add(b.dataset.code); store.set(packKey, [...chosen]); render(); });
     document.getElementById("copies").addEventListener("click", e => { const b = e.target.closest("[data-copies]"); if (!b) return; copies = +b.dataset.copies; store.set("lkg.copies", copies); render(); });
     document.querySelectorAll("input[name=flip]").forEach(x => x.addEventListener("change", () => { flip = x.value; store.set("lkg.flip", flip); render(); }));
     document.getElementById("print").addEventListener("click", () => {

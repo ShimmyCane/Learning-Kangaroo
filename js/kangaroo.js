@@ -16,11 +16,26 @@
   const circle = (x, y, r, o = {}) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${o.fill || "none"}" stroke="${o.c || INK}" stroke-width="${o.w == null ? 4 : o.w}"/>`;
   const ell = (x, y, rx, ry, o = {}) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}" fill="${o.fill || "none"}" stroke="${o.c || INK}" stroke-width="${o.w || 4}"/>`;
   const rect = (x, y, w, h, o = {}) => `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="${o.rx || 0}" fill="${o.fill || "none"}" stroke="${o.c || INK}" stroke-width="${o.w || 4}"${o.dash ? ` stroke-dasharray="${o.dash}"` : ""}/>`;
+  const CJK = /[\u2e80-\u9fff\u3000-\u303f\uff00-\uffef]/;               // Chinese characters and full-width punctuation
+  const CJK_ONE = /^[\u2e80-\u9fff\u3000-\u303f\uff00-\uffef]$/;
+  const CJK_FONTS = ", 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif";
   function text(x, y, s, o = {}) {
-    const fam = o.font === "hand" ? "'Patrick Hand', 'Comic Sans MS', cursive" : "Quicksand, Arial, sans-serif";
+    const fam = (o.font === "hand" ? "'Patrick Hand', 'Comic Sans MS', cursive" : "Quicksand, Arial, sans-serif") + (CJK.test(s) ? CJK_FONTS : "");
     return `<text x="${f(x)}" y="${f(y)}" text-anchor="${o.anchor || "start"}" font-family="${fam}" font-size="${o.size || 26}" font-weight="${o.weight || 600}" fill="${o.fill || INK}">${esc(s)}</text>`;
   }
+  function wrapCjk(s, max) {   // a Chinese character counts as 2; lines can break between any two characters
+    const out = []; let line = "", w = 0;
+    for (const u of String(s).match(/[\u2e80-\u9fff\u3000-\u303f\uff00-\uffef]|[^\s\u2e80-\u9fff\u3000-\u303f\uff00-\uffef]+|\s+/g) || []) {
+      const blank = /^\s+$/.test(u), uw = CJK_ONE.test(u) ? 2 : u.length;
+      if (line && !blank && w + uw > max) { out.push(line.trim()); line = ""; w = 0; }
+      if (blank && !line) continue;
+      line += u; w += uw;
+    }
+    if (line.trim()) out.push(line.trim());
+    return out;
+  }
   function wrap(s, max) {
+    if (CJK.test(s)) return wrapCjk(s, max);
     const out = []; let line = "";
     for (const w of String(s).split(" ")) { if ((line + " " + w).trim().length > max) { out.push(line.trim()); line = w; } else line += " " + w; }
     if (line.trim()) out.push(line.trim());
@@ -96,6 +111,13 @@
 
   // ---------- question pictures: art.kind → drawing inside the box (x, y, w, h) ----------
   const ART = {
+    // big text for language questions: lines is a list of strings or {t, size, fill}; the block is centred
+    bigtext({ lines, size = 54 }, x, y, w, h) {
+      const L = lines.map(l => (typeof l === "string" ? { t: l } : l)), step = L.map(l => (l.size || size) * 1.2);
+      const total = step.reduce((a, b) => a + b, 0); let cy = y + h / 2 - total / 2, o = "";
+      L.forEach((l, i) => { const sz = l.size || size; cy += step[i]; o += text(x + w / 2, cy - sz * 0.22, l.t, { size: sz, anchor: "middle", weight: l.weight || 700, fill: l.fill || INK }); });
+      return o;
+    },
     tree({ n }, x, y, w, h) { const cx = x + w / 2; let o = rect(cx - 16, y + h - 80, 32, 80, { w: 4 }) + `<path d="M${cx - 150} ${y + h - 80} Q${cx - 170} ${y + 10} ${cx} ${y + 6} Q${cx + 170} ${y + 10} ${cx + 150} ${y + h - 80} Z" fill="none" stroke="${INK}" stroke-width="4"/>`; const spots = [[-90, 50], [-30, 35], [40, 45], [100, 60], [-60, 100], [10, 95], [80, 110], [-110, 120], [-10, 140]]; for (let i = 0; i < n; i++) o += apple(cx + spots[i][0], y + spots[i][1]); return o; },
     sequence({ items, blanks = 1 }, x, y, w, h) { const n = items.length + blanks, gap = Math.min(110, w / n), x0 = x + w / 2 - gap * (n - 1) / 2; let o = ""; items.forEach((k, i) => { o += typeof k === "number" ? dots(k, x0 + i * gap, y + h / 2, 7, 20) : shape(k, x0 + i * gap, y + h / 2, 36); }); for (let j = 0; j < blanks; j++) { const cx = x0 + (items.length + j) * gap; o += rect(cx - 42, y + h / 2 - 42, 84, 84, { rx: 10, dash: "9 7" }) + text(cx, y + h / 2 + 16, "?", { size: 46, anchor: "middle", weight: 700 }); } return o; },
     roos({ heights }, x, y, w, h) { const gap = w / heights.length; return heights.map((ht, i) => kangaroo(x + gap * (i + 0.5) - 6, y + h - 34, ht * 1.7, LETTERS[i])).join("") + path([[x + 10, y + h - 34], [x + w - 10, y + h - 34]], { w: 3, c: GREY }); },
@@ -123,6 +145,7 @@
     if (c && typeof c === "object" && c.dots) return dots(c.dots, x + w / 2, y + h / 2, 7, 20);
     if (c && typeof c === "object" && c.see) return text(x + w / 2, y + h / 2 + 10, "(" + c.see + ")", { size: 22, anchor: "middle", fill: "#555" });
     const s = String(c);
+    if (CJK.test(s)) { const n = [...s].length; return text(x + w / 2, y + h / 2 + 12, s, { size: n > 4 ? 20 : n === 4 ? 26 : n === 3 ? 34 : 42, anchor: "middle", weight: 700 }); }
     return text(x + w / 2, y + h / 2 + (s.length > 6 ? 8 : 14), s, { size: s.length > 9 ? 19 : s.length > 6 ? 23 : 40, anchor: "middle", weight: 700 });
   }
 
@@ -144,17 +167,34 @@
     return o;
   }
 
-  const TRACKS = { J: { name: "Joey", about: "kindergarten: counting, shapes, patterns" }, R: { name: "Roo", about: "grade 2: number sense, logic, shapes" }, W: { name: "Wallaby", about: "grade 3: multi-step logic and counting" }, F: { name: "Flyer", about: "grade 4: sums, time and constraints" }, B: { name: "Boomer", about: "grade 5: puzzles that need a plan" } };
+  const TRACKS = {
+    J: { name: "Joey", subject: "math", about: "kindergarten: counting, shapes, patterns" },
+    R: { name: "Roo", subject: "math", about: "grade 2: number sense, logic, shapes" },
+    W: { name: "Wallaby", subject: "math", about: "grade 3: multi-step logic and counting" },
+    F: { name: "Flyer", subject: "math", about: "grade 4: sums, time and constraints" },
+    B: { name: "Boomer", subject: "math", about: "grade 5: puzzles that need a plan" },
+    EJ: { name: "Joey", subject: "english", about: "kindergarten: sounds, words, simple grammar" },
+    ER: { name: "Roo", subject: "english", about: "grade 2: spelling, grammar, reading" },
+    CJ: { name: "Joey", subject: "chinese", about: "kindergarten: first characters, numbers, simple sentences" },
+    CR: { name: "Roo", subject: "chinese", about: "grade 2: radicals, measure words, grammar, reading" }
+  };
+  const SUBJECTS = {
+    math: { name: "Math", icon: "🔢", about: "counting, shapes, logic and number puzzles", footer: "our own questions in the Math Kangaroo style" },
+    english: { name: "English", icon: "🔤", about: "sounds, spelling, grammar and reading", footer: "our own questions, Kangaroo format" },
+    chinese: { name: "Chinese", icon: "🈶", about: "characters, words, grammar and reading (simplified, with pinyin)", footer: "our own questions, Kangaroo format" }
+  };
+  // a worksheet's track key is its code without the number: J20 -> J, EJ1 -> EJ
+  const trackOf = sheet => sheet.code.replace(/[0-9]+$/, "");
   const codeOf = s => "LK-" + s.code;
   // page = 1 (front: questions 1–2) or 2 (back: questions 3–4)
   function page(sheet, n) {
     const qs = sheet.questions.slice((n - 1) * 2, n * 2);
-    const code = codeOf(sheet), track = TRACKS[sheet.code[0]];
-    const footer = `${NAME} #${code} · page ${n} of 2 · ${track.name} track · our own questions in the Math Kangaroo style`;
+    const code = codeOf(sheet), track = TRACKS[trackOf(sheet)], subject = SUBJECTS[track.subject];
+    const footer = `${NAME} #${code} · page ${n} of 2 · ${track.name} track · ${subject.footer}`;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="8.5in" height="11in">
 <rect width="${W}" height="${H}" fill="#fff"/>
 ${text(60, 58, NAME + " #" + code + (n === 1 ? " · front" : " · back"), { size: 22, weight: 700 })}${text(790, 58, "Name ____________", { size: 24, anchor: "end", font: "hand", weight: 400 })}
-${kangaroo(82, 140, 62)}${text(124, 120, track.name + " · " + sheet.title, { size: 42, font: "hand", weight: 400 })}
+${kangaroo(82, 140, 62)}${text(124, 120, track.name + " · " + (track.subject === "math" ? "" : subject.name + " · ") + sheet.title, { size: 42, font: "hand", weight: 400 })}
 ${text(124, 150, n === 1 ? "Circle the letter of your answer. Use the space to think!" : "Two more. You can do it!", { size: 22, fill: "#333", weight: 600 })}
 ${question(qs[0], (n - 1) * 2 + 1, 175, 600)}
 ${question(qs[1], (n - 1) * 2 + 2, 620, 1040)}
@@ -163,5 +203,5 @@ ${text(425, 1076, footer, { size: 17, anchor: "middle", fill: "#333" })}
   }
   const pages = sheet => [page(sheet, 1), page(sheet, 2)];
 
-  root.LKG = { W, H, NAME, LETTERS, TRACKS, codeOf, page, pages, ART, draw: { path, circle, ell, rect, text, wrap, kangaroo, esc, INK, GREY, LIGHT } };
+  root.LKG = { W, H, NAME, LETTERS, TRACKS, SUBJECTS, trackOf, codeOf, page, pages, ART, draw: { path, circle, ell, rect, text, wrap, kangaroo, esc, INK, GREY, LIGHT } };
 })(typeof window !== "undefined" ? window : globalThis);

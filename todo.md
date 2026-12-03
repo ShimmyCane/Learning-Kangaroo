@@ -1,5 +1,13 @@
 # Learning Kangaroo — To-do
 
+## Subjects (2026-12-03)
+
+- [x] English (EJ1–3 Joey, ER1–3 Roo) and Chinese (CJ1–3 Joey, CR1–3 Roo) worksheets, 24 questions each subject, hints written
+- [x] Home page in subject folders (closed at first, remembered, search); bulk print and answers grouped by subject
+- [ ] Review the language questions with a parent: is simplified Chinese right, and are the levels right?
+- [ ] Print one English and one Chinese sheet and try them
+- [ ] Decide whether the Math footer wording ("Math Kangaroo style") needs a note on the language sheets
+
 ## Done (round 1)
 
 - [x] Project set up with the Index start-project steps

@@ -8,12 +8,12 @@
     "g4": "Grade 4 (Flyer)",
     "g5": "Grade 5 (Boomer)"
   },
-  "_codes": "Track letter then a number: J = Joey, R = Roo, W = Wallaby (grade 3), F = Flyer (grade 4), B = Boomer (grade 5). Never reuse a code or an id; retire a replaced question with retired: true.",
+  "_codes": "Track letters then a number. Math: J = Joey, R = Roo, W = Wallaby (grade 3), F = Flyer (grade 4), B = Boomer (grade 5). English: EJ = Joey, ER = Roo. Chinese: CJ = Joey, CR = Roo (simplified, with pinyin). English and Chinese sheets live in data/questions-english.js and data/questions-chinese.js. Never reuse a code or an id; retire a replaced question with retired: true.",
   "_points": "3 = one step, 4 = two steps or a careful look, 5 = a trick or a pattern. A sheet has two 3s, one 4 and one 5, or one 3, two 4s and one 5.",
   "_choices": "Exactly 5 different choices. Each is a number, a word, or one of: {\"shape\": \"triangle\"}, {\"dots\": 6}, {\"see\": \"C\"} (for kangaroos or flowers labelled A–E in the picture).",
   "_answer": "The letter A–E of the correct choice. Spread the letters across a sheet.",
   "_calc": "The worked-out answer as a number or the exact text of the correct choice. tools/check_sheets.js checks that the letter's choice matches it, so the answer is proven, not guessed.",
-  "_art": "A picture kind from js/kangaroo.js (see format.html for the list), or null for text only. With a picture the question text is at most 3 lines; without one, up to 7 lines. The picture must help the child but not give the answer away.",
+  "_art": "A picture kind from js/kangaroo.js (see format.html for the list), or null for text only. For language questions, bigtext shows words or a short passage: { kind: \"bigtext\", lines: [\"text\", { t: \"smaller\", size: 24 }] }. Choices may also be { see: \"A\" } with the options written in the picture. With a picture the question text is at most 3 lines; without one, up to 7 lines. The picture must help the child but not give the answer away.",
   "sheets": [
     {
       "code": "J99",

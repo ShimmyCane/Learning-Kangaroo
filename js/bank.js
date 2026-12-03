@@ -17,6 +17,13 @@
   const viewOf = param => (param === "archive" || VIEWS[param] || LEVELS[param]) ? param : "current";
   const find = code => every().find(s => s.code === String(code || "").toUpperCase().replace(/^LK-/, "")) || null;
   const REASONS = [["good", "👍 Good"], ["wrong", "❌ An answer is wrong"], ["hard", "😣 Too hard"], ["easy", "😴 Too easy"], ["unclear", "🤔 Hard to understand"], ["ugly", "🎨 Picture is unclear"], ["other", "📝 Something else"]];
-  const WHO = { J: "younger", R: "older", W: "older", F: "older", B: "older" };
-  root.BANK = { sheets, find, viewOf, LEVELS, REASONS, WHO };
+  // who a worksheet counts for: Joey tracks are the younger child, all the others the older
+  const WHO = { J: "younger", R: "older", W: "older", F: "older", B: "older", EJ: "younger", ER: "older", CJ: "younger", CR: "older" };
+  const trackOf = s => root.LKG.trackOf(s);
+  const trackName = s => root.LKG.TRACKS[trackOf(s)].name;
+  const whoOf = s => WHO[trackOf(s)];
+  const subjectOf = s => root.LKG.TRACKS[trackOf(s)].subject;
+  // the subjects in the order they are shown, each with its worksheets (empty subjects left out)
+  const bySubject = list => Object.keys(root.LKG.SUBJECTS).map(k => ({ key: k, info: root.LKG.SUBJECTS[k], sheets: list.filter(s => subjectOf(s) === k) })).filter(g => g.sheets.length);
+  root.BANK = { sheets, find, viewOf, LEVELS, REASONS, WHO, trackOf, trackName, whoOf, subjectOf, bySubject };
 })(window);
