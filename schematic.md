@@ -26,6 +26,8 @@ The home page groups worksheets into subject folders, closed at first and rememb
 | English | EJ1–EJ3: sounds, rhymes, word meanings, simple grammar | ER1–ER3: spelling, grammar, short reading | `data/questions-english.js` |
 | Chinese | CJ1–CJ3: first characters, numbers, greetings | CR1–CR3: radicals, measure words, short reading | `data/questions-chinese.js` |
 
+**Higher tiers** (English and Chinese): Wallaby (grade 3), Flyer (grade 4), Boomer (grade 5), Euro (grade 6), ten worksheets each, easiest question first and a reading or logic question last. Chinese prompts mix English and Chinese; pinyin is given at Wallaby and Flyer and mostly dropped at Boomer and Euro, where poems, idioms and joining words appear.
+
 Chinese is **simplified characters with pinyin**. The language sheets use the same format (one picture or passage, five choices A–E, 3 / 4 / 4 / 5 points). A passage or a list of words goes in the `bigtext` picture. Subject and track come from `LKG.TRACKS` and `LKG.trackOf(sheet)` in `js/kangaroo.js`.
 
 ## The look

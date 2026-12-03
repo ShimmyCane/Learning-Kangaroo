@@ -32,7 +32,7 @@
     <li><b>Five different choices</b>. Make wrong choices believable: the usual slips (counting one twice, off by one, adding instead of taking away).</li>
     <li><b>The answer letter</b> is A–E. <code>calc</code> is the worked-out answer; the checker proves the letter's choice equals it.</li>
     <li><b>A picture</b> from the list below, or <code>null</code> for text only. It helps but does not give the answer away (show one jump, not all of them).</li>
-    <li><b>Level</b>: <code>k</code> Joey (kindergarten), <code>g2</code> Roo (grade 2), <code>g3</code> Wallaby (grade 3), <code>g4</code> Flyer (grade 4), <code>g5</code> Boomer (grade 5). <code>tk</code> is the archive; do not add to it.</li>
+    <li><b>Level</b>: <code>k</code> Joey (kindergarten), <code>g2</code> Roo (grade 2), <code>g3</code> Wallaby (grade 3), <code>g4</code> Flyer (grade 4), <code>g5</code> Boomer (grade 5), <code>g6</code> Euro (grade 6, English and Chinese only). <code>tk</code> is the archive; do not add to it.</li>
     <li><b>Codes and ids</b>: code = track letter + number (<code>J4</code>, <code>R7</code>, <code>W1</code>, <code>F2</code>, <code>B3</code>). Question id = code + "-" + 1 to 4. Never reuse one. Retire a replaced question with <code>retired: true</code>.</li>
     <li><b>No answers or hints on the kids' pages</b>. The <code>why</code> line is for the answer key only.</li>
     <li><b>No names or ages of the children</b>. Kip, Bo and Pip are our kangaroos.</li>
@@ -79,9 +79,10 @@
     "g2": "Grade 2 (Roo)",
     "g3": "Grade 3 (Wallaby)",
     "g4": "Grade 4 (Flyer)",
-    "g5": "Grade 5 (Boomer)"
+    "g5": "Grade 5 (Boomer)",
+    "g6": "Grade 6 (Euro, English and Chinese only)"
   },
-  "_codes": "Track letters then a number. Math: J = Joey, R = Roo, W = Wallaby (grade 3), F = Flyer (grade 4), B = Boomer (grade 5). English: EJ = Joey, ER = Roo. Chinese: CJ = Joey, CR = Roo (simplified, with pinyin). English and Chinese sheets live in data/questions-english.js and data/questions-chinese.js. Never reuse a code or an id; retire a replaced question with retired: true.",
+  "_codes": "Track letters then a number. Math: J = Joey, R = Roo, W = Wallaby (grade 3), F = Flyer (grade 4), B = Boomer (grade 5). English: EJ = Joey, ER = Roo, EW = Wallaby (grade 3), EF = Flyer (grade 4), EB = Boomer (grade 5), EU = Euro (grade 6). Chinese: CJ = Joey, CR = Roo, CW, CF, CB, CU for the same four higher tiers (simplified, with pinyin). English and Chinese sheets live in data/questions-english.js, data/questions-chinese.js and the higher tiers in data/questions-english-2.js and data/questions-chinese-2.js. Never reuse a code or an id; retire a replaced question with retired: true.",
   "_points": "3 = one step, 4 = two steps or a careful look, 5 = a trick or a pattern. A sheet has two 3s, one 4 and one 5, or one 3, two 4s and one 5.",
   "_choices": "Exactly 5 different choices. Each is a number, a word, or one of: {\"shape\": \"triangle\"}, {\"dots\": 6}, {\"see\": \"C\"} (for kangaroos or flowers labelled A–E in the picture).",
   "_answer": "The letter A–E of the correct choice. Spread the letters across a sheet.",

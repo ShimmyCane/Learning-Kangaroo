@@ -4,8 +4,8 @@
    with ?level=archive, still printable and markable, never on the home page. */
 (function (root) {
   "use strict";
-  const LEVELS = { tk: "TK and younger", k: "Kindergarten", g2: "Grade 2", g3: "Grade 3", g4: "Grade 4", g5: "Grade 5" };
-  const CURRENT = ["k", "g2", "g3", "g4", "g5"];
+  const LEVELS = { tk: "TK and younger", k: "Kindergarten", g2: "Grade 2", g3: "Grade 3", g4: "Grade 4", g5: "Grade 5", g6: "Grade 6" };
+  const CURRENT = ["k", "g2", "g3", "g4", "g5", "g6"];
   const VIEWS = { current: CURRENT, all: Object.keys(LEVELS) };
   const every = () => root.LKG_SHEETS || [];
   // sheets(view): "current" (default), "archive" (retired sheets), "all", or one level such as "k"
@@ -18,7 +18,7 @@
   const find = code => every().find(s => s.code === String(code || "").toUpperCase().replace(/^LK-/, "")) || null;
   const REASONS = [["good", "👍 Good"], ["wrong", "❌ An answer is wrong"], ["hard", "😣 Too hard"], ["easy", "😴 Too easy"], ["unclear", "🤔 Hard to understand"], ["ugly", "🎨 Picture is unclear"], ["other", "📝 Something else"]];
   // who a worksheet counts for: Joey tracks are the younger child, all the others the older
-  const WHO = { J: "younger", R: "older", W: "older", F: "older", B: "older", EJ: "younger", ER: "older", CJ: "younger", CR: "older" };
+  const WHO = { J: "younger", R: "older", W: "older", F: "older", B: "older", EJ: "younger", ER: "older", CJ: "younger", CR: "older", EW: "older", EF: "older", EB: "older", EU: "older", CW: "older", CF: "older", CB: "older", CU: "older" };
   const trackOf = s => root.LKG.trackOf(s);
   const trackName = s => root.LKG.TRACKS[trackOf(s)].name;
   const whoOf = s => WHO[trackOf(s)];

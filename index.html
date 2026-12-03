@@ -66,6 +66,8 @@
 <script src="data/questions.js"></script>
 <script src="data/questions-english.js"></script>
 <script src="data/questions-chinese.js"></script>
+<script src="data/questions-english-2.js"></script>
+<script src="data/questions-chinese-2.js"></script>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 <script src="js/bank.js"></script>
@@ -87,7 +89,7 @@
         document.getElementById("answersLink").href = "answers.html" + q;
         document.getElementById("levelNote").textContent = view === "archive"
           ? "Archived worksheets: earlier sets, kept for reference. Printing and results still work. Back to the current ones: 🏠 Home in ⚙️ Settings."
-          : "Open a subject, then pick Joey (kindergarten) or Roo (grade 2). Older math sets (Wallaby, Flyer, Boomer) are inside Math. Retired sets are in ⚙️ Settings → 🗄️ Archive.";
+          : "Open a subject, then pick Joey (kindergarten) or Roo (grade 2). The higher tiers (Wallaby grade 3, Flyer 4, Boomer 5, Euro 6) are folded inside each subject. Retired sets are in ⚙️ Settings → 🗄️ Archive.";
         document.getElementById("count").textContent = all.length + " worksheets · " + all.length * 4 + " questions";
         const groups = BANK.bySubject(all), shown = all.filter(hit);
         const box = document.getElementById("tracks"); box.innerHTML = "";

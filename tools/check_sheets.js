@@ -10,7 +10,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto");
 const dir = path.join(__dirname, "..");
 const ctx = { console }; ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
-for (const f of ["js/kangaroo.js", "data/questions.js", "data/questions-english.js", "data/questions-chinese.js", "data/hints.js"]) vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), ctx, { filename: f });
+for (const f of ["js/kangaroo.js", "data/questions.js", "data/questions-english.js", "data/questions-chinese.js", "data/questions-english-2.js", "data/questions-chinese-2.js", "data/hints.js"]) vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), ctx, { filename: f });
 const { LKG, LKG_SHEETS } = ctx;
 const FP = path.join(__dirname, "fingerprints.json");
 const fps = fs.existsSync(FP) ? JSON.parse(fs.readFileSync(FP, "utf8")) : {};

@@ -1,6 +1,6 @@
 # Learning Kangaroo — Claude Code pointer
 
-Purpose: Math Kangaroo-style worksheets for the kids, our own questions, two tracks (Joey = younger, Roo = older), in three subjects: Math, English and Chinese (simplified, with pinyin). The home page groups them in subject folders. Codes: math J/R/W/F/B, English EJ/ER, Chinese CJ/CR; data in `data/questions.js`, `data/questions-english.js`, `data/questions-chinese.js`. One worksheet = one sheet of paper, two-sided, two questions a page. Lives inside the Felix Maze repo for now; self-contained so it can move to its own repo later.
+Purpose: Math Kangaroo-style worksheets for the kids, our own questions, two tracks (Joey = younger, Roo = older), in three subjects: Math, English and Chinese (simplified, with pinyin). The home page groups them in subject folders. Codes: math J/R/W/F/B; English EJ/ER then EW/EF/EB/EU (grades 3–6); Chinese CJ/CR then CW/CF/CB/CU; data in `data/questions.js`, `data/questions-english.js`, `data/questions-chinese.js` and the higher tiers in `data/questions-english-2.js`, `data/questions-chinese-2.js`. One worksheet = one sheet of paper, two-sided, two questions a page. Lives inside the Felix Maze repo for now; self-contained so it can move to its own repo later.
 
 - Design: `schematic.md` · Process (write → check → review → print): `process.md` · Quality check: `qc.md` · Goals: `todo.md`
 - Q&A history: `convo/` (never compact; start a new version instead)

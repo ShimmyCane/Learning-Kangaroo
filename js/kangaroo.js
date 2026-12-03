@@ -214,6 +214,14 @@
     B: { name: "Boomer", subject: "math", about: "grade 5: puzzles that need a plan" },
     EJ: { name: "Joey", subject: "english", about: "kindergarten: sounds, words, simple grammar" },
     ER: { name: "Roo", subject: "english", about: "grade 2: spelling, grammar, reading" },
+    EW: { name: "Wallaby", subject: "english", about: "grade 3: word families, grammar, short reading" },
+    EF: { name: "Flyer", subject: "english", about: "grade 4: tenses, prefixes, reading for meaning" },
+    EB: { name: "Boomer", subject: "english", about: "grade 5: clauses, figures of speech, longer reading" },
+    EU: { name: "Euro", subject: "english", about: "grade 6: punctuation, word roots, tone, logic" },
+    CW: { name: "Wallaby", subject: "chinese", about: "grade 3: characters, opposites, measure words, short reading" },
+    CF: { name: "Flyer", subject: "chinese", about: "grade 4: radicals, grammar words, many-sounding characters" },
+    CB: { name: "Boomer", subject: "chinese", about: "grade 5: poems, idioms, joining words, reading without pinyin" },
+    CU: { name: "Euro", subject: "chinese", about: "grade 6: poets, idiom stories, figures of speech, longer reading" },
     CJ: { name: "Joey", subject: "chinese", about: "kindergarten: first characters, numbers, simple sentences" },
     CR: { name: "Roo", subject: "chinese", about: "grade 2: radicals, measure words, grammar, reading" }
   };

@@ -4,6 +4,8 @@
 
 - [x] English (EJ1–3 Joey, ER1–3 Roo) and Chinese (CJ1–3 Joey, CR1–3 Roo) worksheets, 24 questions each subject, hints written
 - [x] Home page in subject folders (closed at first, remembered, search); bulk print and answers grouped by subject
+- [x] Four higher tiers for English and Chinese (Wallaby, Flyer, Boomer, Euro: 10 sheets each, 80 sheets, 320 questions)
+- [ ] Review the higher-tier language questions with a parent (I wrote the Chinese myself; check characters, pinyin and levels)
 - [ ] Review the language questions with a parent: is simplified Chinese right, and are the levels right?
 - [ ] Print one English and one Chinese sheet and try them
 - [ ] Decide whether the Math footer wording ("Math Kangaroo style") needs a note on the language sheets
