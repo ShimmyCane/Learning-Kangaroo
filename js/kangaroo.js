@@ -21,7 +21,10 @@
   const CJK_FONTS = ", 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif";
   function text(x, y, s, o = {}) {
     const fam = (o.font === "hand" ? "'Patrick Hand', 'Comic Sans MS', cursive" : "Quicksand, Arial, sans-serif") + (CJK.test(s) ? CJK_FONTS : "");
-    return `<text x="${f(x)}" y="${f(y)}" text-anchor="${o.anchor || "start"}" font-family="${fam}" font-size="${o.size || 26}" font-weight="${o.weight || 600}" fill="${o.fill || INK}">${esc(s)}</text>`;
+    // Chinese characters are drawn bigger than the words around them (they need the room to be read); o.cjkScale = 1 turns this off
+    const sc = o.cjkScale || 1.4, size = o.size || 26;
+    const body = CJK.test(s) && sc !== 1 ? String(s).split(/([\u2e80-\u9fff\u3000-\u303f\uff00-\uffef]+)/).filter(Boolean).map(r => CJK.test(r) ? `<tspan font-size="${f(size * sc)}">${esc(r)}</tspan>` : esc(r)).join("") : esc(s);
+    return `<text x="${f(x)}" y="${f(y)}" text-anchor="${o.anchor || "start"}" font-family="${fam}" font-size="${size}" font-weight="${o.weight || 600}" fill="${o.fill || INK}">${body}</text>`;
   }
   function wrapCjk(s, max) {   // a Chinese character counts as 2; lines can break between any two characters
     const out = []; let line = "", w = 0;
@@ -115,7 +118,7 @@
     bigtext({ lines, size = 54 }, x, y, w, h) {
       const L = lines.map(l => (typeof l === "string" ? { t: l } : l)), step = L.map(l => (l.size || size) * 1.2);
       const total = step.reduce((a, b) => a + b, 0); let cy = y + h / 2 - total / 2, o = "";
-      L.forEach((l, i) => { const sz = l.size || size; cy += step[i]; o += text(x + w / 2, cy - sz * 0.22, l.t, { size: sz, anchor: "middle", weight: l.weight || 700, fill: l.fill || INK }); });
+      L.forEach((l, i) => { const sz = l.size || size; cy += step[i]; o += text(x + w / 2, cy - sz * 0.22, l.t, { size: sz, anchor: "middle", weight: l.weight || 700, fill: l.fill || INK, cjkScale: 1 }); });
       return o;
     },
     tree({ n }, x, y, w, h) { const cx = x + w / 2; let o = rect(cx - 16, y + h - 80, 32, 80, { w: 4 }) + `<path d="M${cx - 150} ${y + h - 80} Q${cx - 170} ${y + 10} ${cx} ${y + 6} Q${cx + 170} ${y + 10} ${cx + 150} ${y + h - 80} Z" fill="none" stroke="${INK}" stroke-width="4"/>`; const spots = [[-90, 50], [-30, 35], [40, 45], [100, 60], [-60, 100], [10, 95], [80, 110], [-110, 120], [-10, 140]]; for (let i = 0; i < n; i++) o += apple(cx + spots[i][0], y + spots[i][1]); return o; },
@@ -145,7 +148,7 @@
     if (c && typeof c === "object" && c.dots) return dots(c.dots, x + w / 2, y + h / 2, 7, 20);
     if (c && typeof c === "object" && c.see) return text(x + w / 2, y + h / 2 + 10, "(" + c.see + ")", { size: 22, anchor: "middle", fill: "#555" });
     const s = String(c);
-    if (CJK.test(s)) { const n = [...s].length; return text(x + w / 2, y + h / 2 + 12, s, { size: n > 4 ? 20 : n === 4 ? 26 : n === 3 ? 34 : 42, anchor: "middle", weight: 700 }); }
+    if (CJK.test(s)) { const n = [...s].length; return text(x + w / 2, y + h / 2 + 12, s, { size: n > 5 ? 20 : n === 5 ? 24 : n === 4 ? 32 : n === 3 ? 40 : 50, anchor: "middle", weight: 700, cjkScale: 1 }); }
     return text(x + w / 2, y + h / 2 + (s.length > 6 ? 8 : 14), s, { size: s.length > 9 ? 19 : s.length > 6 ? 23 : 40, anchor: "middle", weight: 700 });
   }
 
