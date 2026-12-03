@@ -12,15 +12,50 @@
   const deg = a => a * Math.PI / 180;
 
   // ---------- drawing ----------
-  const path = (pts, o = {}) => `<path d="M${pts.map(p => f(p[0]) + " " + f(p[1])).join(" L")}${o.close ? " Z" : ""}" fill="${o.fill || "none"}" stroke="${o.c || INK}" stroke-width="${o.w || 4}" stroke-linecap="round" stroke-linejoin="round"${o.dash ? ` stroke-dasharray="${o.dash}"` : ""}/>`;
-  const circle = (x, y, r, o = {}) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${o.fill || "none"}" stroke="${o.c || INK}" stroke-width="${o.w == null ? 4 : o.w}"/>`;
-  const ell = (x, y, rx, ry, o = {}) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}" fill="${o.fill || "none"}" stroke="${o.c || INK}" stroke-width="${o.w || 4}"/>`;
-  const rect = (x, y, w, h, o = {}) => `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="${o.rx || 0}" fill="${o.fill || "none"}" stroke="${o.c || INK}" stroke-width="${o.w || 4}"${o.dash ? ` stroke-dasharray="${o.dash}"` : ""}/>`;
+  // ---------- hand-drawn look ----------
+  // Every line is drawn twice, a little off, with a gentle wobble, like a pencil outline gone over again.
+  // The wobble is a smooth wave with a random phase from a fixed seed (reset per page), so a page always draws the same.
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const wave = (amt) => { const p1 = rnd() * 6.3, p2 = rnd() * 6.3, k1 = 28 + rnd() * 20, k2 = 11 + rnd() * 8; return s => amt * (0.7 * Math.sin(s / k1 + p1) + 0.5 * Math.sin(s / k2 + p2)); };
+  // a list of points, cut into short pieces and pushed sideways by the wobble
+  function sketchPts(pts, closed, amt) {
+    const n = pts.length, segs = closed ? n : n - 1, wv = wave(amt), out = []; let run = 0;
+    for (let i = 0; i < segs; i++) {
+      const a = pts[i], b = pts[(i + 1) % n], len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = Math.max(1, Math.round(len / 12)), nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len;
+      for (let j = 0; j < k; j++) { const t = j / k, d = wv(run + len * t); out.push([a[0] + (b[0] - a[0]) * t + nx * d, a[1] + (b[1] - a[1]) * t + ny * d]); }
+      run += len;
+    }
+    if (!closed) out.push([pts[n - 1][0] + (rnd() - 0.5) * amt, pts[n - 1][1] + (rnd() - 0.5) * amt]);
+    return out;
+  }
+  const dOf = (pts, closed) => "M" + pts.map(p => f(p[0]) + " " + f(p[1])).join(" L") + (closed ? " Z" : "");
+  function sketch(pts, closed, o = {}) {
+    const w = o.w == null ? 4 : o.w, c = o.c || INK, amt = Math.min(1.6, 0.5 + w * 0.22);
+    let out = `<path d="${dOf(sketchPts(pts, closed, amt), closed)}" fill="${o.fill || "none"}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${o.dash ? ` stroke-dasharray="${o.dash}"` : ""}/>`;
+    if (!o.dash && w >= 2.5) out += `<path d="${dOf(sketchPts(pts, closed, amt * 1.3), closed)}" fill="none" stroke="${c}" stroke-width="${f(w * 0.45)}" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>`;
+    return out;
+  }
+  const path = (pts, o = {}) => sketch(pts, !!o.close, o);
+  const ellPts = (x, y, rx, ry, rot = 0) => { const n = Math.max(18, Math.round((rx + ry) / 3)), r = deg(rot), out = []; for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, px = Math.cos(a) * rx, py = Math.sin(a) * ry; out.push([x + px * Math.cos(r) - py * Math.sin(r), y + px * Math.sin(r) + py * Math.cos(r)]); } return out; };
+  const ell = (x, y, rx, ry, o = {}) => sketch(ellPts(x, y, rx, ry), true, o);
+  const circle = (x, y, r, o = {}) => sketch(ellPts(x, y, r, r), true, Object.assign({ w: 4 }, o));
+  const quad = (p0, c, p1, steps = 14) => { const out = []; for (let i = 0; i <= steps; i++) { const t = i / steps, u = 1 - t; out.push([u * u * p0[0] + 2 * u * t * c[0] + t * t * p1[0], u * u * p0[1] + 2 * u * t * c[1] + t * t * p1[1]]); } return out; };
+  function roundRectPts(x, y, w, h, r) {
+    const out = [], arc = (cx, cy, a0) => { for (let i = 0; i <= 5; i++) { const a = deg(a0 + i * 18); out.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } };
+    if (!r) return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+    arc(x + w - r, y + r, -90); arc(x + w - r, y + h - r, 0); arc(x + r, y + h - r, 90); arc(x + r, y + r, 180);
+    return out;
+  }
+  // o.marker keeps an invisible plain rectangle where an answer box is, so tools/overlay can find it
+  const rect = (x, y, w, h, o = {}) => sketch(roundRectPts(x, y, w, h, o.rx || 0), true, o) + (o.marker ? `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="${o.rx || 0}" fill="none" stroke="none"/>` : "");
   const CJK = /[\u2e80-\u9fff\u3000-\u303f\uff00-\uffef]/;               // Chinese characters and full-width punctuation
   const CJK_ONE = /^[\u2e80-\u9fff\u3000-\u303f\uff00-\uffef]$/;
-  const CJK_FONTS = ", 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif";
+  // Chinese is set in a kai (regular-script) face: the shapes of handwriting, as in school textbooks. See research/chinese-fonts.md.
+  const LATIN_FONTS = "'Playpen Sans', 'Segoe Print', 'Bradley Hand', 'Chalkboard SE', 'Noto Sans', sans-serif";
+  const CJK_FONTS = ", 'LXGW WenKai', 'Kaiti SC', 'STKaiti', 'KaiTi', 'Noto Sans SC', 'WenQuanYi Zen Hei', sans-serif";
   function text(x, y, s, o = {}) {
-    const fam = (o.font === "hand" ? "'Patrick Hand', 'Comic Sans MS', cursive" : "Quicksand, Arial, sans-serif") + (CJK.test(s) ? CJK_FONTS : "");
+    const fam = LATIN_FONTS.replace(/, sans-serif$/, "") + (CJK.test(s) ? CJK_FONTS : ", sans-serif");
     // Chinese characters are drawn bigger than the words around them (they need the room to be read); o.cjkScale = 1 turns this off
     const sc = o.cjkScale || 1.4, size = o.size || 26;
     const body = CJK.test(s) && sc !== 1 ? String(s).split(/([\u2e80-\u9fff\u3000-\u303f\uff00-\uffef]+)/).filter(Boolean).map(r => CJK.test(r) ? `<tspan font-size="${f(size * sc)}">${esc(r)}</tspan>` : esc(r)).join("") : esc(s);
@@ -29,7 +64,7 @@
   function wrapCjk(s, max) {   // a Chinese character counts as 2; lines can break between any two characters
     const out = []; let line = "", w = 0;
     for (const u of String(s).match(/[\u2e80-\u9fff\u3000-\u303f\uff00-\uffef]|[^\s\u2e80-\u9fff\u3000-\u303f\uff00-\uffef]+|\s+/g) || []) {
-      const blank = /^\s+$/.test(u), uw = CJK_ONE.test(u) ? 2 : u.length;
+      const blank = /^\s+$/.test(u), uw = CJK_ONE.test(u) ? 2.3 : u.length;
       if (line && !blank && w + uw > max) { out.push(line.trim()); line = ""; w = 0; }
       if (blank && !line) continue;
       line += u; w += uw;
@@ -49,7 +84,7 @@
   function kangaroo(x, y, s, label) {   // Kip: our own simple kangaroo, facing right, feet on y, about s tall
     const k = s / 100, w = Math.max(2.5, 3.6 * Math.min(1, k * 1.4));
     const P = (px, py) => [x + (px - 30) * k, y - 100 * k + py * k];
-    const E = (px, py, rx, ry, rot) => { const [cx, cy] = P(px, py); return `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx * k)}" ry="${f(ry * k)}" transform="rotate(${rot} ${f(cx)} ${f(cy)})" fill="#fff" stroke="${INK}" stroke-width="${w}"/>`; };
+    const E = (px, py, rx, ry, rot) => { const [cx, cy] = P(px, py); return sketch(ellPts(cx, cy, rx * k, ry * k, rot), true, { fill: "#fff", w }); };
     let o = path([P(28, 72), P(-14, 99), P(30, 88)], { w, close: true, fill: "#fff" })   // tail
       + E(52, 13, 3.5, 10, -12) + E(58, 13, 3.5, 10, 8)                                // ears
       + E(42, 60, 19, 29, -14)                                                          // body
@@ -62,8 +97,8 @@
     return o;
   }
   const apple = (x, y, r = 16) => circle(x, y, r, { w: 3.5 }) + path([[x, y - r], [x + 3, y - r - 9]], { w: 3 });
-  const ball = (x, y, r = 22) => circle(x, y, r) + path([[x - r, y], [x + r, y]], { w: 3 }) + `<path d="M${f(x)} ${f(y - r)} Q${f(x + r * 0.7)} ${f(y)} ${f(x)} ${f(y + r)}" fill="none" stroke="${INK}" stroke-width="3"/>`;
-  const cupcake = (x, y, crossed) => path([[x - 22, y - 4], [x - 16, y + 26], [x + 16, y + 26], [x + 22, y - 4]], { close: true, w: 3.5 }) + `<path d="M${x - 24} ${y - 4} Q${x - 24} ${y - 30} ${x} ${y - 30} Q${x + 24} ${y - 30} ${x + 24} ${y - 4} Z" fill="none" stroke="${INK}" stroke-width="3.5"/>` + circle(x, y - 34, 5, { w: 3 }) + (crossed ? path([[x - 30, y - 40], [x + 30, y + 32]], { w: 5 }) + path([[x + 30, y - 40], [x - 30, y + 32]], { w: 5 }) : "");
+  const ball = (x, y, r = 22) => circle(x, y, r) + path([[x - r, y], [x + r, y]], { w: 3 }) + sketch(quad([x, y - r], [x + r * 0.7, y], [x, y + r], 10), false, { w: 3 });
+  const cupcake = (x, y, crossed) => path([[x - 22, y - 4], [x - 16, y + 26], [x + 16, y + 26], [x + 22, y - 4]], { close: true, w: 3.5 }) + sketch(quad([x - 24, y - 4], [x - 24, y - 30], [x, y - 30], 8).concat(quad([x, y - 30], [x + 24, y - 30], [x + 24, y - 4], 8)), true, { w: 3.5 }) + circle(x, y - 34, 5, { w: 3 }) + (crossed ? path([[x - 30, y - 40], [x + 30, y + 32]], { w: 5 }) + path([[x + 30, y - 40], [x - 30, y + 32]], { w: 5 }) : "");
   const coin = (x, y) => circle(x, y, 20, { w: 3.5 }) + circle(x, y, 13, { w: 2 });
   function shape(kind, x, y, r) {
     const poly = pts => path(pts.map(([a, b]) => [x + a * r, y + b * r]), { close: true });
@@ -101,7 +136,7 @@
   function numberLine(x0, x1, y, max, jumps = [], kip = 0) {
     const step = (x1 - x0) / max; let o = path([[x0 - 10, y], [x1 + 10, y]], { w: 4 });
     for (let i = 0; i <= max; i++) o += path([[x0 + i * step, y - 10], [x0 + i * step, y + 10]], { w: 3 }) + text(x0 + i * step, y + 38, String(i), { size: 22, anchor: "middle", weight: 700 });
-    for (const [a, b] of jumps) { const xa = x0 + a * step, xb = x0 + b * step, top = y - 22 - Math.abs(b - a) * 12; o += `<path d="M${f(xa)} ${y - 14} Q${f((xa + xb) / 2)} ${f(top - 20)} ${f(xb)} ${y - 14}" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="8 6"/>` + path([[xb - 6, y - 26], [xb, y - 14], [xb + 7, y - 25]], { w: 3 }); }
+    for (const [a, b] of jumps) { const xa = x0 + a * step, xb = x0 + b * step, top = y - 22 - Math.abs(b - a) * 12; o += sketch(quad([xa, y - 14], [(xa + xb) / 2, top - 20], [xb, y - 14], 16), false, { w: 3, dash: "8 6" }) + path([[xb - 6, y - 26], [xb, y - 14], [xb + 7, y - 25]], { w: 3 }); }
     return o + kangaroo(x0 + kip * step, y - 16, 60);
   }
   const cube = (x, y, s = 44) => rect(x - s / 2, y - s / 2, s, s, { w: 3.5 }) + path([[x - s / 2, y - s / 2], [x - s / 4, y - s * 0.8], [x + s * 0.75, y - s * 0.8], [x + s / 2, y - s / 2]], { w: 3.5 }) + path([[x + s * 0.75, y - s * 0.8], [x + s * 0.75, y + s * 0.2], [x + s / 2, y + s / 2]], { w: 3.5 });
@@ -121,7 +156,7 @@
       L.forEach((l, i) => { const sz = l.size || size; cy += step[i]; o += text(x + w / 2, cy - sz * 0.22, l.t, { size: sz, anchor: "middle", weight: l.weight || 700, fill: l.fill || INK, cjkScale: 1 }); });
       return o;
     },
-    tree({ n }, x, y, w, h) { const cx = x + w / 2; let o = rect(cx - 16, y + h - 80, 32, 80, { w: 4 }) + `<path d="M${cx - 150} ${y + h - 80} Q${cx - 170} ${y + 10} ${cx} ${y + 6} Q${cx + 170} ${y + 10} ${cx + 150} ${y + h - 80} Z" fill="none" stroke="${INK}" stroke-width="4"/>`; const spots = [[-90, 50], [-30, 35], [40, 45], [100, 60], [-60, 100], [10, 95], [80, 110], [-110, 120], [-10, 140]]; for (let i = 0; i < n; i++) o += apple(cx + spots[i][0], y + spots[i][1]); return o; },
+    tree({ n }, x, y, w, h) { const cx = x + w / 2; let o = rect(cx - 16, y + h - 80, 32, 80, { w: 4 }) + sketch(quad([cx - 150, y + h - 80], [cx - 170, y + 10], [cx, y + 6], 14).concat(quad([cx, y + 6], [cx + 170, y + 10], [cx + 150, y + h - 80], 14)), true, { w: 4 }); const spots = [[-90, 50], [-30, 35], [40, 45], [100, 60], [-60, 100], [10, 95], [80, 110], [-110, 120], [-10, 140]]; for (let i = 0; i < n; i++) o += apple(cx + spots[i][0], y + spots[i][1]); return o; },
     sequence({ items, blanks = 1 }, x, y, w, h) { const n = items.length + blanks, gap = Math.min(110, w / n), x0 = x + w / 2 - gap * (n - 1) / 2; let o = ""; items.forEach((k, i) => { o += typeof k === "number" ? dots(k, x0 + i * gap, y + h / 2, 7, 20) : shape(k, x0 + i * gap, y + h / 2, 36); }); for (let j = 0; j < blanks; j++) { const cx = x0 + (items.length + j) * gap; o += rect(cx - 42, y + h / 2 - 42, 84, 84, { rx: 10, dash: "9 7" }) + text(cx, y + h / 2 + 16, "?", { size: 46, anchor: "middle", weight: 700 }); } return o; },
     roos({ heights }, x, y, w, h) { const gap = w / heights.length; return heights.map((ht, i) => kangaroo(x + gap * (i + 0.5) - 6, y + h - 34, ht * 1.7, LETTERS[i])).join("") + path([[x + 10, y + h - 34], [x + w - 10, y + h - 34]], { w: 3, c: GREY }); },
     addBalls({ a, b }, x, y, w, h) { const cy = y + h / 2; let o = ""; for (let i = 0; i < a; i++) o += ball(x + 120 + i * 60, cy); o += text(x + 120 + a * 60 + 10, cy + 16, "+", { size: 54, anchor: "middle", weight: 700 }); for (let i = 0; i < b; i++) o += ball(x + 120 + a * 60 + 70 + i * 60, cy); return o; },
@@ -149,7 +184,8 @@
     if (c && typeof c === "object" && c.see) return text(x + w / 2, y + h / 2 + 10, "(" + c.see + ")", { size: 22, anchor: "middle", fill: "#555" });
     const s = String(c);
     if (CJK.test(s)) { const n = [...s].length; return text(x + w / 2, y + h / 2 + 12, s, { size: n > 5 ? 20 : n === 5 ? 24 : n === 4 ? 32 : n === 3 ? 40 : 50, anchor: "middle", weight: 700, cjkScale: 1 }); }
-    return text(x + w / 2, y + h / 2 + (s.length > 6 ? 8 : 14), s, { size: s.length > 9 ? 19 : s.length > 6 ? 23 : 40, anchor: "middle", weight: 700 });
+    const sz = Math.max(16, Math.min(40, Math.floor(112 / (s.length * 0.62))));
+    return text(x + w / 2, y + h / 2 + sz * 0.33, s, { size: sz, anchor: "middle", weight: 700 });
   }
 
   // ---------- one question in a block ----------
@@ -157,14 +193,14 @@
     let o = rect(50, y0, 750, y1 - y0, { rx: 20, w: 3 });
     o += circle(92, y0 + 42, 26, { w: 3.5 }) + text(92, y0 + 54, String(num), { size: 32, anchor: "middle", weight: 700 });
     o += text(780, y0 + 36, q.points + " points", { size: 20, anchor: "end", weight: 700, fill: "#555" });
-    const lines = wrap(q.text, 46);
-    lines.forEach((l, i) => { o += text(134, y0 + 52 + i * 36, l, { size: 29, font: "hand", weight: 400 }); });
+    const lines = wrap(q.text, 33);
+    lines.forEach((l, i) => { o += text(134, y0 + 52 + i * 36, l, { size: 27, font: "hand", weight: 500 }); });
     const artTop = y0 + 52 + lines.length * 36, choiceTop = y1 - 112, artH = choiceTop - artTop - 14;
     if (q.art && ART[q.art.kind]) o += ART[q.art.kind](q.art, 90, artTop, 670, artH);
     const cw = 126, gap = (690 - cw * 5) / 4;
     q.choices.forEach((c, i) => {
       const x = 80 + i * (cw + gap);
-      o += rect(x, choiceTop + 18, cw, 78, { rx: 12, w: 3 }) + circle(x + 20, choiceTop + 18, 16, { fill: "#fff", w: 3 }) + text(x + 20, choiceTop + 25, LETTERS[i], { size: 20, anchor: "middle", weight: 700 });
+      o += rect(x, choiceTop + 18, cw, 78, { rx: 12, w: 3, marker: true }) + circle(x + 20, choiceTop + 18, 16, { fill: "#fff", w: 3 }) + text(x + 20, choiceTop + 25, LETTERS[i], { size: 20, anchor: "middle", weight: 700 });
       o += choiceSvg(c, x, choiceTop + 18, cw, 78);
     });
     return o;
@@ -182,7 +218,7 @@
     CR: { name: "Roo", subject: "chinese", about: "grade 2: radicals, measure words, grammar, reading" }
   };
   const SUBJECTS = {
-    math: { name: "Math", icon: "🔢", about: "counting, shapes, logic and number puzzles", footer: "our own questions in the Math Kangaroo style" },
+    math: { name: "Math", icon: "🔢", about: "counting, shapes, logic and number puzzles", footer: "our own questions, Math Kangaroo style" },
     english: { name: "English", icon: "🔤", about: "sounds, spelling, grammar and reading", footer: "our own questions, Kangaroo format" },
     chinese: { name: "Chinese", icon: "🈶", about: "characters, words, grammar and reading (simplified, with pinyin)", footer: "our own questions, Kangaroo format" }
   };
@@ -191,17 +227,18 @@
   const codeOf = s => "LK-" + s.code;
   // page = 1 (front: questions 1–2) or 2 (back: questions 3–4)
   function page(sheet, n) {
+    seed = 7 + n;
     const qs = sheet.questions.slice((n - 1) * 2, n * 2);
-    const code = codeOf(sheet), track = TRACKS[trackOf(sheet)], subject = SUBJECTS[track.subject];
-    const footer = `${NAME} #${code} · page ${n} of 2 · ${track.name} track · ${subject.footer}`;
+    const code = codeOf(sheet), track = TRACKS[trackOf(sheet)], subject = SUBJECTS[track.subject], zh = track.subject === "chinese";
+    const footer = `${NAME} #${code} · page ${n} of 2 · ${track.name} · ${subject.footer}`;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="8.5in" height="11in">
 <rect width="${W}" height="${H}" fill="#fff"/>
-${text(60, 58, NAME + " #" + code + (n === 1 ? " · front" : " · back"), { size: 22, weight: 700 })}${text(790, 58, "Name ____________", { size: 24, anchor: "end", font: "hand", weight: 400 })}
-${kangaroo(82, 140, 62)}${text(124, 120, track.name + " · " + (track.subject === "math" ? "" : subject.name + " · ") + sheet.title, { size: 42, font: "hand", weight: 400 })}
-${text(124, 150, n === 1 ? "Circle the letter of your answer. Use the space to think!" : "Two more. You can do it!", { size: 22, fill: "#333", weight: 600 })}
+${text(60, 58, NAME + " #" + code + (n === 1 ? " · front" : " · back"), { size: 21, weight: 700 })}${text(790, 58, "Name ____________", { size: 23, anchor: "end", font: "hand", weight: 500 })}
+${kangaroo(82, 140, 62)}${text(124, 120, track.name + " · " + (track.subject === "math" ? "" : subject.name + " · ") + sheet.title, { size: 36, font: "hand", weight: 700 })}
+${text(124, 150, n === 1 ? (zh ? "Circle the letter of your answer. 圈出答案的字母。" : "Circle the letter of your answer. Use the space to think!") : (zh ? "Two more. 加油！You can do it!" : "Two more. You can do it!"), { size: 21, fill: "#333", weight: 500 })}
 ${question(qs[0], (n - 1) * 2 + 1, 175, 600)}
 ${question(qs[1], (n - 1) * 2 + 2, 620, 1040)}
-${text(425, 1076, footer, { size: 17, anchor: "middle", fill: "#333" })}
+${text(425, 1076, footer, { size: 15, anchor: "middle", fill: "#333", weight: 500 })}
 </svg>`;
   }
   const pages = sheet => [page(sheet, 1), page(sheet, 2)];

@@ -28,6 +28,10 @@ The home page groups worksheets into subject folders, closed at first and rememb
 
 Chinese is **simplified characters with pinyin**. The language sheets use the same format (one picture or passage, five choices A–E, 3 / 4 / 4 / 5 points). A passage or a list of words goes in the `bigtext` picture. Subject and track come from `LKG.TRACKS` and `LKG.trackOf(sheet)` in `js/kangaroo.js`.
 
+## The look
+
+Handwritten feel throughout: **Playpen Sans** words, **LXGW WenKai** Chinese (kai, the shapes of handwriting), and sketchy lines (each outline drawn twice with a small wobble, seeded so a page always prints the same). Card pictures are the page drawn inline so the fonts show. Research and risks: `research/typography-and-graphics.md`, `research/chinese-fonts.md`.
+
 ## The worksheet
 
 - One sheet of paper: **front** = questions 1–2, **back** = questions 3–4. Two questions a page, so there is room to think and draw.

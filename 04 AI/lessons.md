@@ -10,3 +10,10 @@
 ## 2026-11-09 (round 1b)
 
 - **Attribute the style, too.** The home page says where Math Kangaroo comes from (the art rule is attribution, not "historical only").
+
+## 2026-12-03 (subjects, fonts)
+
+- **A picture made from an SVG cannot use web fonts.** The cards fell back to Comic Sans. Card pictures are now the page drawn inline. Check any new image path the same way.
+- **Language sheets: English is the stronger language.** Chinese prompts mix English and Chinese; Joey mostly English with Chinese in the choices, Roo often Chinese first with English beside it.
+- **Keep questions age-appropriate.** Arithmetic dressed up in Chinese numerals (六 − 二) is silly; use a picture to count, or a pattern.
+- **Wider handwriting fonts need shorter lines.** Question text wraps at 33 characters so it never runs under the points label.

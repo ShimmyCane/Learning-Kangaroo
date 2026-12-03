@@ -12,6 +12,7 @@ Roman numerals (its own page, `roman.html`, apart from the tracks): 25 problems 
 Check: `node tools/check_sheets.js` (4 questions each, 5 different choices, the worked-out answer matches the letter, pages draw, fingerprints; `--update` only when a change to a printed sheet is intended).
 
 Rules:
+- Look: handwriting. Playpen Sans for words, LXGW WenKai (kai) for Chinese, sketchy double-stroke lines. Never Comic Sans. Why: `research/typography-and-graphics.md`, `research/chinese-fonts.md`.
 - Letter portrait, black and white, two-sided. "Learning Kangaroo #LK-code" at the top of both pages. **No answers on the kids' pages**; the key is `answers.html`.
 - Our own questions only, in the contest's style. Never copy questions from real Math Kangaroo papers. Attribute the style: the home page says where the contest comes from (the English and Chinese sheets borrow only the format).
 - Every question has `calc` (the answer worked out) so the checker can prove the letter is right.
