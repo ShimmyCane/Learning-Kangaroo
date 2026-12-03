@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-bold.css">
 <link rel="stylesheet" href="css/app.css">
 <title>Learning Kangaroo Answers</title>
 <style>
@@ -14,6 +16,8 @@
   .q .let { font: 700 28px var(--ui); width: 46px; height: 46px; border: 3px solid var(--ink); border-radius: 50%; display: grid; place-items: center; background: var(--sun); }
   .q .marks .btn { min-height: 48px; min-width: 52px; padding: 4px 8px; font-size: 20px; }
   .sum { font-weight: 700; }
+  .subj { font: 36px var(--hand); margin: 28px 0 0; border-bottom: 3px dashed var(--ink); } .subj small { font: 600 15px var(--ui); opacity: .7; }
+  .jump { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
   @media (max-width: 640px) { .q { grid-template-columns: 50px 50px 1fr; } .q .marks { grid-column: 1 / -1; } }
   @media print { .sheet { box-shadow: none; break-inside: avoid; } .marks { display: none !important; } }
 </style>
@@ -25,10 +29,15 @@
 <main class="wrap">
   <div class="row noprint"><button class="btn" id="printKey" type="button">🖨️ Print the answer key</button></div>
   <p class="note noprint">Mark each question after a worksheet: ✅ right · ❌ wrong · ➖ skipped. Joey sheets count for the younger child, Roo sheets for the older. The totals show which kinds of questions to make more of.</p>
+  <div class="jump noprint" id="jump"></div>
   <div id="key"></div>
 </main>
 <script src="js/kangaroo.js"></script>
 <script src="data/questions.js"></script>
+<script src="data/questions-english.js"></script>
+<script src="data/questions-chinese.js"></script>
+<script src="data/questions-english-2.js"></script>
+<script src="data/questions-chinese-2.js"></script>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 <script src="js/bank.js"></script>
@@ -38,14 +47,15 @@
     APP.init();
     const MARKS = [[1, "✅"], [0, "❌"], [null, "➖"]];
     function render() {
-      document.getElementById("key").innerHTML = BANK.sheets(BANK.viewOf(APP.param("level"))).map(s => {
-        const who = BANK.WHO[s.code[0]];
+      document.getElementById("key").innerHTML = BANK.bySubject(BANK.sheets(BANK.viewOf(APP.param("level")))).map(g => `<h2 class="subj" id="subject-${g.key}">${g.info.icon} ${esc(g.info.name)} <small>${g.sheets.length} worksheets</small></h2>` + g.sheets.map(s => {
+        const who = BANK.whoOf(s);
         const res = s.questions.map(q => APP.latest(q.id, "result", who));
         const right = res.filter(r => r && r.score === 1).length, done = res.filter(Boolean).length;
-        return `<section class="sheet" id="LK-${s.code}"><h2>#LK-${s.code} · ${esc(LKG.TRACKS[s.code[0]].name)} · ${esc(s.title)} <span class="sum noprint">${done ? right + " / " + done + " right" : ""}</span></h2>${s.questions.map((q, i) => `
+        return `<section class="sheet" id="LK-${s.code}"><h2>#LK-${s.code} · ${esc(BANK.trackName(s))} · ${esc(s.title)} <span class="sum noprint">${done ? right + " / " + done + " right" : ""}</span></h2>${s.questions.map((q, i) => `
           <div class="q"><b>Q${i + 1}<br><small>${q.points} pts</small></b><span class="let">${q.answer}</span><span>${esc(q.text)}<br><small>${esc(q.why)}</small></span>
           <span class="marks row">${MARKS.map(([v, t]) => `<button class="btn${res[i] && res[i].score === v ? " on" : ""}" data-q="${q.id}" data-who="${who}" data-v="${v}" type="button">${t}</button>`).join("")}</span></div>`).join("")}</section>`;
-      }).join("");
+      }).join("")).join("");
+      document.getElementById("jump").innerHTML = BANK.bySubject(BANK.sheets(BANK.viewOf(APP.param("level")))).map(g => `<a class="chip" href="#subject-${g.key}">${g.info.icon} ${esc(g.info.name)}</a>`).join("");
       if (location.hash) { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }
     }
     document.getElementById("key").addEventListener("click", e => {

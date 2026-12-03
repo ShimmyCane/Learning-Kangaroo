@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-bold.css">
 <link rel="stylesheet" href="css/app.css">
 <title>Learning Kangaroo Worksheet</title>
 <style>
@@ -42,6 +44,10 @@
 </main>
 <script src="js/kangaroo.js"></script>
 <script src="data/questions.js"></script>
+<script src="data/questions-english.js"></script>
+<script src="data/questions-chinese.js"></script>
+<script src="data/questions-english-2.js"></script>
+<script src="data/questions-chinese-2.js"></script>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 <script src="js/bank.js"></script>
@@ -49,10 +55,10 @@
   (function () {
     const { esc } = APP;
     APP.init();
-    const s = BANK.find(APP.param("code")) || BANK.sheets()[0], all = BANK.sheets(s.retired ? "archive" : s.level), i = all.indexOf(s);
+    const s = BANK.find(APP.param("code")) || BANK.sheets()[0], all = BANK.sheets(s.retired ? "archive" : "current").filter(x => BANK.subjectOf(x) === BANK.subjectOf(s)), i = Math.max(0, all.indexOf(s));
     const flip = APP.store.get("lkg.flip", "long");
     document.title = "Learning Kangaroo #LK-" + s.code;
-    document.getElementById("sub").textContent = "#LK-" + s.code + " · " + LKG.TRACKS[s.code[0]].name + " · " + s.title;
+    document.getElementById("sub").textContent = "#LK-" + s.code + " · " + BANK.trackName(s) + " · " + s.title;
     document.getElementById("p1").innerHTML = LKG.page(s, 1);
     document.getElementById("p2").innerHTML = LKG.page(s, 2);
     document.getElementById("prev").href = "sheet.html?code=" + all[(i - 1 + all.length) % all.length].code;

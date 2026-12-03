@@ -4,21 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-bold.css">
 <link rel="stylesheet" href="css/app.css">
 <title>Learning Kangaroo</title>
 <style>
   .quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 4px 0 6px; }
   .quick .btn { width: 100%; }
-  .track { margin-top: 18px; }
-  .track h2 { font: 32px var(--hand); margin: 0 0 4px; }
-  .track p { margin: 0 0 10px; font-weight: 600; opacity: .8; }
-  .cards { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0 6px; }
+  .tools input { flex: 1 1 240px; font: 700 18px var(--ui); color: var(--ink); background: #fff; border: var(--line); border-radius: 14px; padding: 10px 14px; box-shadow: var(--pop); min-height: 48px; }
+  .folder { margin: 16px 0; background: #fff; border: var(--line); border-radius: 22px 22px 22px 8px; box-shadow: var(--pop); }
+  .folder > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 14px 18px; min-height: 64px; border-radius: inherit; }
+  .folder > summary::-webkit-details-marker { display: none; }
+  .folder > summary .ico { font-size: 38px; line-height: 1; }
+  .folder > summary h2 { font: 34px/1 var(--hand); margin: 0; }
+  .folder > summary .sub { flex: 1 1 220px; font-weight: 600; opacity: .8; }
+  .folder > summary .arrow { margin-left: auto; font-size: 24px; transition: transform .15s; }
+  .folder[open] > summary .arrow { transform: rotate(90deg); }
+  .folder[data-s="math"] > summary { background: var(--sky); }
+  .folder[data-s="english"] > summary { background: var(--mint); }
+  .folder[data-s="chinese"] > summary { background: var(--peach); }
+  .folder[open] > summary { border-bottom: var(--line); border-radius: 19px 19px 0 0; }
+  .folder .inner { padding: 4px 18px 18px; }
+  .track { margin-top: 12px; border-top: 2px dashed #d9cdb0; padding-top: 6px; }
+  .track:first-child { border-top: 0; }
+  .track > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 48px; font: 28px var(--hand); }
+  .track > summary::-webkit-details-marker { display: none; }
+  .track > summary small { font: 600 15px var(--ui); opacity: .75; }
+  .track > summary::before { content: "▸"; font-size: 20px; transition: transform .15s; }
+  .track[open] > summary::before { transform: rotate(90deg); }
+  .cards { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin-top: 8px; }
+  .none { font-weight: 700; padding: 18px; text-align: center; }
 </style>
 </head>
 <body>
 <header class="top">
-  <h1 class="title">Learning Kangaroo <small>Math Kangaroo-style worksheets, two questions a page, two-sided</small></h1>
+  <h1 class="title">Learning Kangaroo <small>Math, English and Chinese worksheets in the Kangaroo style, two-sided</small></h1>
   <span class="chip sun" id="count">…</span>
 </header>
 <main class="wrap">
@@ -26,9 +48,14 @@
     <a class="btn go" id="packLink" href="pack.html">🖨️ Print in bulk</a>
     <a class="btn mint" id="answersLink" href="answers.html">✅ Answers and results</a>
   </div>
-  <p class="note">About the style: Math Kangaroo (Kangourou des Mathématiques) began in France in 1991, inspired by the Australian Mathematics Competition, and is now held in many countries. Its questions use pictures, a little story and five choices. Every question here is our own.</p>
+  <div class="tools noprint">
+    <input id="find" type="search" placeholder="Find a worksheet" aria-label="Find a worksheet">
+    <button class="btn" id="openAll" type="button">Open all</button>
+    <button class="btn" id="closeAll" type="button">Close all</button>
+  </div>
   <p class="note" id="levelNote"></p>
   <div id="tracks"></div>
+  <p class="note">About the style: Math Kangaroo (Kangourou des Mathématiques) began in France in 1991, inspired by the Australian Mathematics Competition, and is now held in many countries. Its questions use pictures, a little story and five choices. The English and Chinese worksheets borrow that format only. Every question here is our own.</p>
   <section class="track" style="margin-top:34px; padding-top:14px; border-top:3px dashed var(--ink)">
     <h2>🏛️ Roman numerals</h2>
     <p>Its own page, apart from the tracks above: 25 add and subtract problems with solutions, and ten two-sided sheets for practising how to present them.</p>
@@ -37,6 +64,10 @@
 </main>
 <script src="js/kangaroo.js"></script>
 <script src="data/questions.js"></script>
+<script src="data/questions-english.js"></script>
+<script src="data/questions-chinese.js"></script>
+<script src="data/questions-english-2.js"></script>
+<script src="data/questions-chinese-2.js"></script>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 <script src="js/bank.js"></script>
@@ -44,6 +75,13 @@
   (function () {
     const { esc } = APP;
     APP.init();
+    const KEY = "lkg.folders";                   // which folders are open, remembered on this device
+    const SHOWN = ["J", "R", "EJ", "ER", "CJ", "CR"]; // the Joey and Roo tracks open when a folder is opened
+    const folders = APP.store.get(KEY, {});
+    const isOpen = (k, dflt) => k in folders ? folders[k] : dflt;
+    const remember = (k, v) => { folders[k] = v; APP.store.set(KEY, folders); };
+    let term = "";
+    const hit = s => !term || [s.code, s.title, BANK.trackName(s), BANK.subjectOf(s)].join(" ").toLowerCase().includes(term);
     function render() {
       try {
         const view = BANK.viewOf(APP.param("level")), all = BANK.sheets(view), q = view === "current" ? "" : "?level=" + view;
@@ -51,17 +89,42 @@
         document.getElementById("answersLink").href = "answers.html" + q;
         document.getElementById("levelNote").textContent = view === "archive"
           ? "Archived worksheets: earlier sets, kept for reference. Printing and results still work. Back to the current ones: 🏠 Home in ⚙️ Settings."
-          : "Joey: kindergarten · Roo: grade 2 · Wallaby: grade 3 · Flyer: grade 4 · Boomer: grade 5. Older sets are in ⚙️ Settings → 🗄️ Archive.";
+          : "Open a subject, then pick Joey (kindergarten) or Roo (grade 2). The higher tiers (Wallaby grade 3, Flyer 4, Boomer 5, Euro 6) are folded inside each subject. Retired sets are in ⚙️ Settings → 🗄️ Archive.";
         document.getElementById("count").textContent = all.length + " worksheets · " + all.length * 4 + " questions";
-        document.getElementById("tracks").innerHTML = Object.entries(LKG.TRACKS).map(([t, info]) => `<section class="track"><h2>🦘 ${esc(info.name)}</h2><p>${esc(info.about)}</p><div class="cards" data-t="${t}"></div></section>`).join("");
-        all.forEach(s => {
-          const a = document.createElement("a"); a.className = "card"; a.href = "sheet.html?code=" + s.code;
-          a.innerHTML = `${APP.isFlagged(s.code) ? '<span class="flag">🚩</span>' : ""}<img alt=""><b>${esc(s.title)}</b><div class="meta"><span>#LK-${s.code}</span><span class="t">4 questions</span></div>`;
-          document.querySelector('.cards[data-t="' + s.code[0] + '"]').append(a);
-          APP.lazyThumb(a.querySelector("img"), s.code, () => LKG.page(s, 1), 360);
+        const groups = BANK.bySubject(all), shown = all.filter(hit);
+        const box = document.getElementById("tracks"); box.innerHTML = "";
+        if (term && !shown.length) { box.innerHTML = '<p class="none">No worksheet matches that.</p>'; return; }
+        groups.forEach(g => {
+          const mine = g.sheets.filter(hit); if (!mine.length) return;
+          const tracks = Object.keys(LKG.TRACKS).filter(t => LKG.TRACKS[t].subject === g.key && mine.some(s => BANK.trackOf(s) === t));
+          const f = document.createElement("details"); f.className = "folder"; f.dataset.s = g.key;
+          f.open = term ? true : isOpen(g.key, false);
+          f.innerHTML = `<summary><span class="ico">${g.info.icon}</span><h2>${esc(g.info.name)}</h2><span class="sub">${esc(g.info.about)}</span><span class="chip sun">${g.sheets.length} worksheets</span><span class="arrow">▸</span></summary><div class="inner"></div>`;
+          const inner = f.querySelector(".inner");
+          tracks.forEach(t => {
+            const list = mine.filter(s => BANK.trackOf(s) === t), info = LKG.TRACKS[t], key = g.key + "/" + t;
+            const d = document.createElement("details"); d.className = "track"; d.dataset.t = t;
+            d.open = term ? true : isOpen(key, SHOWN.includes(t));
+            d.innerHTML = `<summary>🦘 ${esc(info.name)} <small>${esc(info.about)} · ${list.length} worksheets</small></summary><div class="cards"></div>`;
+            const cards = d.querySelector(".cards");
+            list.forEach(s => {
+              const a = document.createElement("a"); a.className = "card"; a.href = "sheet.html?code=" + s.code;
+              a.innerHTML = `${APP.isFlagged(s.code) ? '<span class="flag">🚩</span>' : ""}<img alt=""><b>${esc(s.title)}</b><div class="meta"><span>#LK-${s.code}</span><span class="t">4 questions</span></div>`;
+              cards.append(a);
+              APP.lazyThumb(a.querySelector("img"), s.code, () => LKG.page(s, 1), 360);
+            });
+            d.addEventListener("toggle", () => { if (!term) remember(key, d.open); });
+            inner.append(d);
+          });
+          f.addEventListener("toggle", () => { if (!term) remember(g.key, f.open); });
+          box.append(f);
         });
       } catch (e) { APP.logError("home: " + e.message); }
     }
+    document.getElementById("find").addEventListener("input", e => { term = e.target.value.trim().toLowerCase(); render(); });
+    const setAll = v => { document.querySelectorAll(".folder, .track").forEach(d => { d.open = v; }); };
+    document.getElementById("openAll").addEventListener("click", () => setAll(true));
+    document.getElementById("closeAll").addEventListener("click", () => setAll(false));
     APP.onReviews = render;
     render();
   })();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
 <title>How to add questions</title>
 <style>
@@ -32,7 +32,7 @@
     <li><b>Five different choices</b>. Make wrong choices believable: the usual slips (counting one twice, off by one, adding instead of taking away).</li>
     <li><b>The answer letter</b> is A–E. <code>calc</code> is the worked-out answer; the checker proves the letter's choice equals it.</li>
     <li><b>A picture</b> from the list below, or <code>null</code> for text only. It helps but does not give the answer away (show one jump, not all of them).</li>
-    <li><b>Level</b>: <code>k</code> Joey (kindergarten), <code>g2</code> Roo (grade 2), <code>g3</code> Wallaby (grade 3), <code>g4</code> Flyer (grade 4), <code>g5</code> Boomer (grade 5). <code>tk</code> is the archive; do not add to it.</li>
+    <li><b>Level</b>: <code>k</code> Joey (kindergarten), <code>g2</code> Roo (grade 2), <code>g3</code> Wallaby (grade 3), <code>g4</code> Flyer (grade 4), <code>g5</code> Boomer (grade 5), <code>g6</code> Euro (grade 6, English and Chinese only). <code>tk</code> is the archive; do not add to it.</li>
     <li><b>Codes and ids</b>: code = track letter + number (<code>J4</code>, <code>R7</code>, <code>W1</code>, <code>F2</code>, <code>B3</code>). Question id = code + "-" + 1 to 4. Never reuse one. Retire a replaced question with <code>retired: true</code>.</li>
     <li><b>No answers or hints on the kids' pages</b>. The <code>why</code> line is for the answer key only.</li>
     <li><b>No names or ages of the children</b>. Kip, Bo and Pip are our kangaroos.</li>
@@ -79,14 +79,15 @@
     "g2": "Grade 2 (Roo)",
     "g3": "Grade 3 (Wallaby)",
     "g4": "Grade 4 (Flyer)",
-    "g5": "Grade 5 (Boomer)"
+    "g5": "Grade 5 (Boomer)",
+    "g6": "Grade 6 (Euro, English and Chinese only)"
   },
-  "_codes": "Track letter then a number: J = Joey, R = Roo, W = Wallaby (grade 3), F = Flyer (grade 4), B = Boomer (grade 5). Never reuse a code or an id; retire a replaced question with retired: true.",
+  "_codes": "Track letters then a number. Math: J = Joey, R = Roo, W = Wallaby (grade 3), F = Flyer (grade 4), B = Boomer (grade 5). English: EJ = Joey, ER = Roo, EW = Wallaby (grade 3), EF = Flyer (grade 4), EB = Boomer (grade 5), EU = Euro (grade 6). Chinese: CJ = Joey, CR = Roo, CW, CF, CB, CU for the same four higher tiers (simplified, with pinyin). English and Chinese sheets live in data/questions-english.js, data/questions-chinese.js and the higher tiers in data/questions-english-2.js and data/questions-chinese-2.js. Never reuse a code or an id; retire a replaced question with retired: true.",
   "_points": "3 = one step, 4 = two steps or a careful look, 5 = a trick or a pattern. A sheet has two 3s, one 4 and one 5, or one 3, two 4s and one 5.",
   "_choices": "Exactly 5 different choices. Each is a number, a word, or one of: {\"shape\": \"triangle\"}, {\"dots\": 6}, {\"see\": \"C\"} (for kangaroos or flowers labelled A–E in the picture).",
   "_answer": "The letter A–E of the correct choice. Spread the letters across a sheet.",
   "_calc": "The worked-out answer as a number or the exact text of the correct choice. tools/check_sheets.js checks that the letter's choice matches it, so the answer is proven, not guessed.",
-  "_art": "A picture kind from js/kangaroo.js (see format.html for the list), or null for text only. With a picture the question text is at most 3 lines; without one, up to 7 lines. The picture must help the child but not give the answer away.",
+  "_art": "A picture kind from js/kangaroo.js (see format.html for the list), or null for text only. For language questions, bigtext shows words or a short passage: { kind: \"bigtext\", lines: [\"text\", { t: \"smaller\", size: 24 }] }. Choices may also be { see: \"A\" } with the options written in the picture. With a picture the question text is at most 3 lines; without one, up to 7 lines. The picture must help the child but not give the answer away.",
   "sheets": [
     {
       "code": "J99",

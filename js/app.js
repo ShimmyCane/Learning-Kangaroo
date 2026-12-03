@@ -182,7 +182,7 @@
     setTimeout(() => root.print(), 50);
   }
   const blankPage = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100" width="8.5in" height="11in"><rect width="850" height="1100" fill="#fff"/>
-    <text x="425" y="120" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="54">Your page!</text>
+    <text x="425" y="120" text-anchor="middle" font-family="'Playpen Sans', 'Segoe Print', sans-serif" font-size="54">Your page!</text>
     <rect x="80" y="170" width="690" height="850" rx="24" fill="none" stroke="#000" stroke-width="3" stroke-dasharray="14 10"/></svg>`;
 
   // A JPEG picture of a page, for cards (drawn as it scrolls into view).
@@ -195,8 +195,15 @@
       img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText.replace(/width="8.5in" height="11in"/, 'width="850" height="1100"'));
     });
   }
+  // A card picture is the page itself, drawn inline when it scrolls into view. (A picture made from the SVG could not
+  // use the web fonts, so the handwriting would fall back to a plain system font.)
   function lazyThumb(img, key, makeSvg, width = 420) {
-    const go = () => { if (jpg.has(key)) { img.src = jpg.get(key); return; } try { toJpeg(makeSvg(), width).then(u => { jpg.set(key, u); img.src = u; }).catch(e => logError("picture " + key + ": " + e.message)); } catch (e) { logError("picture " + key + ": " + e.message); } };
+    const go = () => {
+      try {
+        const box = document.createElement("div"); box.className = "thumb " + (img.className || ""); box.setAttribute("role", "img"); box.setAttribute("aria-label", img.alt || "");
+        box.innerHTML = makeSvg(); img.replaceWith(box);
+      } catch (e) { logError("picture " + key + ": " + e.message); }
+    };
     if (!("IntersectionObserver" in root)) { go(); return; }
     if (!io) io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { io.unobserve(en.target); en.target._go(); } }), { rootMargin: "300px" });
     img._go = go; io.observe(img);
