@@ -18,7 +18,7 @@
   const find = code => every().find(s => s.code === String(code || "").toUpperCase().replace(/^LK-/, "")) || null;
   const REASONS = [["good", "👍 Good"], ["wrong", "❌ An answer is wrong"], ["hard", "😣 Too hard"], ["easy", "😴 Too easy"], ["unclear", "🤔 Hard to understand"], ["ugly", "🎨 Picture is unclear"], ["other", "📝 Something else"]];
   // who a worksheet counts for: Joey tracks are the younger child, all the others the older
-  const WHO = { J: "younger", R: "older", W: "older", F: "older", B: "older", EJ: "younger", ER: "older", CJ: "younger", CR: "older", EW: "older", EF: "older", EB: "older", EU: "older", CW: "older", CF: "older", CB: "older", CU: "older" };
+  const WHO = { J: "younger", R: "older", W: "older", F: "older", B: "older", EJ: "younger", ER: "older", CJ: "younger", CR: "older", EW: "older", EF: "older", EB: "older", EU: "older", CW: "older", CF: "older", CB: "older", CU: "older", JJ: "younger", JR: "older", JW: "older", JF: "older", JB: "older", JU: "older" };
   const trackOf = s => root.LKG.trackOf(s);
   const trackName = s => root.LKG.TRACKS[trackOf(s)].name;
   const whoOf = s => WHO[trackOf(s)];

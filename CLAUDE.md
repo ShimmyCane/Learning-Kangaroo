@@ -1,6 +1,6 @@
 # Learning Kangaroo — Claude Code pointer
 
-Purpose: Math Kangaroo-style worksheets for the kids, our own questions, two tracks (Joey = younger, Roo = older), in three subjects: Math, English and Chinese (simplified, with pinyin). The home page groups them in subject folders. Codes: math J/R/W/F/B; English EJ/ER then EW/EF/EB/EU (grades 3–6); Chinese CJ/CR then CW/CF/CB/CU; data in `data/questions.js`, `data/questions-english.js`, `data/questions-chinese.js` and the higher tiers in `data/questions-english-2.js`, `data/questions-chinese-2.js`. One worksheet = one sheet of paper, two-sided, two questions a page. Lives inside the Felix Maze repo for now; self-contained so it can move to its own repo later.
+Purpose: Math Kangaroo-style worksheets for the kids, our own questions, two tracks (Joey = younger, Roo = older), in four subjects: Math, English, Chinese (simplified, with pinyin) and Japanese (pirate and manga themes). The home page groups them in subject folders. Codes: math J/R/W/F/B; English EJ/ER then EW/EF/EB/EU (grades 3–6); Chinese CJ/CR then CW/CF/CB/CU; Japanese JJ/JR/JW/JF/JB/JU (ten sheets each); data in `data/questions.js`, `data/questions-english.js`, `data/questions-chinese.js` and the higher tiers in `data/questions-english-2.js`, `data/questions-chinese-2.js`, `data/questions-japanese.js`. One worksheet = one sheet of paper, two-sided, two questions a page. Lives inside the Felix Maze repo for now; self-contained so it can move to its own repo later.
 
 - Design: `schematic.md` · Process (write → check → review → print): `process.md` · Quality check: `qc.md` · Goals: `todo.md`
 - Q&A history: `convo/` (never compact; start a new version instead)
@@ -12,7 +12,7 @@ Roman numerals (its own page, `roman.html`, apart from the tracks): 25 problems 
 Check: `node tools/check_sheets.js` (4 questions each, 5 different choices, the worked-out answer matches the letter, pages draw, fingerprints; `--update` only when a change to a printed sheet is intended).
 
 Rules:
-- Look: handwriting. Playpen Sans for words, LXGW WenKai (kai) for Chinese, sketchy double-stroke lines. Never Comic Sans. Why: `research/typography-and-graphics.md`, `research/chinese-fonts.md`.
+- Look: handwriting. Playpen Sans for words, LXGW WenKai (kai) for Chinese, Klee One for Japanese, sketchy double-stroke lines. Never Comic Sans. Why: `research/typography-and-graphics.md`, `research/chinese-fonts.md`, `research/japanese.md`.
 - Letter portrait, black and white, two-sided. "Learning Kangaroo #LK-code" at the top of both pages. **No answers on the kids' pages**; the key is `answers.html`.
 - Our own questions only, in the contest's style. Never copy questions from real Math Kangaroo papers. Attribute the style: the home page says where the contest comes from (the English and Chinese sheets borrow only the format).
 - Every question has `calc` (the answer worked out) so the checker can prove the letter is right.
