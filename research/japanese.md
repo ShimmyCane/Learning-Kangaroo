@@ -11,7 +11,7 @@
 - **Klee One** (SIL OFL, Google Fonts / @fontsource): a gentle pen-written Japanese face, the Japanese match for Playpen Sans and LXGW WenKai. Weights 400 and 600.
 - Stack in `js/kangaroo.js` (`JA_FONTS`); text carries `lang="ja"` so kanji pick Japanese shapes, not Chinese ones.
 
-## Levels (five sheets each, easiest question first)
+## Levels (ten sheets each, easiest question first)
 JJ kindergarten: hiragana to romaji, pirate words, 一二三 · JR grade 2: katakana, first kanji, particles は を に の · JW grade 3: kanji words, manga sound words · JF grade 4: particles, verb forms, honorifics · JB grade 5: たい / ている / たら, shouts, short readings · JU grade 6: four-kanji sayings, speech styles, longer readings, logic.
 
 ## Risks

@@ -25,7 +25,7 @@ The home page groups worksheets into subject folders, closed at first and rememb
 | Math | J | R | `data/questions.js` |
 | English | EJ1–EJ3: sounds, rhymes, word meanings, simple grammar | ER1–ER3: spelling, grammar, short reading | `data/questions-english.js` |
 | Chinese | CJ1–CJ3: first characters, numbers, greetings | CR1–CR3: radicals, measure words, short reading | `data/questions-chinese.js` |
-| Japanese | JJ, JR, JW, JF, JB, JU (kindergarten to grade 6): hiragana, katakana, kanji words, particles, verb forms, manga sound words, sayings, short readings; five sheets each | same | `data/questions-japanese.js` |
+| Japanese | JJ, JR, JW, JF, JB, JU (kindergarten to grade 6): hiragana, katakana, kanji words, particles, verb forms, manga sound words, sayings, short readings; ten sheets each | same | `data/questions-japanese.js` |
 
 **Higher tiers** (English and Chinese): Wallaby (grade 3), Flyer (grade 4), Boomer (grade 5), Euro (grade 6), ten worksheets each, easiest question first and a reading or logic question last. Chinese prompts mix English and Chinese; pinyin is given at Wallaby and Flyer and mostly dropped at Boomer and Euro, where poems, idioms and joining words appear.
 
