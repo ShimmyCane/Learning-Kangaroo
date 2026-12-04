@@ -17,3 +17,5 @@
 - **Language sheets: English is the stronger language.** Chinese prompts mix English and Chinese; Joey mostly English with Chinese in the choices, Roo often Chinese first with English beside it.
 - **Keep questions age-appropriate.** Arithmetic dressed up in Chinese numerals (六 − 二) is silly; use a picture to count, or a pattern.
 - **Wider handwriting fonts need shorter lines.** Question text wraps at 33 characters so it never runs under the points label.
+- **Manga themes: borrow the world, never the words.** Japanese sheets use pirates, crews, treasure and sound effects in our own sentences about Kip, Bo and Pip. No quotes, names or art from real manga. Mark language data "not yet reviewed by a speaker" until someone checks it.
+- **Set `lang` on CJK text.** Japanese kanji need `lang="ja"` or the browser may pick Chinese shapes.

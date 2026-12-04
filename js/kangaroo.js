@@ -53,13 +53,15 @@
   const CJK_ONE = /^[\u2e80-\u9fff\u3000-\u303f\uff00-\uffef]$/;
   // Chinese is set in a kai (regular-script) face: the shapes of handwriting, as in school textbooks. See research/chinese-fonts.md.
   const LATIN_FONTS = "'Playpen Sans', 'Segoe Print', 'Bradley Hand', 'Chalkboard SE', 'Noto Sans', sans-serif";
+  const JA_FONTS = ", 'Klee One', 'Yu Kyokasho', 'Hiragino Maru Gothic ProN', 'Noto Sans JP', sans-serif";   // Japanese: Klee One, the school-textbook handwriting face LXGW WenKai was made from
+  let lang = "zh-Hans";   // the language Chinese-script text on this page is drawn in; page() sets it
   const CJK_FONTS = ", 'LXGW WenKai', 'Kaiti SC', 'STKaiti', 'KaiTi', 'Noto Sans SC', 'WenQuanYi Zen Hei', sans-serif";
   function text(x, y, s, o = {}) {
-    const fam = LATIN_FONTS.replace(/, sans-serif$/, "") + (CJK.test(s) ? CJK_FONTS : ", sans-serif");
+    const cj = CJK.test(s), fam = LATIN_FONTS.replace(/, sans-serif$/, "") + (cj ? (lang === "ja" ? JA_FONTS : CJK_FONTS) : ", sans-serif");
     // Chinese characters are drawn bigger than the words around them (they need the room to be read); o.cjkScale = 1 turns this off
     const sc = o.cjkScale || 1.4, size = o.size || 26;
     const body = CJK.test(s) && sc !== 1 ? String(s).split(/([\u2e80-\u9fff\u3000-\u303f\uff00-\uffef]+)/).filter(Boolean).map(r => CJK.test(r) ? `<tspan font-size="${f(size * sc)}">${esc(r)}</tspan>` : esc(r)).join("") : esc(s);
-    return `<text x="${f(x)}" y="${f(y)}" text-anchor="${o.anchor || "start"}" font-family="${fam}" font-size="${size}" font-weight="${o.weight || 600}" fill="${o.fill || INK}">${body}</text>`;
+    return `<text x="${f(x)}" y="${f(y)}"${cj ? ` lang="${lang}"` : ""} text-anchor="${o.anchor || "start"}" font-family="${fam}" font-size="${size}" font-weight="${o.weight || 600}" fill="${o.fill || INK}">${body}</text>`;
   }
   function wrapCjk(s, max) {   // a Chinese character counts as 2; lines can break between any two characters
     const out = []; let line = "", w = 0;
@@ -214,6 +216,12 @@
     B: { name: "Boomer", subject: "math", about: "grade 5: puzzles that need a plan" },
     EJ: { name: "Joey", subject: "english", about: "kindergarten: sounds, words, simple grammar" },
     ER: { name: "Roo", subject: "english", about: "grade 2: spelling, grammar, reading" },
+    JJ: { name: "Joey", subject: "japanese", about: "kindergarten: first hiragana and pirate words" },
+    JR: { name: "Roo", subject: "japanese", about: "grade 2: katakana, first kanji, little sentences" },
+    JW: { name: "Wallaby", subject: "japanese", about: "grade 3: kanji words, manga sound effects" },
+    JF: { name: "Flyer", subject: "japanese", about: "grade 4: particles, verb forms, honorifics" },
+    JB: { name: "Boomer", subject: "japanese", about: "grade 5: wants, conditions, manga shouts, short reading" },
+    JU: { name: "Euro", subject: "japanese", about: "grade 6: four-kanji sayings, speech styles, longer reading" },
     EW: { name: "Wallaby", subject: "english", about: "grade 3: word families, grammar, short reading" },
     EF: { name: "Flyer", subject: "english", about: "grade 4: tenses, prefixes, reading for meaning" },
     EB: { name: "Boomer", subject: "english", about: "grade 5: clauses, figures of speech, longer reading" },
@@ -228,6 +236,7 @@
   const SUBJECTS = {
     math: { name: "Math", icon: "🔢", about: "counting, shapes, logic and number puzzles", footer: "our own questions, Math Kangaroo style" },
     english: { name: "English", icon: "🔤", about: "sounds, spelling, grammar and reading", footer: "our own questions, Kangaroo format" },
+    japanese: { name: "Japanese", icon: "🎌", about: "kana, kanji and phrases through pirate adventures and manga sounds (our own sentences)", footer: "our own questions, Kangaroo format" },
     chinese: { name: "Chinese", icon: "🈶", about: "characters, words, grammar and reading (simplified, with pinyin)", footer: "our own questions, Kangaroo format" }
   };
   // a worksheet's track key is its code without the number: J20 -> J, EJ1 -> EJ
@@ -237,13 +246,14 @@
   function page(sheet, n) {
     seed = 7 + n;
     const qs = sheet.questions.slice((n - 1) * 2, n * 2);
-    const code = codeOf(sheet), track = TRACKS[trackOf(sheet)], subject = SUBJECTS[track.subject], zh = track.subject === "chinese";
+    const code = codeOf(sheet), track = TRACKS[trackOf(sheet)], subject = SUBJECTS[track.subject], zh = track.subject === "chinese", jp = track.subject === "japanese";
+    lang = jp ? "ja" : "zh-Hans";
     const footer = `${NAME} #${code} · page ${n} of 2 · ${track.name} · ${subject.footer}`;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="8.5in" height="11in">
 <rect width="${W}" height="${H}" fill="#fff"/>
 ${text(60, 58, NAME + " #" + code + (n === 1 ? " · front" : " · back"), { size: 21, weight: 700 })}${text(790, 58, "Name ____________", { size: 23, anchor: "end", font: "hand", weight: 500 })}
 ${kangaroo(82, 140, 62)}${text(124, 120, track.name + " · " + (track.subject === "math" ? "" : subject.name + " · ") + sheet.title, { size: 36, font: "hand", weight: 700 })}
-${text(124, 150, n === 1 ? (zh ? "Circle the letter of your answer. 圈出答案的字母。" : "Circle the letter of your answer. Use the space to think!") : (zh ? "Two more. 加油！You can do it!" : "Two more. You can do it!"), { size: 21, fill: "#333", weight: 500 })}
+${text(124, 150, n === 1 ? (jp ? "Circle your answer. こたえを まるでかこもう。" : zh ? "Circle the letter of your answer. 圈出答案的字母。" : "Circle the letter of your answer. Use the space to think!") : (jp ? "Two more. がんばれ！ You can do it!" : zh ? "Two more. 加油！You can do it!" : "Two more. You can do it!"), { size: 21, fill: "#333", weight: 500 })}
 ${question(qs[0], (n - 1) * 2 + 1, 175, 600)}
 ${question(qs[1], (n - 1) * 2 + 2, 620, 1040)}
 ${text(425, 1076, footer, { size: 15, anchor: "middle", fill: "#333", weight: 500 })}
