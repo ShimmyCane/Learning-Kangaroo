@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Kangaroo · Subtraction drill sets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  .sets { display: grid; gap: 12px; margin: 10px 0 24px; }
+  .set { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border: var(--line); border-radius: 18px; background: #fff; }
+  .set b { font: 24px var(--hand); font-weight: 400; }
+  .make { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0 16px; }
+  .make input { width: 180px; }
+  .out .page { width: 8.5in; height: 11in; margin: 0 auto 18px; background: #fff; box-shadow: 0 4px 0 var(--ink); }
+  .ctrl { display: none; }
+  @media print {
+    body { background: #fff; color: #000; }
+    .ctrl, header, .note, .sets, .make-title { display: none !important; }
+    .out { display: block; }
+    .out .page { margin: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="btn" href="index.html">← Home</a>
+  <h1 class="title">Subtraction drill sets <small>Two-digit subtraction, nine lessons, challenge at the back</small></h1>
+</header>
+
+<main>
+  <p class="note">Print two-sided, flip on the long edge. Each set is 18 pages (a front and a back for each lesson), about 420 problems. Sets A, B and C are ready to print. Make more below.</p>
+
+  <section class="sets">
+    <div class="set"><b>Set A</b><a class="btn go" href="drills/subtraction-set-A.pdf">🖨️ Open to print</a></div>
+    <div class="set"><b>Set B</b><a class="btn go" href="drills/subtraction-set-B.pdf">🖨️ Open to print</a></div>
+    <div class="set"><b>Set C</b><a class="btn go" href="drills/subtraction-set-C.pdf">🖨️ Open to print</a></div>
+  </section>
+
+  <h2 class="make-title step">Make another set</h2>
+  <div class="make">
+    <label>Seed <input class="field" id="seed" type="number" min="1" step="1"></label>
+    <button class="btn" id="makeBtn" type="button">Make a set</button>
+    <button class="btn go ctrl" id="printBtn" type="button">🖨️ Print</button>
+  </div>
+  <p class="note">The same seed always gives the same set, so a number you write down makes the same set again.</p>
+  <div class="out" id="out"></div>
+</main>
+
+<script src="js/drills.js"></script>
+<script>
+(function () {
+  var css = document.createElement('style');
+  css.textContent = LKDrills.CSS;
+  document.head.appendChild(css);
+  var seedBox = document.getElementById('seed');
+  var out = document.getElementById('out');
+  var printBtn = document.getElementById('printBtn');
+  seedBox.value = Math.floor(Math.random() * 900000) + 100000;
+
+  function show(seed) {
+    var set = LKDrills.buildSet(seed);
+    var html = '';
+    set.lessons.forEach(function (l) { html += l.front + l.back; });
+    out.innerHTML = html;
+    printBtn.classList.remove('ctrl');
+    if (set.checks.length) out.insertAdjacentHTML('afterbegin', '<p class="note">Check failed for this seed: ' + set.checks.length + ' problems. Try another seed.</p>');
+  }
+
+  document.getElementById('makeBtn').addEventListener('click', function () {
+    var n = parseInt(seedBox.value, 10);
+    if (!n || n < 1) { seedBox.value = 1; n = 1; }
+    show(n);
+  });
+  printBtn.addEventListener('click', function () { window.print(); });
+})();
+</script>
+</body>
+</html>
