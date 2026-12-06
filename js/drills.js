@@ -147,7 +147,46 @@
 .bar{margin-top:6px;display:block}
 .hz{justify-content:center}.text{font-size:19px;line-height:1.2}`;
 
-  const api = { buildSet, CSS, NAMES, RULES };
+  // One worksheet for one ones digit d (0–9): every sum, front and back, has an answer ending in d.
+  // The sums vary from sheet to sheet; the challenge block is the same kind as in the sets.
+  function buildOnesSheet(d) {
+    const seed = 20270100 + d;
+    const R = mulberry(seed);
+    const ri = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
+    const used = {};
+    const checks = [];
+    function sum() {
+      for (let guard = 0; guard < 10000; guard++) {
+        const a = ri(20, 99);
+        const t = 10 * ri(1, 8) + d;
+        const b = a - t;
+        if (b < 10 || t > 89) continue;
+        const key = a + '-' + b;
+        if (used[key]) continue;
+        used[key] = true;
+        return { a, b, answer: t };
+      }
+      throw new Error('no sum for ' + d);
+    }
+    const front = [];
+    for (let i = 0; i < 24; i++) front.push(sum());
+    const back = [];
+    for (let i = 0; i < 13; i++) back.push(sum());
+    for (const q of front.concat(back)) {
+      if (q.a - q.b !== q.answer || q.answer % 10 !== d || q.b < 10) checks.push(q.a + '-' + q.b);
+    }
+    const bon = makeGen(seed).bonus();
+    const frontHtml = '<div class="page"><div class="grid">' + front.map(vsum).join('') + '</div></div>';
+    const backCells = [
+      ...back.map((q, i) => (i < 4 ? vsum(q).replace(/<\/div>$/, pic(q) + '</div>') : vsum(q))),
+      '<div class="cell hz"><div class="text"><b>🌶️ Challenge</b></div></div>',
+      ...bon.map(t => '<div class="cell hz"><div class="text">' + esc(t) + '</div></div>'),
+    ];
+    const backHtml = '<div class="page"><div class="grid">' + backCells.join('') + '</div></div>';
+    return { d, front: frontHtml, back: backHtml, checks };
+  }
+
+  const api = { buildSet, buildOnesSheet, CSS, NAMES, RULES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LKDrills = api;
 })(typeof self !== 'undefined' ? self : this);
