@@ -40,6 +40,37 @@
     { id: 'missed', label: 'Missed opportunity' },
   ];
 
+  // Scrapbook pages: who writes, the prompts, the stickers. Pages have type 'page'; actions have no type.
+  const AUTHORS = [
+    { id: 'joey', label: 'Joey' }, { id: 'roo', label: 'Roo' },
+    { id: 'parent', label: 'Parent' }, { id: 'family', label: 'Family' },
+  ];
+  const PROMPTS = {
+    child: ['Today I learned…', 'This was tricky…', 'I\'m proud of…', 'A question I have…', 'I want to learn next…'],
+    parent: ['What I learned as a teacher…', 'A moment to remember…'],
+    family: ['Something we figured out together…'],
+  };
+  const STICKERS = ['⭐', '🦘', '💡', '🧩', '🎉', '🔥', '🌈', '😅', '🤔', '💪'];
+  const isAction = e => !e.type || e.type === 'action';
+  const isPage = e => e.type === 'page';
+
+  // Group everything by month, newest month first: { key: '2026-12', label: 'December 2026', pages, actions }.
+  function months(entries) {
+    const by = {};
+    for (const e of entries) {
+      const key = (e.date || '').slice(0, 7);
+      if (!key) continue;
+      (by[key] = by[key] || { key, pages: [], actions: [] })[isPage(e) ? 'pages' : 'actions'].push(e);
+    }
+    const names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    return Object.values(by).sort((a, b) => b.key.localeCompare(a.key)).map(m => {
+      m.label = names[Number(m.key.slice(5, 7)) - 1] + ' ' + m.key.slice(0, 4);
+      m.pages.sort((a, b) => a.date.localeCompare(b.date));
+      m.actions.sort((a, b) => a.date.localeCompare(b.date));
+      return m;
+    });
+  }
+
   const REVISIT_AFTER = 7;  // days before an action comes back to be judged
   const WINDOW = 14;        // days the blind-spot rules look back over
   const MIN_ENTRIES = 3;    // fewer entries than this in the window: no blind spots yet
@@ -52,13 +83,14 @@
   // Actions old enough to judge and not judged yet, oldest first.
   function revisitQueue(entries, profile, today) {
     return entries
-      .filter(e => e.profile === profile && !e.verdict && days(e.date, today) >= REVISIT_AFTER)
+      .filter(e => isAction(e) && e.profile === profile && !e.verdict && days(e.date, today) >= REVISIT_AFTER)
       .sort((a, b) => a.date.localeCompare(b.date));
   }
 
   // Blind spots: each rule names what is missing and why it matters.
   function blindSpots(entries, profile, today) {
-    const recent = entries.filter(e => e.profile === profile && days(e.date, today) >= 0 && days(e.date, today) < WINDOW);
+    const inWindow = e => days(e.date, today) >= 0 && days(e.date, today) < WINDOW;
+    const recent = entries.filter(e => isAction(e) && e.profile === profile && inWindow(e));
     if (recent.length < MIN_ENTRIES) return [];
     const has = k => recent.some(e => e.kind === k);
     const count = k => recent.filter(e => e.kind === k).length;
@@ -88,10 +120,12 @@
       if (e.topic && !followed && days(e.date, today) > 3) add('follow-' + e.topic + e.date, `"${e.topic}" was ${e.result} on ${e.date} with no follow-up within three days.`,
         'A shaky skill left alone is usually the one that slips. The planner adds a short review; log it here.');
     }
+    if (!entries.some(e => isPage(e) && e.author === profile && inWindow(e))) add('kid-voice', 'No page in the child\'s own words in two weeks.',
+      'The scrapbook is where the child says what they learned, found hard, or want next. Their words show understanding that marks cannot.');
     const low = recent.filter(e => e.mood === 'tired' || e.mood === 'upset').length;
     if (low >= 2) add('mood', `The child was tired or upset in ${low} sessions.`,
       'Check the load and the timing before the content. Timed or long sessions can build anxiety.');
-    const judged = entries.filter(e => e.profile === profile && e.verdict);
+    const judged = entries.filter(e => isAction(e) && e.profile === profile && e.verdict);
     for (const k of KINDS) {
       const mine = judged.filter(e => e.kind === k.id);
       const over = mine.filter(e => e.verdict === 'over').length;
@@ -106,7 +140,7 @@
 
   // What the actions have done: counts by kind, verdicts, minutes, results.
   function summary(entries, profile) {
-    const mine = entries.filter(e => e.profile === profile);
+    const mine = entries.filter(e => isAction(e) && e.profile === profile);
     const byKind = KINDS.map(k => {
       const list = mine.filter(e => e.kind === k.id);
       const v = {};
@@ -120,11 +154,11 @@
 
   // Marks for the planner's log (schedule/progress.js): entries that have a topic and a result.
   function toProgress(entries, profile) {
-    return entries.filter(e => e.profile === profile && e.topic && e.result)
+    return entries.filter(e => isAction(e) && e.profile === profile && e.topic && e.result)
       .map(e => ({ date: e.date, topic: e.topic, result: e.result, minutes: Number(e.minutes) || undefined, note: e.note || '' }));
   }
 
-  const api = { PROFILES, KINDS, RESULTS, ERRORS, MOODS, VERDICTS, REVISIT_AFTER, WINDOW, days, labelOf, revisitQueue, blindSpots, summary, toProgress };
+  const api = { AUTHORS, PROMPTS, STICKERS, isAction, isPage, months, PROFILES, KINDS, RESULTS, ERRORS, MOODS, VERDICTS, REVISIT_AFTER, WINDOW, days, labelOf, revisitQueue, blindSpots, summary, toProgress };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LKNotebook = api;
 })(typeof self !== 'undefined' ? self : this);
