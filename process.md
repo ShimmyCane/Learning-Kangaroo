@@ -11,3 +11,5 @@
 4. **Print.** `pack.html`: choose worksheets and copies, turn on two-sided in the print box. Portrait flips on the long edge; if your printer flips on the short edge, choose that and the backs are turned for you.
 5. **Mark.** `answers.html`: ✅ ❌ ➖ for each question. Joey marks count for the younger child, Roo for the older. (Digital practice: `tools/overlay/README.md`. It has no wrong answers, only hints, and records completion per child.)
 6. **Evaluate.** Look at which kinds were wrong or skipped. Flag a worksheet (🚩 on its page) if a question was unclear or a picture misleading. Write the next worksheets around what's just out of reach.
+
+**Blurbs.** Each sheet's bottom-right line comes from the bank in `data/blurbs.js` (200 lines: 180 sayings and two ten-beat story arcs). When a worksheet is planned, the LLM may write its own line and pass it as the `blurb` option; otherwise the builder takes the next line from the bank. Story packages are built with `node tools/make_story.js`.

@@ -153,6 +153,11 @@
 .sub{font-size:20px;margin-top:4px}
 .name{font-size:22px;white-space:nowrap}.name .line{display:inline-block;width:2.9in;border-bottom:2px solid #2b2433;margin-left:6px}
 .foot{display:flex;justify-content:flex-end;margin-top:10px}
+.card{justify-content:center;text-align:center}
+.cardno{font-size:20px;letter-spacing:.08em;text-transform:uppercase}
+.cardtitle{font-size:72px;line-height:1.05;margin:26px 0 12px}
+.cardsub{font-size:26px}
+.cardbody{font-size:26px;line-height:1.35;max-width:6.2in;margin:34px auto 0}
 .blurb{width:50%;text-align:right;font-size:19px;line-height:1.25;font-style:italic}
 .two{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));column-gap:24px;row-gap:6px}
 .prob{font-size:30px;line-height:1.1}
@@ -258,7 +263,7 @@
     if (opts.framed) {
       // Cover-style frame: title and name slot on the front, title on the back, a blurb at the bottom right,
       // and wider side margins for scratch work.
-      const blurb = ADD_BLURBS[(n - 1) % ADD_BLURBS.length];
+      const blurb = blurbFor('add', n, opts);
       const frontHtml = frame(`Two-digit addition · sheet ${n}`, frontGrid, blurb, true);
       const backHtml = frame(`Three- and four-digit addition · sheet ${n}`, backGrid, blurb, false);
       return { n, front: frontHtml, back: backHtml, checks };
@@ -268,32 +273,35 @@
     return { n, front: frontHtml, back: backHtml, checks };
   }
 
-  // Positive, fun lines for the bottom-right corner of framed sheets. Each sheet gets its own line,
-  // and no line is used twice across the two families.
-  const ADD_BLURBS = [
-    'Good news: every sum you finish is one more hop toward the top.',
-    'Kangaroos never race the clock. They just keep bouncing.',
-    'Two digits, four digits, it does not matter. You can handle them all.',
-    'Lost your place? Put a finger on the sum and start again. Champions do it too.',
-    'A careful kangaroo checks the ones column twice.',
-    'Pip thinks you are doing brilliantly. Keep going!',
-    'Bo says the best part of a worksheet is the margin doodles. Go on, draw something.',
-    'Every hop counts, even the tiny ones.',
-    'Your pencil is a superpower. Use it boldly.',
-    'Finished? Turn it over and show what you can do!',
-  ];
-  const MULTI_BLURBS = [
-    'Math sets are kangaroos in disguise: one hop at a time, and you still get there.',
-    'Even the best kangaroo once landed in the wrong paddock. Try again, champ!',
-    'Numbers do not bite. Well, most of them do not.',
-    'Your brain is a bouncy castle: the more you use it, the higher it goes.',
-    'Calculators are fine, but nobody ever cheered for one. You are doing the thinking!',
-    'Stuck? Shake it off, look at the problem from a new angle, and hop back in.',
-    'Pip says a wrong answer is just a clue wearing a funny hat.',
-    'Every expert was once a beginner who kept hopping.',
-    'You are sharper than you think. Keep going!',
-    'Spotted the pattern? Good. Now tell your brain it is a champion.',
-  ];
+  // ---- Blurb bank and story arcs (data/blurbs.js) ----
+  // A sheet takes its line from the bank by default. A worksheet can be given its own line (the `blurb`
+  // option, e.g. one the LLM wrote while planning the sheet); that line is used as it is.
+  // Default lines are dealt out by sheet slot, so the first 60 sheets of each family never repeat a line.
+  const BANK = root.LKBlurbs || (typeof module !== 'undefined' && module.exports ? require('../data/blurbs.js') : null);
+  const FAMILY = { add: 0, multi: 1, sub: 2 };
+  function blurbFor(family, n, opts) {
+    opts = opts || {};
+    if (typeof opts.blurb === 'string' && opts.blurb.trim()) return opts.blurb.trim();
+    if (opts.arc) {
+      const arc = arcBy(opts.arc);
+      return arc.beats[(n - 1) % arc.beats.length];
+    }
+    return BANK.sayings[((n - 1) * 3 + FAMILY[family]) % BANK.sayings.length];
+  }
+  function arcBy(id) {
+    const arc = BANK.arcs.find(a => a.id === id);
+    if (!arc) throw new Error('unknown story arc ' + id);
+    return arc;
+  }
+  // The title card that opens a story package: numbered by arc, with the arc's opening line.
+  function titleCard(arcId) {
+    const k = BANK.arcs.findIndex(a => a.id === arcId);
+    const arc = arcBy(arcId);
+    return `<div class="page roomy card"><div class="cardno">Title card ${k + 1} of ${BANK.arcs.length}</div>` +
+      `<div class="cardtitle">${esc(arc.title)}</div><div class="cardsub">Kip, Bo and Pip · Story ${k + 1}</div>` +
+      `<p class="cardbody">${esc(arc.opener)}</p></div>`;
+  }
+
   function frame(title, gridHtml, blurb, withName, gridClass, puzzle) {
     const name = withName ? '<div class="name">Name <span class="line"></span></div>' : '';
     return `<div class="page roomy"><div class="head"><div><div class="title">${esc(title)}</div>${puzzle ? `<div class="sub">${esc(puzzle)}</div>` : ""}</div>${name}</div>` +
@@ -334,7 +342,8 @@
     v => v % 10 === 3,     // 10: every answer ends in 3
   ];
 
-  function buildMultiSheet(n) {
+  function buildMultiSheet(n, opts) {
+    opts = opts || {};
     const seed = 20270500 + n;
     const R = mulberry(seed);
     const ri = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
@@ -366,7 +375,7 @@
     }
 
     const cell = q => `<div class="cell hz"><div class="prob">${esc(q.t)} = <span class="ans"></span></div></div>`;
-    const blurb = MULTI_BLURBS[(n - 1) % MULTI_BLURBS.length];
+    const blurb = blurbFor('multi', n, opts);
     const puzzle = 'Puzzle: what do all the answers share?';
     const frontHtml = frame(`Multi-step + and − · sheet ${n}`, plain.map(cell).join(''), blurb, true, 'two', puzzle);
     const backHtml = frame(`Multi-step with brackets · sheet ${n}`, brackets.map(cell).join(''), blurb, false, 'two', puzzle);
@@ -379,18 +388,6 @@
   // difference is two-digit, so the work stays on the process, not on bulk. One hidden rule per sheet:
   // every answer (front and back) follows the sheet's rule in MULTI_RULES, and the sheet only asks
   // the child to find it.
-  const SUB_BLURBS = [
-    'Kangaroos cannot walk backwards, so every subtraction you finish is a rare and impressive move.',
-    'Taking away is a skill, and Pip thinks you are very good at it.',
-    'Borrowing is not cheating. Every mathematician has borrowed at some point.',
-    'Subtraction is what is left after the hard work. Look how much you have done!',
-    "Bo says a kangaroo's favourite words are left over. Go and find what is left.",
-    'Hop back, check your work, and hop forward again. That is how the pros do it.',
-    'Break a big take-away into small steps, and it shrinks in front of you.',
-    'Nobody became brilliant by skipping the hard hops.',
-    'Take away the worry and keep the thinking. You have got this!',
-    'Every answer you get right is one more thing that is yours for good.',
-  ];
   // Subtraction rules: the multi-step list, except sheet 4. "Multiple of 10" cannot be met with borrowing
   // (the ones digits match, so nothing borrows), so sheet 4 asks for answers that end in 1 instead.
   const SUB_RULES = MULTI_RULES.slice();
@@ -398,7 +395,8 @@
   const SUB_PUZZLE = 'Puzzle: what do all the answers share?';
   const subVsum = (q, wide) => `<div class="cell"${wide ? ' style="align-items:center"' : ''}><div class="sum${wide ? ' wide' : ''}"><div>${q.a}</div><div class="bot"><span class="op">−</span>${q.b}</div><div class="rule"></div></div></div>`;
 
-  function buildSubSheet(n) {
+  function buildSubSheet(n, opts) {
+    opts = opts || {};
     const seed = 20270600 + n;
     const R = mulberry(seed);
     const ri = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
@@ -440,13 +438,13 @@
     if (n >= 4 && front.filter(q => (q.a % 10) < (q.b % 10)).length !== 12) checks.push('borrow count');
     for (const q of back) if (q.a - q.b !== q.answer) checks.push(`back ${q.a}-${q.b}`);
 
-    const blurb = SUB_BLURBS[(n - 1) % SUB_BLURBS.length];
+    const blurb = blurbFor('sub', n, opts);
     const frontHtml = frame(`Two-digit subtraction · sheet ${n}`, front.map(q => subVsum(q)).join(''), blurb, true, 'grid', SUB_PUZZLE);
     const backHtml = frame(`Three-digit subtraction · sheet ${n}`, back.map(q => subVsum(q, true)).join(''), blurb, false, 'two', SUB_PUZZLE);
     return { n, front: frontHtml, back: backHtml, checks };
   }
 
-  const api = { buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, CSS, NAMES, RULES };
+  const api = { buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, blurbFor, titleCard, CSS, NAMES, RULES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LKDrills = api;
 })(typeof self !== 'undefined' ? self : this);
