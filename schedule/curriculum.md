@@ -1,29 +1,40 @@
-# Curriculum: how the worksheets are arranged
+# The math path
 
-Worksheets are arranged by skill, in the order a curriculum teaches them. Each stage matches one Kangaroo level.
-Packages are the printable bundles (one PDF each). A stage shows its packages and the skills still to build.
+Our own order, not a grade standard. Five steps run from the basics to trigonometry. Five strands run through every step, so patterns, symbols and shapes start early rather than waiting for a grade. Every step includes word problems: reading a story, turning it into an equation, then solving it (the Kangaroo approach).
 
-## Sources (research, December 2026)
+## The strands
 
-- Common Core, addition and subtraction by grade: Kindergarten within 10, Grade 1 within 20, Grade 2 within 100 then 1000 (fluency), Grades 3 to 4 multi-digit with the standard algorithm, up to 1,000,000 in Grade 4. Summaries from state standards: [Idaho ICSC Content Standards](https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2020/interim/200909_icsc_KRICH_MATHContent%20Standards_PDF.pdf), [Washington OSPI grade 2](https://ospi.k12.wa.us/sites/default/files/2022-12/mathstandards_grade2.pdf).
-- Singapore Mathematics, primary 1 to 6: fewer topics taught in more depth, place value and two- and three-digit addition and subtraction early, multiplication and division through the upper primary years, concrete then pictorial then abstract. Overview: [TIMSS 2015 encyclopedia](https://timssandpirls.bc.edu/timss2015/encyclopedia/countries/singapore/the-mathematics-curriculum-in-primary-and-lower-secondary-grades/). The current syllabus is at moe.gov.sg (the authoritative list).
-- Math Kangaroo levels by grade: `research/math-kangaroo-levels.md` and `research/grades-3-5-review.md`.
+- **Arithmetic:** addition, subtraction, multiplication, division. Facts first, then bigger numbers, then the steps that combine them.
+- **Patterns:** pictures and numbers that repeat or grow. Find what comes next, then the rule, then the rule in words and symbols.
+- **Symbols and letters:** a box, a letter, a shape or an apple stands for an unknown. Start with one unknown, then two, then brackets.
+- **Shapes and geometry:** names, sides and corners, angles, perimeter, area, symmetry, coordinates.
+- **Reading to equations:** story problems. Pick out the numbers, choose the operation, write the equation, solve, check the story.
 
-## The stages
+## The steps
 
-| Stage | Kangaroo level | Grade | Skill | Packages and sheets | Status |
+| Step | Arithmetic | Patterns | Symbols and letters | Shapes and geometry | Reading to equations |
 |---|---|---|---|---|---|
-| 1 | Joey | K | Numbers to 20; add and take away within 10 | Joey sheets in the home page's Math folder | Sheets built. Drill packages to build. |
-| 2 | Roo | 2 | Two-digit addition and subtraction: no carrying, carrying, no borrowing, borrowing | Package addition (fronts), package subtraction (fronts), package multi-step (fronts), review package | Built |
-| 3 | Wallaby | 3 | Three-digit addition and subtraction; multi-step with brackets | Package addition (backs), package subtraction (backs), package multi-step (backs); Wallaby sheets | Built |
-| 4 | Flyer | 4 | Four-digit addition and subtraction on the standard algorithm; multiplication facts begin | Four-digit sums appear on the addition backs. Four-digit subtraction and multiplication packages to build. | Partly built |
-| 5 | Boomer | 5 | Multi-step with large numbers; decimals and fractions begin | Boomer sheets. Packages to build. | To build |
-| 6 | Euro | 6 | Ratio, percent, multi-step with fractions | Euro sheets. Packages to build. | To build |
+| 1 · Basics | Addition and subtraction to 100 | What comes next (pictures, counting) | A box is a number: □ + 4 = 9 | Name shapes by sides | One-step stories |
+| 2 · Times and shares | Multiplication facts 2 to 10; division as sharing | Growing shapes (1, 3, 5 …) | One letter, apples and symbols as unknowns | Corners, angles that are square or not | Two-step stories |
+| 3 · Bigger and first geometry | Three-digit sums; division with remainders | Rules in a table | Two-step equations with a letter | Perimeter and area of rectangles; symmetry | Multi-part stories with a table |
+| 4 · Algebra and angles | Four-digit sums; brackets and order of steps | Pattern rules as formulas | Equations with brackets; two letters | Angles in triangles and shapes; composite areas | Problems with several steps and a check |
+| 5 · Trigonometry and combined | Mixed; estimating | Graphs of patterns | Solving for a letter in a formula | Right triangles; ratios of sides; coordinates and graphs | Full Kangaroo-style problems with reading |
 
-Each stage has a review package. Review weeks come from `schedule/plan.md`.
+## What is built now
 
-## Next packages to build (in order)
+- **Step 1:** addition and subtraction packages (fronts two-digit), the multi-step package (one-digit mostly), the review package. Patterns, symbols and shapes are not built yet.
+- **Step 2 and beyond:** the back pages of the addition and subtraction packages already use three- and four-digit numbers. Nothing else is built yet.
 
-1. Four-digit subtraction (Stage 4), with the same rule and layout as the three-digit package.
-2. Multiplication facts 2 to 10 (Stage 4), the first multiplication package.
-3. Decimals and fractions (Stage 5), after the Boomer sheets are reviewed.
+## Next to build, in order
+
+1. Multiplication facts and division as sharing (Step 2 arithmetic).
+2. Visual patterns: what comes next, then growing shapes (Step 2 patterns).
+3. Symbols: boxes, then one letter, then apples (Step 1 and 2 symbols). These can share one generator.
+4. Shapes: names, sides, corners, then perimeter and area (Step 2 and 3 geometry).
+5. Word-problem packages that mix the strands (every step).
+6. Trigonometry (Step 5): right triangles and ratios, once Step 4 is solid.
+
+## Notes for the planner
+
+- The review plan in `schedule/topics.js` tracks arithmetic topics only. Add a topic for each new strand when its first package exists.
+- The Kangaroo levels (Joey, Roo, Wallaby, Flyer, Boomer, Euro) still set the difficulty of the question sheets. They are not the path.

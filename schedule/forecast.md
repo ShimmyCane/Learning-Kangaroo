@@ -1,30 +1,30 @@
-# Forecast: the next months, by Kangaroo level
+# Forecast: the next months
 
-Plans for each level for December 2026 to March 2027. Each month lists the packages to print and what to build before it. Adjust with the tracker and the log (see the planning page). The current topics for the Roo level are in `schedule/topics.js`.
+The path is in `schedule/curriculum.md`. This forecast says what to print and what to build for each month. Adjust with the tracker and the log (see the planning page).
 
-## Roo (grade 2), Stage 2
+## December 2026
 
-- **December:** two-digit addition and subtraction. Print the addition and subtraction packages. Weekly review from the plan (weeks 2 to 9 are in the review package).
-- **January:** multi-step with one-digit numbers, then the multi-step package. Review continues.
-- **February:** consolidate. Use the review package for weeks 6 to 9 and move any skill marked shaky back into the weekly plan.
-- **March:** move on once the log shows the skills as `got it`. Start Wallaby stage 3 packages.
+- Print: the addition and subtraction packages (Step 1 fronts), the multi-step package, and the review package.
+- Build now: the multiplication facts package and the division-as-sharing package. Both are Step 2 arithmetic.
 
-## Joey (kindergarten), Stage 1
+## January 2027
 
-- **December and January:** numbers to 20 and add and take away within 10, using the Joey sheets. Build one drill package first (within 10).
-- **February and March:** add the within-20 drill package, then the first review.
+- Print: the multiplication and division packages once built; the review package.
+- Build: the visual patterns package (what comes next, then growing shapes). This starts the patterns strand early.
+- Build: the boxes-and-letters symbols package (one unknown, then apples as unknowns). Start the symbols strand.
 
-## Wallaby (grade 3), Stage 3
+## February 2027
 
-- **January:** three-digit addition (the addition package backs). Start once Roo is at `got it` on two-digit skills.
-- **February:** three-digit subtraction (the subtraction package backs) and multi-step with brackets (the multi-step package backs).
-- **March:** the Wallaby sheets and a mixed review.
+- Print: the patterns and symbols packages, mixed with arithmetic review.
+- Build: shapes packages (names and sides, corners, then perimeter and area of rectangles). Start the geometry strand.
+- Build: a word-problem package that mixes the strands (reading to equations).
 
-## Flyer (grade 4), Stage 4
+## March 2027
 
-- **February and March:** build the four-digit subtraction package and the first multiplication facts package (see `schedule/curriculum.md`). Print both before the Flyer level starts.
-- **Later:** the Flyer sheets for grade 4 and a mixed review.
+- Print: the shapes and word-problem packages.
+- Build: the two-step equations package with a letter, and the symmetry package.
+- Begin planning Step 4 (angles in triangles, brackets with two letters).
 
-## Boomer (grade 5) and Euro (grade 6), Stages 5 and 6
+## Later
 
-- Not scheduled yet. Build the decimals and fractions package and the ratio and percent package, in that order, before any Boomer or Euro months are planned.
+- Step 5, trigonometry: right triangles, ratios of sides, coordinates and graphs. Build after Step 4 is solid in the log.
