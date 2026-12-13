@@ -55,3 +55,5 @@ Mark a topic `mastered: true` to stop its reviews. Nothing is deleted: a mastere
 **Keep it by skill.** Never put a child's name in the repo. The log and the tracker use skill names only.
 
 **Where things stand:** intensive two-digit subtraction started the week of 7 December 2026, so its two topics are set to that date. Week 2 is full: one subtraction review item is deferred to the plan.
+
+**The weekly check-in (teaching notebook):** open `notebook.html`, pick the profile, and log what you did and what you saw. Actions come back a week later to be judged: enough, overdone, not enough, or a missed opportunity. The blind spots list what has not happened in two weeks. The notes stay on this device; export them to back up.

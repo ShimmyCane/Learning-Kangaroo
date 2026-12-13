@@ -37,6 +37,8 @@
   .track[open] > summary::before { transform: rotate(90deg); }
   .cards { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin-top: 8px; }
   .none { font-weight: 700; padding: 18px; text-align: center; }
+  .setgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 8px 0 4px; }
+  .setgrid .btn { width: 100%; }
 </style>
 </head>
 <body>
@@ -56,17 +58,53 @@
     <button class="btn" id="closeAll" type="button">Close all</button>
   </div>
   <p class="note" id="levelNote"></p>
+  <details class="folder" data-s="math" open>
+    <summary><span class="ico">🧮</span><h2>The math path</h2><span class="sub">Basics first, then patterns, symbols and shapes. Every step has word problems. Print two-sided, flip on the long edge.</span><span class="arrow">▸</span></summary>
+    <div class="inner">
+      <details class="track" open>
+        <summary>🪜 Step 1 · Basics: addition and subtraction to 100, first patterns and boxes</summary>
+        <p class="note">Ready: addition, subtraction, multi-step and the review package. The first pattern and box-as-number sheets are next to build.</p>
+        <div class="setgrid"><a class="btn mint" href="drills/package-addition.pdf">Addition package</a><a class="btn mint" href="drills/package-subtraction.pdf">Subtraction package</a><a class="btn mint" href="drills/package-multi-step.pdf">Multi-step package</a><a class="btn go" href="drills/package-review.pdf">Review package, weeks 2 to 9</a></div>
+      </details>
+      <details class="track" open>
+        <summary>🪜 Step 2 · Times and shares: multiplication, division, growing patterns, one letter</summary>
+        <p class="note">To build: multiplication facts, division as sharing, growing shapes, and one-letter unknowns (apples and symbols too).</p>
+        <div class="setgrid"></div>
+      </details>
+      <details class="track" open>
+        <summary>🪜 Step 3 · Bigger numbers and first geometry: rectangles, symmetry, two-step equations</summary>
+        <p class="note">Three-digit sums are on the addition and subtraction backs. To build: division with remainders, perimeter and area, symmetry, two-step equations.</p>
+        <div class="setgrid"></div>
+      </details>
+      <details class="track" open>
+        <summary>🪜 Step 4 · Algebra and angles: four digits, brackets, angles, pattern rules</summary>
+        <p class="note">Four-digit addition is on the addition backs. To build: four-digit subtraction, equations with brackets, angles in triangles.</p>
+        <div class="setgrid"></div>
+      </details>
+      <details class="track" open>
+        <summary>🪜 Step 5 · Trigonometry and combined problems</summary>
+        <p class="note">To build after Step 4: right triangles, ratios of sides, coordinates and graphs. See schedule/curriculum.md.</p>
+        <div class="setgrid"></div>
+      </details>
+      <details class="track" open>
+        <summary>📖 Story packages</summary>
+        <p class="note">Ten sheets each, one story beat per sheet. The title cards are on the drills page for viewing.</p>
+        <div class="setgrid"><a class="btn mint" href="drills/story-arc1.pdf">Story 1 · The Lost Paddock</a><a class="btn mint" href="drills/story-arc2.pdf">Story 2 · The Great Hop-Off</a></div>
+      </details>
+      <details class="track" open>
+        <summary>🧾 Older drill sets and the maker</summary>
+        <p class="note">Subtraction sets A, B and C. The drills page has the maker for more sets.</p>
+        <div class="setgrid"><a class="btn mint" href="drills/subtraction-set-A.pdf">Drill set A</a><a class="btn mint" href="drills/subtraction-set-B.pdf">Drill set B</a><a class="btn mint" href="drills/subtraction-set-C.pdf">Drill set C</a><a class="btn go" href="drills.html">Drills page and maker</a></div>
+      </details>
+      <div class="setgrid" style="margin-top:12px"><a class="btn go" href="notebook.html">📓 Teaching notebook</a><a class="btn go" href="scrapbook.html">📔 Family scrapbook</a><a class="btn go" href="approach.html">🧭 How we learn maths</a><a class="btn go" href="chest.html">🧰 Skill chest</a><a class="btn go" href="planning.html">⚙️ Settings and planning</a></div>
+    </div>
+  </details>
   <div id="tracks"></div>
   <p class="note">About the style: Math Kangaroo (Kangourou des Mathématiques) began in France in 1991, inspired by the Australian Mathematics Competition, and is now held in many countries. Its questions use pictures, a little story and five choices. The English and Chinese worksheets borrow that format only. Every question here is our own.</p>
   <section class="track" style="margin-top:34px; padding-top:14px; border-top:3px dashed var(--ink)">
     <h2>🏛️ Roman numerals</h2>
     <p>Its own page, apart from the tracks above: 25 add and subtract problems with solutions, and ten two-sided sheets for practising how to present them.</p>
     <a class="btn go" href="roman.html">Open Roman numerals</a>
-  </section>
-  <section class="track" style="margin-top:34px; padding-top:14px; border-top:3px dashed var(--ink)">
-    <h2>➖ Subtraction drills</h2>
-    <p>Two-digit subtraction in nine lessons, each with a front and a back. Three ready sets to print, about 420 problems each, and a maker for more sets.</p>
-    <a class="btn go" href="drills.html">Open subtraction drills</a>
   </section>
 </main>
 <script src="js/kangaroo.js"></script>

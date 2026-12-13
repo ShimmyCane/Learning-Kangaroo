@@ -1,8 +1,10 @@
 /* Learning Kangaroo: the review tracker. One entry per topic.
    `week` is the plan week in which the topic is first learned (week 1 starts on `start`).
    Edit `week` or add `learned` (a date, YYYY-MM-DD) when the real date is known.
-   Set `mastered: true` to stop its reviews. Do not delete an entry: keep the history. */
-module.exports = {
+   Set `mastered: true` to stop its reviews. Do not delete an entry: keep the history.
+   Works in Node (module.exports) and in the browser (window.LKTopics). */
+(function (root) {
+var TOPICS = {
   start: '2026-12-07',   // Monday of plan week 1
   weeks: 9,
   firstReviewWeek: 2,    // reviews due before this week are moved into it
@@ -24,3 +26,6 @@ module.exports = {
     { id: 'sub3', label: 'Three-digit subtraction', week: 8, kind: 'vertical', worksheet: 'subtraction-sheet-01 (back)' },
   ],
 };
+if (typeof module !== 'undefined' && module.exports) module.exports = TOPICS;
+else root.LKTopics = TOPICS;
+})(typeof self !== 'undefined' ? self : this);
