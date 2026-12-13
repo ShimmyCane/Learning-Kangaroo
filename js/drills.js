@@ -302,7 +302,7 @@
   }
 
   // ---- Multi-step + and − worksheets, numbered 1–10 (two-sided, no answer key) ----
-  // Numbers are two-digit (10–99) and every step stays between 0 and 99. The purpose is to learn the
+  // Mostly one-digit numbers, about one in four two-digit (10–99); every step stays between 0 and 99. The purpose is to learn the
   // process: work the steps in order, not to do bulk sums. Front: 12 problems, no brackets.
   // Back: 12 problems with brackets, which change the order of the steps.
   // Each pattern gives its text and the value after each step; the last step is the answer.
@@ -338,7 +338,8 @@
     const seed = 20270500 + n;
     const R = mulberry(seed);
     const ri = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
-    const num = () => ri(10, 99);
+    // About one number in four is two-digit (10–99); the rest are one-digit (1–9).
+    const num = () => (R() < 0.25 ? ri(10, 99) : ri(1, 9));
     const checks = [];
 
     const ruleOk = MULTI_RULES[(n - 1) % MULTI_RULES.length];
