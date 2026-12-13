@@ -150,6 +150,7 @@
 .page.roomy{padding:.55in .85in .45in}
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;padding-bottom:8px;border-bottom:2.2px solid #2b2433;margin-bottom:14px}
 .title{font-size:30px;line-height:1.1}
+.sub{font-size:20px;margin-top:4px}
 .name{font-size:22px;white-space:nowrap}.name .line{display:inline-block;width:2.9in;border-bottom:2px solid #2b2433;margin-left:6px}
 .foot{display:flex;justify-content:flex-end;margin-top:10px}
 .blurb{width:50%;text-align:right;font-size:19px;line-height:1.25;font-style:italic}
@@ -257,7 +258,7 @@
     if (opts.framed) {
       // Cover-style frame: title and name slot on the front, title on the back, a blurb at the bottom right,
       // and wider side margins for scratch work.
-      const blurb = BLURBS[(n - 1) % BLURBS.length];
+      const blurb = ADD_BLURBS[(n - 1) % ADD_BLURBS.length];
       const frontHtml = frame(`Two-digit addition · sheet ${n}`, frontGrid, blurb, true);
       const backHtml = frame(`Three- and four-digit addition · sheet ${n}`, backGrid, blurb, false);
       return { n, front: frontHtml, back: backHtml, checks };
@@ -267,22 +268,35 @@
     return { n, front: frontHtml, back: backHtml, checks };
   }
 
-  // Short sayings and facts for the bottom-right corner of a framed sheet.
-  const BLURBS = [
-    'Kangaroos cannot walk backwards. Keep hopping forward!',
-    'A kangaroo uses its tail to balance when it hops.',
-    'Carry the one, then hop to the next column.',
-    'Check each answer twice: once for the ones, once for the tens.',
-    'Mistakes are practice on the way to the answer.',
-    'Use the margins for scratch work. Show your hops!',
-    'Slow hops land safely. Read the whole sum first.',
-    'Bigger numbers are just small sums stacked up.',
-    'A kangaroo never gives up on a jump.',
-    'Work from the ones column to the left, one step at a time.',
+  // Positive, fun lines for the bottom-right corner of framed sheets. Each sheet gets its own line,
+  // and no line is used twice across the two families.
+  const ADD_BLURBS = [
+    'Good news: every sum you finish is one more hop toward the top.',
+    'Kangaroos never race the clock. They just keep bouncing.',
+    'Two digits, four digits, it does not matter. You can handle them all.',
+    'Lost your place? Put a finger on the sum and start again. Champions do it too.',
+    'A careful kangaroo checks the ones column twice.',
+    'Pip thinks you are doing brilliantly. Keep going!',
+    'Bo says the best part of a worksheet is the margin doodles. Go on, draw something.',
+    'Every hop counts, even the tiny ones.',
+    'Your pencil is a superpower. Use it boldly.',
+    'Finished? Turn it over and show what you can do!',
   ];
-  function frame(title, gridHtml, blurb, withName, gridClass) {
+  const MULTI_BLURBS = [
+    'Math sets are kangaroos in disguise: one hop at a time, and you still get there.',
+    'Even the best kangaroo once landed in the wrong paddock. Try again, champ!',
+    'Numbers do not bite. Well, most of them do not.',
+    'Your brain is a bouncy castle: the more you use it, the higher it goes.',
+    'Calculators are fine, but nobody ever cheered for one. You are doing the thinking!',
+    'Stuck? Shake it off, look at the problem from a new angle, and hop back in.',
+    'Pip says a wrong answer is just a clue wearing a funny hat.',
+    'Every expert was once a beginner who kept hopping.',
+    'You are sharper than you think. Keep going!',
+    'Spotted the pattern? Good. Now tell your brain it is a champion.',
+  ];
+  function frame(title, gridHtml, blurb, withName, gridClass, puzzle) {
     const name = withName ? '<div class="name">Name <span class="line"></span></div>' : '';
-    return `<div class="page roomy"><div class="head"><div class="title">${esc(title)}</div>${name}</div>` +
+    return `<div class="page roomy"><div class="head"><div><div class="title">${esc(title)}</div>${puzzle ? `<div class="sub">${esc(puzzle)}</div>` : ""}</div>${name}</div>` +
       `<div class="${gridClass || 'grid'}">${gridHtml}</div>` +
       `<div class="foot"><div class="blurb">${esc(blurb)}</div></div></div>`;
   }
@@ -305,6 +319,21 @@
     (a, b, c, d) => ({ t: `${a} − (${b} + ${c}) + ${d}`, steps: [b + c, a - (b + c), a - (b + c) + d] }),
   ];
 
+  // The rule behind each multi-step sheet. Every answer on the sheet (front and back) satisfies it.
+  // The sheet only asks the child to find it: the rule itself is never printed.
+  const MULTI_RULES = [
+    v => v % 2 === 0,      // 1: every answer is even
+    v => v % 10 === 5,     // 2: every answer ends in 5
+    v => v < 50,           // 3: every answer is under 50
+    v => v % 10 === 0,     // 4: every answer is a multiple of 10
+    v => v % 10 === 7,     // 5: every answer ends in 7
+    v => v > 50,           // 6: every answer is over 50
+    v => v % 2 === 1,      // 7: every answer is odd
+    v => v % 10 === 9,     // 8: every answer ends in 9
+    v => v >= 20 && v <= 40, // 9: every answer is from 20 to 40
+    v => v % 10 === 3,     // 10: every answer ends in 3
+  ];
+
   function buildMultiSheet(n) {
     const seed = 20270500 + n;
     const R = mulberry(seed);
@@ -312,12 +341,14 @@
     const num = () => ri(10, 99);
     const checks = [];
 
+    const ruleOk = MULTI_RULES[(n - 1) % MULTI_RULES.length];
     function make(list) {
       const out = [];
       for (let guard = 0; out.length < 12 && guard < 20000; guard++) {
         const q = list[ri(0, list.length - 1)](num(), num(), num(), num());
         if (q.steps.some(s => s < 0 || s > 99) || out.some(x => x.t === q.t)) continue;
         q.v = q.steps[q.steps.length - 1];
+        if (!ruleOk(q.v)) continue;
         out.push(q);
       }
       if (out.length < 12) checks.push('count');
@@ -334,9 +365,10 @@
     }
 
     const cell = q => `<div class="cell hz"><div class="prob">${esc(q.t)} = <span class="ans"></span></div></div>`;
-    const blurb = BLURBS[(n - 1) % BLURBS.length];
-    const frontHtml = frame(`Multi-step + and − · sheet ${n}`, plain.map(cell).join(''), blurb, true, 'two');
-    const backHtml = frame(`Multi-step with brackets · sheet ${n}`, brackets.map(cell).join(''), blurb, false, 'two');
+    const blurb = MULTI_BLURBS[(n - 1) % MULTI_BLURBS.length];
+    const puzzle = 'Puzzle: what do all the answers share?';
+    const frontHtml = frame(`Multi-step + and − · sheet ${n}`, plain.map(cell).join(''), blurb, true, 'two', puzzle);
+    const backHtml = frame(`Multi-step with brackets · sheet ${n}`, brackets.map(cell).join(''), blurb, false, 'two', puzzle);
     return { n, front: frontHtml, back: backHtml, checks };
   }
 
