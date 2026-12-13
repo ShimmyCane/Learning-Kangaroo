@@ -152,7 +152,8 @@
 .title{font-size:30px;line-height:1.1}
 .sub{font-size:20px;margin-top:4px}
 .name{font-size:22px;white-space:nowrap}.name .line{display:inline-block;width:2.9in;border-bottom:2px solid #2b2433;margin-left:6px}
-.foot{display:flex;justify-content:flex-end;margin-top:10px}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:10px}
+.flags{width:50%;font-size:16px;line-height:1.5}.flag{white-space:nowrap;margin-right:6px}
 .card{justify-content:center;text-align:center}
 .cardno{font-size:20px;letter-spacing:.08em;text-transform:uppercase}
 .cardtitle{font-size:72px;line-height:1.05;margin:26px 0 12px}
@@ -264,7 +265,7 @@
       // Cover-style frame: title and name slot on the front, title on the back, a blurb at the bottom right,
       // and wider side margins for scratch work.
       const blurb = blurbFor('add', n, opts);
-      const frontHtml = frame(`Two-digit addition · sheet ${n}`, frontGrid, blurb, true);
+      const frontHtml = frame(`Two-digit addition · sheet ${n}`, frontGrid, blurb, true, undefined, undefined, flagRow(n));
       const backHtml = frame(`Three- and four-digit addition · sheet ${n}`, backGrid, blurb, false);
       return { n, front: frontHtml, back: backHtml, checks };
     }
@@ -286,7 +287,8 @@
       const arc = arcBy(opts.arc);
       return arc.beats[(n - 1) % arc.beats.length];
     }
-    return BANK.sayings[((n - 1) * 3 + FAMILY[family]) % BANK.sayings.length];
+    const pool = BANK.fresh.concat(BANK.sayings);
+    return pool[((n - 1) * 3 + FAMILY[family]) % pool.length];
   }
   function arcBy(id) {
     const arc = BANK.arcs.find(a => a.id === id);
@@ -302,11 +304,17 @@
       `<p class="cardbody">${esc(arc.opener)}</p></div>`;
   }
 
-  function frame(title, gridHtml, blurb, withName, gridClass, puzzle) {
+  // Flag row for the front of a framed sheet: unclear, too easy, too hard, and an awesome-saying flag.
+  function flagRow(n) {
+    const box = t => `<span class="flag">☐ ${t}</span>`;
+    const awesome = BANK.flag[(n - 1) % BANK.flag.length];
+    return `<div class="flags">🚩 ${box('unclear')} ${box('too easy')} ${box('too hard')} ${box(esc(awesome))}</div>`;
+  }
+  function frame(title, gridHtml, blurb, withName, gridClass, puzzle, flagHtml) {
     const name = withName ? '<div class="name">Name <span class="line"></span></div>' : '';
     return `<div class="page roomy"><div class="head"><div><div class="title">${esc(title)}</div>${puzzle ? `<div class="sub">${esc(puzzle)}</div>` : ""}</div>${name}</div>` +
       `<div class="${gridClass || 'grid'}">${gridHtml}</div>` +
-      `<div class="foot"><div class="blurb">${esc(blurb)}</div></div></div>`;
+      `<div class="foot">${flagHtml || '<div></div>'}<div class="blurb">${esc(blurb)}</div></div></div>`;
   }
 
   // ---- Multi-step + and − worksheets, numbered 1–10 (two-sided, no answer key) ----
@@ -377,7 +385,7 @@
     const cell = q => `<div class="cell hz"><div class="prob">${esc(q.t)} = <span class="ans"></span></div></div>`;
     const blurb = blurbFor('multi', n, opts);
     const puzzle = 'Puzzle: what do all the answers share?';
-    const frontHtml = frame(`Multi-step + and − · sheet ${n}`, plain.map(cell).join(''), blurb, true, 'two', puzzle);
+    const frontHtml = frame(`Multi-step + and − · sheet ${n}`, plain.map(cell).join(''), blurb, true, 'two', puzzle, flagRow(n));
     const backHtml = frame(`Multi-step with brackets · sheet ${n}`, brackets.map(cell).join(''), blurb, false, 'two', puzzle);
     return { n, front: frontHtml, back: backHtml, checks };
   }
@@ -439,7 +447,7 @@
     for (const q of back) if (q.a - q.b !== q.answer) checks.push(`back ${q.a}-${q.b}`);
 
     const blurb = blurbFor('sub', n, opts);
-    const frontHtml = frame(`Two-digit subtraction · sheet ${n}`, front.map(q => subVsum(q)).join(''), blurb, true, 'grid', SUB_PUZZLE);
+    const frontHtml = frame(`Two-digit subtraction · sheet ${n}`, front.map(q => subVsum(q)).join(''), blurb, true, 'grid', SUB_PUZZLE, flagRow(n));
     const backHtml = frame(`Three-digit subtraction · sheet ${n}`, back.map(q => subVsum(q, true)).join(''), blurb, false, 'two', SUB_PUZZLE);
     return { n, front: frontHtml, back: backHtml, checks };
   }

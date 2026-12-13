@@ -231,7 +231,95 @@
     }
   ];
 
-  var BANK = { sayings: sayings, arcs: arcs };
+  // Lines written in this session and the family's own phrases: the first pool a sheet draws from.
+  var fresh = [
+    "The purpose is to learn, not to become a human calculator. Think first!",
+    "This sheet is here to make you think, so take your time and think.",
+    "Use the margins for doodles and scratch work. Your thinking can go anywhere.",
+    "Show your working. The working is the best part of the page.",
+    "Make the sum make sense before you answer it.",
+    "Slow thinking beats fast calculating every time.",
+    "Look for the pattern first, then do the sums.",
+    "Every sheet has a secret idea. Can you find it?",
+    "Your margins are a free workspace. Scribble away, scratch-paper style.",
+    "Some sums want a second look, and yours just got one.",
+    "A tidy answer is a happy answer. Give it some space.",
+    "Pip has done a lot of hopping today, and so can you.",
+    "The page does not judge. It just waits politely for your answer.",
+    "A little wobble on the way up is still climbing.",
+    "If you can explain a sum, you truly understand it. Try it out loud.",
+    "Every expert once wrote a wonky first answer.",
+    "Keep your eyes on the next line, not the last one.",
+    "A good thinker is curious about why, not just what.",
+    "The best sheets are the ones you finish with a grin.",
+    "Stick with the hard ones, because the brain grows fastest there.",
+    "Hop to the next box when you are ready. No rush.",
+    "Your answers can be as neat or as wild as you like, as long as they are yours.",
+    "Each sum is a tiny puzzle wearing a hat. Take the hat off and look inside.",
+    "You are a thinker, and thinkers are rare and wonderful.",
+    "Even a kangaroo has off days. Tomorrow's hops will be higher.",
+    "Good sums stick when you say them in your own words.",
+    "Make a plan: first the ones, then the tens, then check.",
+    "Think of the answer as a destination and each line as a step.",
+    "Your brain loves a good riddle, and this page is full of them.",
+    "Doodle a star by every line you finish. A galaxy is coming.",
+    "Let the pencil lead and the brain will follow.",
+    "Careful is clever, and clever is careful. Remember that.",
+    "Some answers come quickly and some take a while. Both are answers.",
+    "Breathe in, count one, breathe out, count two. Then try the sum.",
+    "The brain loves a surprise, so enjoy the surprises.",
+    "You are allowed to think out loud. Only the kangaroos are listening.",
+    "Each sheet is a little adventure with a secret idea inside.",
+    "If you can find the pattern, half the work is already done.",
+    "Every answer tells a small story. What story does yours tell?",
+    "Working through a sum is like walking a trail. Look up now and then.",
+    "Practice is the quiet friend that never lets you down.",
+    "A problem is only a puzzle that has not met you yet.",
+    "Ask the sum a question: what is it hiding today?",
+    "The sheet knows you can do it. Now show the sheet.",
+    "Easy sums build the bridge to the hard ones. Walk across it.",
+    "Good questions are as valuable as good answers.",
+    "Turn the page over when you finish. There is more waiting.",
+    "A brain that wonders is a brain that grows.",
+    "Pick the sum that looks friendliest and start there.",
+    "You have done harder things than this, and you know it.",
+    "Think about how you got each answer. That is the real prize.",
+    "Look at the numbers like old friends. You know more than you think.",
+    "Stretch out your fingers, steady your pencil. Ready?",
+    "The best mathematicians are the ones who keep asking.",
+    "One clear line at a time, and you are building a whole kingdom.",
+    "Sums can be sly, but you are sly-er. Go on.",
+    "Make a little sketch if it helps. Pictures are thinking too.",
+    "Every corrected mistake is a little win worth keeping.",
+    "Your effort today is a gift to future you.",
+    "Roll your shoulders, pick up your pencil, and you are off.",
+    "Fresh start, fresh page, fresh chance to shine.",
+    "Keep your handwriting proud. Neat lines make a happy eye.",
+    "Do not race the clock. Race yourself, and you win that one every time.",
+    "The answer is worth waiting for, so give your brain time.",
+    "A brave thinker tries the tricky-looking sum first.",
+    "You are closer to the end than you were a minute ago.",
+    "Kip says even the tallest kangaroo started on the ground.",
+    "Bo says the pattern is usually hiding in plain sight."
+  ];
+
+  // Awesome sayings: the flag row on a sheet shows one of these as its "awesome" flag.
+  var flag = [
+    "Totally awesome. You cracked this one!",
+    "Awesome sheet, awesome thinker!",
+    "Flagged as awesome. Keep that spark!",
+    "Wow, this sheet is awesome, and so are you.",
+    "Awesome work! Put a star on it.",
+    "Awesome stuff. The kangaroos are cheering.",
+    "That sheet was awesome. Pass the trophy.",
+    "Awesome! Now go and show someone.",
+    "Pure awesome, with a sprinkle of brilliance.",
+    "Awesome choice. Flag it, frame it, and be proud.",
+    "Awesome! Pip says do a victory hop.",
+    "Flagged: awesome. A worthy sheet indeed."
+  ];
+
+  var BANK = { sayings: sayings, arcs: arcs, fresh: fresh, flag: flag };
   if (typeof module !== 'undefined' && module.exports) module.exports = BANK;
   else root.LKBlurbs = BANK;
 })(typeof self !== 'undefined' ? self : this);

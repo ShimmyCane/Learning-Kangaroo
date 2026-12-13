@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /* Learning Kangaroo: bake the two story packages into printable PDFs in drills/.
-   Each package is a title card (numbered by arc) followed by ten two-sided sheets, one story beat per sheet.
+   Each package is ten two-sided sheets, one story beat per sheet. The title card is shown on drills.html
+   for viewing only and is not printed.
    The sheets are the multi-step sheets 1–10; the beats come from data/blurbs.js.
-   Usage: node tools/make_story.js  (writes story-arc1.pdf and story-arc2.pdf) */
+   Usage: node tools/make_story.js  (writes story-arc1.pdf and story-arc2.pdf, 20 pages each) */
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -13,7 +14,7 @@ const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'drills');
 
 function docFor(arc) {
-  const pages = [drills.titleCard(arc.id)];
+  const pages = [];
   for (let n = 1; n <= 10; n++) {
     const sheet = drills.buildMultiSheet(n, { arc: arc.id });
     if (sheet.checks.length) throw new Error(`${arc.id} sheet ${n}: ${sheet.checks.length} check failures`);
@@ -36,7 +37,7 @@ async function main() {
       const file = path.join(OUT, `story-arc${k + 1}.pdf`);
       await page.pdf({ path: file, format: 'Letter', printBackground: true, preferCSSPageSize: true });
       await page.close();
-      console.log(`story arc ${k + 1} (${arc.title}): title card + 10 sheets, 21 pages -> ${path.relative(ROOT, file)}`);
+      console.log(`story arc ${k + 1} (${arc.title}): 10 sheets, 20 pages -> ${path.relative(ROOT, file)}`);
     }
   } finally {
     await browser.close();
