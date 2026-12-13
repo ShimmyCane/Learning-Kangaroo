@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Kangaroo · Teaching notebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  .nb { max-width: 1040px; margin: 0 auto; padding: 0 6px 48px; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .nb h2 { font: 28px/1.1 var(--hand); margin: 0 0 8px; }
+  .sec { background: #fff; border: var(--line); border-radius: 20px 20px 20px 8px; box-shadow: var(--pop); padding: 16px 18px; margin: 18px 0; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 0 18px; }
+  .tabs { display: inline-flex; border: var(--line); border-radius: 999px; overflow: hidden; box-shadow: var(--pop); background: #fff; }
+  .tabs button { font: 700 16px var(--ui); border: 0; background: none; padding: 8px 18px; cursor: pointer; color: var(--ink); min-height: 44px; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  form.log { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 14px; align-items: end; }
+  form.log label { display: flex; flex-direction: column; font-weight: 700; font-size: 14px; gap: 4px; }
+  form.log input, form.log select, form.log textarea, .rv input { font: 16px system-ui, sans-serif; border: 2px solid var(--ink); border-radius: 10px; padding: 8px 10px; background: #fff; min-height: 40px; }
+  form.log .wide { grid-column: 1 / -1; }
+  fieldset { border: 2px dashed #d9cdb0; border-radius: 12px; padding: 8px 12px 12px; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 14px; }
+  legend { font-weight: 700; padding: 0 6px; }
+  .spot { border-left: 6px solid var(--coral-dark); background: var(--paper); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
+  .spot b { display: block; }
+  .spot small { opacity: .85; }
+  .ok { border-left-color: var(--mint-dark); }
+  .rv { border: 2px solid var(--ink); border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
+  .rv .vb { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .rv .vb button, .mini { font: 700 14px var(--ui); border: 2px solid var(--ink); border-radius: 999px; background: #fff; padding: 4px 12px; cursor: pointer; min-height: 34px; }
+  .rv input { width: 100%; margin-top: 8px; }
+  table.t { border-collapse: collapse; width: 100%; font-size: 15px; }
+  table.t th, table.t td { border-bottom: 1px solid #e2d8bf; padding: 6px 8px; text-align: left; vertical-align: top; }
+  table.t th { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; opacity: .8; }
+  .pill { display: inline-block; border: 2px solid var(--ink); border-radius: 999px; padding: 0 8px; font-size: 13px; font-weight: 700; background: var(--paper); white-space: nowrap; }
+  .pill.over { background: var(--peach); } .pill.under { background: var(--sky); } .pill.missed { background: var(--coral); } .pill.enough { background: var(--mint); }
+  .muted { opacity: .75; }
+  textarea.out { width: 100%; min-height: 110px; font: 13px ui-monospace, monospace; border: 2px solid var(--ink); border-radius: 10px; padding: 8px; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="btn" href="index.html">← Home</a>
+  <a class="btn" href="scrapbook.html">📔 Family scrapbook</a>
+  <a class="btn" href="planning.html">⚙️ Settings and planning</a>
+  <h1 class="title">Teaching notebook <small>What I did, what I saw, and whether it was enough</small></h1>
+</header>
+<main class="nb">
+  <p class="muted">Kept on this device only, never in the repo. Use Export to back it up or move it to another device. Profiles are the tracks, not names.</p>
+  <div class="tabs" role="group" aria-label="Profile" id="tabs"></div>
+
+  <div class="two">
+    <section class="sec">
+      <h2>Log a session</h2>
+      <form class="log" id="form">
+        <label>Date <input type="date" name="date" required></label>
+        <label>What I did <select name="kind" id="kind"></select></label>
+        <label>Skill or topic <input name="topic" list="topics" placeholder="e.g. sub2_borrow"></label>
+        <label>Minutes <input name="minutes" type="number" min="0" step="1"></label>
+        <fieldset>
+          <legend>What I saw (optional)</legend>
+          <label>Result <select name="result" id="result"></select></label>
+          <label>Kind of mistake <select name="error" id="error"></select></label>
+          <label>Mood <select name="mood" id="mood"></select></label>
+        </fieldset>
+        <label class="wide">Note <textarea name="note" rows="2" placeholder="What happened, what I noticed"></textarea></label>
+        <div class="wide"><button class="btn go" type="submit">Save to notebook</button></div>
+      </form>
+      <datalist id="topics"></datalist>
+    </section>
+
+    <section class="sec">
+      <h2>Blind spots</h2>
+      <p class="muted" style="margin:0">What has <em>not</em> been happening in the last two weeks, read from this notebook.</p>
+      <div id="spots"></div>
+    </section>
+  </div>
+
+  <section class="sec">
+    <h2>Revisit: was it enough?</h2>
+    <p class="muted" style="margin:0">Actions from a week ago or more, waiting for your judgement. Add a note on what you would do differently.</p>
+    <div id="revisit"></div>
+  </section>
+
+  <section class="sec">
+    <h2>What my actions have done</h2>
+    <div id="summary"></div>
+  </section>
+
+  <section class="sec">
+    <h2>The notebook</h2>
+    <div id="list"></div>
+  </section>
+
+  <div id="familyPanel"></div>
+
+  <section class="sec">
+    <h2>Back up and share with the planner</h2>
+    <p><button class="btn" type="button" id="export">Export notebook (file)</button>
+       <label class="btn" style="cursor:pointer">Import notebook <input type="file" id="import" accept="application/json" hidden></label>
+       <button class="btn" type="button" id="marks">Show marks for the planner</button></p>
+    <p class="muted">Marks are the sessions with a topic and a result, in the format of <code>schedule/progress.js</code>, so the review plan can adapt to them.</p>
+    <textarea class="out" id="marksOut" hidden readonly></textarea>
+  </section>
+</main>
+
+<script src="schedule/topics.js"></script>
+<script src="js/notebook.js"></script>
+<script src="js/config.js"></script>
+<script src="js/family-sync.js"></script>
+<script src="js/family-panel.js"></script>
+<script>
+(function () {
+  'use strict';
+  var N = LKNotebook, KEY = 'lkg.notebook.v1';
+  var state = load(), profile = localStorage.getItem(KEY + '.profile') || N.PROFILES[0].id;
+  var today = new Date().toISOString().slice(0, 10);
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { entries: [] }; } catch (e) { return { entries: [] }; } }
+  function save() { localStorage.setItem(KEY, JSON.stringify(state)); if (window.lkgSaved) window.lkgSaved(); }
+  function opts(sel, list, blank) {
+    sel.innerHTML = (blank ? '<option value="">' + blank + '</option>' : '') + list.map(function (x) {
+      return typeof x === 'string' ? '<option>' + esc(x) + '</option>' : '<option value="' + x.id + '">' + esc(x.label) + '</option>';
+    }).join('');
+  }
+  opts($('kind'), N.KINDS); opts($('result'), N.RESULTS, '—'); opts($('error'), N.ERRORS, '—'); opts($('mood'), N.MOODS, '—');
+  var topics = (window.LKTopics && LKTopics.topics) || [];
+  function tl(id) { var t = topics.find(function (x) { return x.id === id; }); return t ? t.label : (id || ''); }
+  $('topics').innerHTML = topics.map(function (t) { return '<option value="' + t.id + '">' + esc(t.label) + '</option>'; }).join('');
+  $('form').date.value = today;
+
+  function tabs() {
+    $('tabs').innerHTML = N.PROFILES.map(function (p) { return '<button type="button" data-p="' + p.id + '" aria-pressed="' + (p.id === profile) + '">' + esc(p.label) + '</button>'; }).join('');
+  }
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    profile = b.dataset.p; localStorage.setItem(KEY + '.profile', profile); render();
+  });
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, entry = { id: (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), profile: profile, updatedAt: new Date().toISOString() };
+    ['date', 'kind', 'topic', 'minutes', 'result', 'error', 'mood', 'note'].forEach(function (k) { var v = f[k].value.trim(); if (v) entry[k] = v; });
+    state.entries.push(entry); save();
+    f.reset(); f.date.value = today; render();
+  });
+
+  function verdictPill(e) { return e.verdict ? '<span class="pill ' + e.verdict + '">' + esc(N.labelOf(N.VERDICTS, e.verdict)) + '</span>' : '<span class="muted">not judged</span>'; }
+
+  function render() {
+    tabs();
+    var mine = state.entries.filter(function (e) { return e.profile === profile && !e.deleted; });
+    var spots = N.blindSpots(state.entries, profile, today);
+    $('spots').innerHTML = mine.length < 3
+      ? '<p class="muted">Log at least three sessions in two weeks to see blind spots.</p>'
+      : spots.length ? spots.map(function (s) { return '<div class="spot"><b>' + esc(s.text) + '</b><small>' + esc(s.why) + '</small></div>'; }).join('')
+      : '<div class="spot ok"><b>No blind spots in the last two weeks.</b><small>Keep logging; the rules check again with every entry.</small></div>';
+
+    var q = N.revisitQueue(state.entries, profile, today);
+    $('revisit').innerHTML = q.length ? q.map(function (e) {
+      return '<div class="rv" data-id="' + e.id + '"><b>' + esc(e.date) + ' · ' + esc(N.labelOf(N.KINDS, e.kind)) + (e.topic ? ' · ' + esc(tl(e.topic)) : '') + '</b>' +
+        (e.note ? '<div>' + esc(e.note) + '</div>' : '') +
+        '<input placeholder="What would I do differently? (optional)">' +
+        '<div class="vb">' + N.VERDICTS.map(function (v) { return '<button type="button" data-v="' + v.id + '">' + esc(v.label) + '</button>'; }).join('') + '</div></div>';
+    }).join('') : '<p class="muted">Nothing waiting. Actions come back here a week after you log them.</p>';
+
+    var s = N.summary(state.entries, profile);
+    $('summary').innerHTML = s.total ? '<p>' + s.total + ' sessions logged, ' + s.judged + ' judged. Results: ' +
+      N.RESULTS.map(function (r) { return s.results[r] + ' ' + r; }).join(', ') + '.</p>' +
+      '<table class="t"><thead><tr><th>What I did</th><th>Times</th><th>Minutes</th><th>Enough</th><th>Overdone</th><th>Not enough</th><th>Missed</th></tr></thead><tbody>' +
+      s.byKind.map(function (k) { return '<tr><td>' + esc(k.label) + '</td><td>' + k.count + '</td><td>' + (k.minutes || '') + '</td><td>' + k.verdicts.enough + '</td><td>' + k.verdicts.over + '</td><td>' + k.verdicts.under + '</td><td>' + k.verdicts.missed + '</td></tr>'; }).join('') +
+      '</tbody></table>' : '<p class="muted">Nothing logged yet for this profile.</p>';
+
+    var rows = mine.slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
+    $('list').innerHTML = rows.length ? '<table class="t"><thead><tr><th>Date</th><th>What I did</th><th>Topic</th><th>Saw</th><th>Note</th><th>Verdict</th><th></th></tr></thead><tbody>' +
+      rows.map(function (e) {
+        var saw = [e.result, e.error, e.mood].filter(Boolean).join(' · ');
+        return '<tr><td>' + esc(e.date) + '</td><td>' + esc(N.labelOf(N.KINDS, e.kind)) + (e.minutes ? ' <span class="muted">(' + esc(e.minutes) + ' min)</span>' : '') + '</td><td>' + esc(tl(e.topic)) + '</td><td>' + esc(saw) + '</td><td>' + esc(e.note) +
+          (e.verdictNote ? '<div class="muted">Later: ' + esc(e.verdictNote) + '</div>' : '') + '</td><td>' + verdictPill(e) + '</td><td><button class="mini" type="button" data-del="' + e.id + '" aria-label="Delete entry">✕</button></td></tr>';
+      }).join('') + '</tbody></table>' : '<p class="muted">Empty. Log your first session above.</p>';
+  }
+
+  $('revisit').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-v]'); if (!b) return;
+    var card = b.closest('.rv'), entry = state.entries.find(function (x) { return x.id === card.dataset.id; });
+    entry.verdict = b.dataset.v; entry.verdictDate = today; entry.updatedAt = new Date().toISOString();
+    var note = card.querySelector('input').value.trim(); if (note) entry.verdictNote = note;
+    save(); render();
+  });
+  $('list').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-del]'); if (!b) return;
+    if (!confirm('Delete this entry?')) return;
+    var gone = state.entries.find(function (x) { return x.id === b.dataset.del; }); if (gone) { gone.deleted = true; gone.updatedAt = new Date().toISOString(); } save(); render();
+  });
+  $('export').addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'teaching-notebook-' + today + '.json'; a.click();
+  });
+  $('import').addEventListener('change', function (e) {
+    var file = e.target.files[0]; if (!file) return;
+    file.text().then(function (t) {
+      var data = JSON.parse(t); if (!data || !Array.isArray(data.entries)) throw new Error('not a notebook file');
+      var ids = {}; state.entries.forEach(function (x) { ids[x.id] = true; });
+      data.entries.forEach(function (x) { if (!ids[x.id]) state.entries.push(x); });
+      save(); render(); alert('Imported ' + data.entries.length + ' entries (duplicates skipped).');
+    }).catch(function (err) { alert('Could not import: ' + err.message); });
+  });
+  $('marks').addEventListener('click', function () {
+    var out = $('marksOut'); out.hidden = false;
+    out.value = JSON.stringify(N.toProgress(state.entries, profile), null, 2);
+    out.select();
+  });
+  render();
+})();
+</script>
+<script src="js/app.js"></script>
+<script>APP.init();</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Kangaroo · Settings and planning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  .doc { max-width: 760px; margin: 0 auto; padding: 8px 4px 40px; font-size: 18px; line-height: 1.45; }
+  .doc h2 { font: 28px var(--hand); font-weight: 400; margin: 22px 0 8px; }
+  .doc code { background: #f2eff6; padding: 1px 5px; border-radius: 6px; }
+  .doc ul { padding-left: 22px; }
+  .doc li { margin: 6px 0; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="btn" href="index.html">← Home</a>
+  <a class="btn" href="notebook.html">📓 Teaching notebook</a>
+  <a class="btn" href="scrapbook.html">📔 Family scrapbook</a>
+  <a class="btn" href="approach.html">🧭 How we learn maths</a>
+  <h1 class="title">Settings and planning <small>How to come back, reschedule and change the plan</small></h1>
+</header>
+<main class="doc">
+<h2>How to come back to the plan and change it</h2>
+<ul><b>Where things live</b><li><code>schedule/topics.js</code>: the tracker. One entry per skill: label, the week or <code>learned</code> date it starts, <code>kind</code> (vertical or multi), and the worksheet it uses. Also the plan start date, review intervals and counts.</li><li><code>schedule/progress.js</code>: the log. One line per mark: date, skill, and <code>got it</code>, <code>shaky</code> or <code>missed</code>.</li><li><code>schedule/plan.md</code>: the plan, rewritten on every run. Week by week, then the status of each skill.</li><li><code>tools/make_review.js</code>: builds the review worksheets. With no options it preps the next four weeks from today.</li></ul>
+<p><b>To add a skill:</b> add an entry to <code>topics.js</code> with a new id, a label, the week (or <code>learned</code> date) it starts, <code>kind</code>, and its worksheet. Then run <code>node tools/make_review.js</code>.</p>
+<p><b>To reschedule a skill:</b> change its <code>week</code> or <code>learned</code> date in <code>topics.js</code>. Rebuild the affected weeks with <code>node tools/make_review.js --from N --count M</code>.</p>
+<p><b>To change how often it comes back:</b> edit <code>intervals</code> or the counts in <code>topics.js</code>. Changes apply to the weeks after the edit, so rebuild those weeks.</p>
+<p><b>To log a result:</b> add a line to <code>progress.js</code>. A <code>shaky</code> or <code>missed</code> mark adds three items two days later.</p>
+<p><b>To finish a skill:</b> set <code>mastered: true</code> in <code>topics.js</code>. Its reviews stop. Keep the entry; never delete it.</p>
+<p><b>Keep it by skill.</b> Never put a child's name in the repo. The log and the tracker use skill names only.</p>
+<p><b>Where things stand:</b> intensive two-digit subtraction started the week of 7 December 2026, so its two topics are set to that date. Week 2 is full: one subtraction review item is deferred to the plan.
+</p>
+<p><b>The weekly check-in (teaching notebook):</b> open <code>notebook.html</code>, pick the profile, and log what you did and what you saw. Actions come back a week later to be judged: enough, overdone, not enough, or a missed opportunity. The blind spots list what has not happened in two weeks. The notes stay on this device; export them to back up.</p>
+<p>The same guide is in <code>schedule/schematic.md</code> and <code>README.md</code>.</p>
+</main>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>APP.init();</script>
+</body>
+</html>
