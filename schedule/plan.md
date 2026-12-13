@@ -5,15 +5,15 @@ Review items come back 3, 7, 14, 30 and 60 days after a topic is first learned. 
 
 | Week | Starts (Mon) | New topic (worksheet) | Review items this week | Deferred |
 |---|---|---|---|---|
-| 1 | 2026-12-07 | Two-digit addition, no carrying (addition-01) | — |  |
-| 2 | 2026-12-14 | Two-digit addition, with carrying (addition-04) | Two-digit addition, no carrying ×7; Two-digit addition, with carrying ×4 |  |
-| 3 | 2026-12-21 | Three- and four-digit addition (addition-05 (back)) | Two-digit addition, no carrying ×2; Two-digit addition, with carrying ×3; Three- and four-digit addition ×4 |  |
-| 4 | 2026-12-28 | Two-digit subtraction, no borrowing (subtraction-sheet-01) | Two-digit addition, with carrying ×2; Three- and four-digit addition ×3; Two-digit subtraction, no borrowing ×4 |  |
-| 5 | 2027-01-04 | Two-digit subtraction, borrowing (subtraction-sheet-04) | Two-digit addition, no carrying ×2; Three- and four-digit addition ×2; Two-digit subtraction, no borrowing ×3; Two-digit subtraction, borrowing ×4 |  |
-| 6 | 2027-01-11 | Multi-step + and −, mostly one-digit (multi-step-01) | Two-digit addition, with carrying ×2; Two-digit subtraction, no borrowing ×2; Two-digit subtraction, borrowing ×3; Multi-step + and −, mostly one-digit ×4 |  |
-| 7 | 2027-01-18 | Multi-step with brackets (multi-step-01 (back)) | Three- and four-digit addition ×2; Two-digit subtraction, borrowing ×2; Multi-step + and −, mostly one-digit ×3; Multi-step with brackets ×4 |  |
-| 8 | 2027-01-25 | Three-digit subtraction (subtraction-sheet-01 (back)) | Two-digit subtraction, no borrowing ×2; Three-digit subtraction ×4; Multi-step + and −, mostly one-digit ×2; Multi-step with brackets ×3 |  |
-| 9 | 2027-02-01 | — consolidation | Two-digit addition, no carrying ×1; Two-digit subtraction, borrowing ×2; Three-digit subtraction ×3; Multi-step with brackets ×2 |  |
+| 1 | 2026-12-07 | Two-digit addition, no carrying (addition-01); Two-digit subtraction, no borrowing (subtraction-sheet-01); Two-digit subtraction, borrowing (subtraction-sheet-04) | — |  |
+| 2 | 2026-12-14 | Two-digit addition, with carrying (addition-04) | Two-digit addition, no carrying ×7; Two-digit addition, with carrying ×4; Two-digit subtraction, no borrowing ×7; Two-digit subtraction, borrowing ×6 | sub2_borrow: 1 item(s) do not fit |
+| 3 | 2026-12-21 | Three- and four-digit addition (addition-05 (back)) | Two-digit addition, no carrying ×2; Two-digit addition, with carrying ×3; Three- and four-digit addition ×4; Two-digit subtraction, no borrowing ×2; Two-digit subtraction, borrowing ×2 |  |
+| 4 | 2026-12-28 | — consolidation | Two-digit addition, with carrying ×2; Three- and four-digit addition ×3 |  |
+| 5 | 2027-01-04 | — consolidation | Two-digit addition, no carrying ×2; Three- and four-digit addition ×2; Two-digit subtraction, no borrowing ×2; Two-digit subtraction, borrowing ×2 |  |
+| 6 | 2027-01-11 | Multi-step + and −, mostly one-digit (multi-step-01) | Two-digit addition, with carrying ×2; Multi-step + and −, mostly one-digit ×4 |  |
+| 7 | 2027-01-18 | Multi-step with brackets (multi-step-01 (back)) | Three- and four-digit addition ×2; Multi-step + and −, mostly one-digit ×3; Multi-step with brackets ×4 |  |
+| 8 | 2027-01-25 | Three-digit subtraction (subtraction-sheet-01 (back)) | Three-digit subtraction ×4; Multi-step + and −, mostly one-digit ×2; Multi-step with brackets ×3 |  |
+| 9 | 2027-02-01 | — consolidation | Two-digit addition, no carrying ×1; Two-digit subtraction, no borrowing ×1; Two-digit subtraction, borrowing ×1; Three-digit subtraction ×3; Multi-step with brackets ×2 |  |
 
 ## Status (as of 2026-12-13)
 
@@ -22,8 +22,8 @@ Review items come back 3, 7, 14, 30 and 60 days after a topic is first learned. 
 | Two-digit addition, no carrying | 2026-12-07 | 0 | - | 2026-12-14 |
 | Two-digit addition, with carrying | 2026-12-14 | 0 | - | 2026-12-17 |
 | Three- and four-digit addition | 2026-12-21 | 0 | - | 2026-12-24 |
-| Two-digit subtraction, no borrowing | 2026-12-28 | 0 | - | 2026-12-31 |
-| Two-digit subtraction, borrowing | 2027-01-04 | 0 | - | 2027-01-07 |
+| Two-digit subtraction, no borrowing | 2026-12-07 | 0 | - | 2026-12-14 |
+| Two-digit subtraction, borrowing | 2026-12-07 | 0 | - | 2026-12-14 |
 | Multi-step + and −, mostly one-digit | 2027-01-11 | 0 | - | 2027-01-14 |
 | Multi-step with brackets | 2027-01-18 | 0 | - | 2027-01-21 |
 | Three-digit subtraction | 2027-01-25 | 0 | - | 2027-01-28 |
