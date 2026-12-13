@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Kangaroo · worksheet maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#3b3248; --paper:#fffdf6; --line:#e4dccb; --accent:#3fae84; --warm:#ffb38a; --muted:#7a7289; --soft:#f6f2e8; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 22px 18px 60px; }
+  header.top { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:8px; }
+  h1 { font: 38px/1.1 "Playpen Sans", system-ui, sans-serif; font-weight:500; margin:0; }
+  .tag { color: var(--muted); margin: 2px 0 0; }
+  nav.tabs { display:flex; flex-wrap:wrap; gap:6px; margin: 18px 0 6px; }
+  nav.tabs a { color: var(--ink); text-decoration:none; font-size:15px; padding: 7px 14px; border:1px solid var(--line); border-radius:999px; background:#fff; }
+  nav.tabs a.on { background: var(--ink); color:#fff; border-color: var(--ink); }
+  section.view { display:none; }
+  section.view.on { display:block; }
+  h2 { font: 14px/1 system-ui; letter-spacing:.08em; text-transform:uppercase; color: var(--muted); margin: 24px 0 10px; font-weight:600; }
+  h3 { font: 26px/1.2 "Playpen Sans", system-ui, sans-serif; font-weight:500; margin: 0 0 4px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .cards { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 680px) { .cards { grid-template-columns: 1fr; } }
+  .kid { border:1px solid var(--line); border-radius:18px; background:#fff; padding:16px 18px; cursor:pointer; text-align:left; font:inherit; color:inherit; width:100%; }
+  .kid:hover { border-color: var(--accent); }
+  .kid b { font: 24px "Playpen Sans", system-ui, sans-serif; font-weight:500; display:block; }
+  .bar { display:flex; gap:4px; margin:10px 0 6px; }
+  .bar i { flex:1; height:8px; border-radius:99px; background: var(--line); }
+  .bar i.done { background: var(--accent); } .bar i.now { background: var(--warm); }
+  .panel { border:1px solid var(--line); border-radius:18px; background:#fff; padding:16px 18px; margin-top: 14px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .btn { border:0; border-radius:999px; background: var(--ink); color:#fff; padding: 9px 16px; font: 600 15px system-ui; cursor:pointer; text-decoration:none; display:inline-block; }
+  .btn.quiet { background:#fff; color: var(--ink); border:1px solid var(--line); }
+  .btn.ok { background: var(--accent); }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .timeline { display:flex; gap:6px; overflow-x:auto; padding: 6px 0 2px; }
+  .timeline button { min-width: 84px; border:1px solid var(--line); border-radius:12px; background:#fff; padding:8px; font:inherit; cursor:pointer; text-align:center; font-size:13px; }
+  .timeline button.done { border-color: var(--accent); }
+  .timeline button.now { border-color: var(--warm); background: #fff6f0; }
+  .timeline button.sel { outline: 2px solid var(--ink); }
+  .week { border:1px dashed #cfc6b3; border-radius:14px; padding: 12px 14px; margin-top: 12px; background: var(--soft); }
+  textarea, input[type=text], input[type=number] { width:100%; font: 15px system-ui; border:1px solid var(--line); border-radius:12px; padding:9px 11px; background:#fff; color:var(--ink); }
+  textarea { min-height: 60px; }
+  .pill { display:inline-block; font-size:13px; border:1px solid var(--line); border-radius:999px; padding:2px 10px; margin:2px 4px 2px 0; background:#fff; }
+  .meter { height:8px; border-radius:99px; background: var(--line); overflow:hidden; margin-top:6px; }
+  .meter i { display:block; height:100%; background: var(--accent); }
+  .lib { display:grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap:10px; }
+  .lib a { display:block; border:1px solid var(--line); border-radius:14px; padding:12px 14px; text-decoration:none; color:var(--ink); background:#fff; }
+  .lib a b { display:block; font-weight:600; }
+  .lib a small { color: var(--muted); }
+  .doc { max-width: 740px; }
+  .doc p, .doc li { font-size: 16px; }
+  .doc h3 { margin-top: 22px; }
+  .doc blockquote { border-left: 6px solid var(--warm); margin: 14px 0; padding: 6px 14px; background: var(--soft); font: 22px/1.35 "Playpen Sans", system-ui, sans-serif; }
+  .answers { display:grid; grid-template-columns: repeat(2, 1fr); gap: 8px 14px; margin-top: 10px; }
+  @media (max-width: 680px) { .answers { grid-template-columns: 1fr; } }
+  .answers label { display:flex; gap:10px; align-items:center; border:1px solid var(--line); border-radius:12px; padding:8px 10px; background:#fff; }
+  .answers label span { flex:1; font-variant-numeric: tabular-nums; }
+  .answers input { width: 90px; }
+  .ok-ans { color: var(--accent); font-weight:700; } .no-ans { color: #c0584a; font-weight:700; }
+  .extra { border:2px solid var(--ink); border-radius:16px; padding:12px 14px; margin-top:12px; background:#fff; }
+  .extra.bonus { border-style: dashed; }
+  .extra b { font-weight:700; }
+  .extra .why { margin-top:6px; font-size: 14px; color: var(--muted); }
+  .extra details { margin-top: 8px; font-size: 14px; }
+  .printzone { background:#fff; }
+  .mlist { display:grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin: 4px 0 14px; font-size: 19px; }
+  .mline { border-bottom: 2px solid var(--ink); padding: 6px 0; }
+  /* printed sheets reuse the sheet styles from the drills builder */
+  @media print {
+    @page { size: letter portrait; margin: 0; }
+    body { background:#fff; }
+    .noprint { display:none !important; }
+    .printzone .page { box-shadow:none; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top noprint">
+    <div>
+      <h1>Learning Kangaroo</h1>
+      <p class="tag">worksheet maker</p>
+    </div>
+    <span class="muted" id="today"></span>
+  </header>
+
+  <nav class="tabs noprint" aria-label="Sections">
+    <a href="#home" data-tab="home">Home</a>
+    <a href="#homework" data-tab="homework">Make homework</a>
+    <a href="#library" data-tab="library">Library</a>
+    <a href="#guide" data-tab="guide">How to use</a>
+    <a href="#philosophy" data-tab="philosophy">Why we do it</a>
+    <a href="#improve" data-tab="improve">Improvement notes</a>
+  </nav>
+
+  <!-- HOME: one tracker per child -->
+  <section class="view" id="v-home">
+    <h2>Trackers</h2>
+    <div class="cards" id="kids"></div>
+    <p class="muted">Click a child to open the profile: print next week, flag it done, flip back through earlier weeks, and add notes.</p>
+
+    <div id="profile" class="panel" hidden>
+      <div class="row" style="justify-content:space-between">
+        <div><h3 id="pName"></h3><span class="muted" id="pSub"></span></div>
+        <div class="row">
+          <button class="btn" id="pPrint">Print next week</button>
+          <button class="btn ok" id="pFlag">Flag as printed, go to next</button>
+        </div>
+      </div>
+      <h2>Week timeline</h2>
+      <div class="timeline" id="timeline"></div>
+      <div class="week" id="weekBox"></div>
+      <div class="panel">
+        <b>What I would like to do next</b>
+        <p class="muted" style="margin:4px 0 6px">Notes collect here. At five they move to the improvement notes.</p>
+        <textarea id="nextNote" placeholder="For example: more word problems with money, or slow down on tens."></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn quiet" id="addNote">Add note</button><span class="muted" id="noteCount"></span></div>
+        <div class="meter"><i id="noteMeter" style="width:0"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOMEWORK: generate a single double-sided page, print it or answer it on screen -->
+  <section class="view" id="v-homework">
+    <h2>Make homework</h2>
+    <div class="panel">
+      <div class="row">
+        <label style="flex:1">Child
+          <select id="hwKid" style="width:100%;font:15px system-ui;padding:8px;border:1px solid var(--line);border-radius:12px"></select>
+        </label>
+        <label>Week
+          <select id="hwWeek" style="font:15px system-ui;padding:8px;border:1px solid var(--line);border-radius:12px"></select>
+        </label>
+      </div>
+      <p class="muted" style="margin:10px 0 0">One page, double-sided by default. It picks what is due for review this week, then adds one bonus (◆) and one challenge (★) on the back.</p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="hwGen">Generate</button>
+        <button class="btn quiet" id="hwPrint">Print</button>
+        <button class="btn quiet" id="hwAnswer">Answer on screen</button>
+      </div>
+    </div>
+    <div id="hwOut" style="margin-top:14px"></div>
+  </section>
+
+  <!-- LIBRARY -->
+  <section class="view" id="v-library">
+    <h2>Library</h2>
+    <p class="muted">Every printable set, by curriculum stage. The stages are in <code>schedule/curriculum.md</code>.</p>
+    <div class="lib">
+      <a href="drills/package-addition.pdf"><b>Addition package</b><small>Stage 1 · ten sheets, two-digit fronts, three and four digit backs</small></a>
+      <a href="drills/package-subtraction.pdf"><b>Subtraction package</b><small>Stage 1 · ten sheets, with a hidden rule on each</small></a>
+      <a href="drills/package-multi-step.pdf"><b>Multi-step package</b><small>Stage 1 · plain fronts, bracket backs</small></a>
+      <a href="drills/package-review.pdf"><b>Review package</b><small>Weeks 2 to 9 in order</small></a>
+      <a href="drills/story-arc1.pdf"><b>Story 1 · The Lost Paddock</b><small>Ten sheets, one story beat each</small></a>
+      <a href="drills/story-arc2.pdf"><b>Story 2 · The Great Hop-Off</b><small>Ten sheets, one story beat each</small></a>
+      <a href="drills/subtraction-set-A.pdf"><b>Drill set A</b><small>Older subtraction set</small></a>
+      <a href="drills.html"><b>Drills page and the sheet maker</b><small>Make a sheet from any number</small></a>
+      <a href="pack.html"><b>Question bank (contest style)</b><small>Maths, English, Chinese, Japanese, with answers</small></a>
+      <a href="chest.html"><b>Skill chest</b><small>Each skill as a picture</small></a>
+    </div>
+  </section>
+
+  <!-- HOW TO USE -->
+  <section class="view doc" id="v-guide">
+    <h2>How to use this</h2>
+    <h3>Keep it simple: the three things you do most</h3>
+    <p><b>Print next week.</b> Open the tracker for the child, press <i>Print next week</i>, and print. It is one page on the front and one on the back.</p>
+    <p><b>Flag it done.</b> After printing, press <i>Flag as printed, go to next</i>. The next week opens.</p>
+    <p><b>Write what happened.</b> Under the week, say what the child did and why it did or did not work. Then add a note for next time.</p>
+
+    <h3>Print in bulk</h3>
+    <p>Use the <i>Library</i> tab. Each package is one PDF of ten sheets, already in two-sided order. Open it, print, and set your printer to two-sided, flipping on the long edge. Choose the copies you need.</p>
+
+    <h3>Make homework for a week</h3>
+    <p>Use <i>Make homework</i>. Pick the child and the week, then press <i>Generate</i>. You get one page double-sided: review items that are due, then one bonus question (◆) and one challenge (★) on the back. To answer on screen, press <i>Answer on screen</i>, type the answers, and press <i>Check</i>. The answers are kept on this device.</p>
+
+    <h3>Work with the sheets on screen</h3>
+    <p>The on-screen version keeps each child's answers. It checks each answer against the key, and a right or wrong mark goes into the profile for that week. This will sync with the family account once you sign in.</p>
+
+    <h3>How a worksheet is built</h3>
+    <p>Each kind of worksheet has a script that writes the problems and checks every answer. The script is the template. You change the numbers and the rule in the script, not by typing each problem. The rules for each kind are written in the top comment of its script (<code>js/drills.js</code>).</p>
+    <p>A worksheet is also made of parts: the front, the back, the flag row and the blurb in the bottom corner. A bonus (◆) and a challenge (★) are added from <code>data/extras.js</code>.</p>
+
+    <h3>Add or change a worksheet</h3>
+    <ul>
+      <li><b>A new problem for an existing kind:</b> change the script's rule, or add a new maker to the topic list (<code>schedule/topics.js</code>).</li>
+      <li><b>A new bonus or challenge:</b> add an entry to <code>data/extras.js</code>. Give it a new id, the question, the answer, a short note, and a source for any fact.</li>
+      <li><b>A new kind of sheet:</b> write its script in <code>js/drills.js</code>, then its baker in <code>tools/</code>. Start from a prototype (<code>prototype/</code>) and review the picture first.</li>
+      <li><b>A new blurb:</b> add a line to <code>data/blurbs.js</code>. Keep it warm, and keep each line different.</li>
+    </ul>
+
+    <h3>Change the plan</h3>
+    <p>The review timing is in <code>schedule/topics.js</code>. When a child needs more or less of something, change the count or the interval there, and the next week's homework follows.</p>
+
+    <h3>Ask for help</h3>
+    <p>Use an AI session for anything that changes the plan or the approach. Give the goal, what you saw, and what you want changed. Running the routine parts does not need it.</p>
+  </section>
+
+  <!-- PHILOSOPHY -->
+  <section class="view doc" id="v-philosophy">
+    <h2>Why we do it</h2>
+    <p class="muted">This is the thinking behind the project, written so that someone else can read it, take it apart, and say what was missed. Criticism is welcome. The full argument, with counterpoints and open questions, is in <code>philosophy.md</code>.</p>
+
+    <h3>The ambition</h3>
+    <p>A child should be able to use mathematics and Chinese, and be curious about both, without being made to memorise them for their own sake. The worksheets are a tool for that, not the goal.</p>
+
+    <h3>What we are trying to achieve</h3>
+    <ul>
+      <li><b>Joy first, then mastery.</b> Small moments of delight matter. The blurbs, the hidden details and the bonus questions are there on purpose.</li>
+      <li><b>Each idea has layers.</b> A basic question, a bonus that combines ideas, and a challenge that points outward. The child should always feel there is a reach to make, and that reaching is worth it.</li>
+      <li><b>The world is larger than the tutor.</b> No single teacher knows everything. Challenges introduce ideas from outside the usual syllabus, with a source, so the child may later say "I met that idea once."</li>
+      <li><b>Show the reason.</b> Each skill has a purpose on the page. Characters are learned because a letter needs them.</li>
+    </ul>
+
+    <h3>My understanding</h3>
+    <p>Fluency is understanding that has become automatic, so attention is free for the interesting parts. Review should come back at growing gaps, so the skill stays. Symbols and letters are worth meeting early. Heritage learners lose a language when they stop using it, so purpose and real use matter more than drills alone.</p>
+
+    <h3>What I might be wrong about</h3>
+    <ul>
+      <li>That a planner can notice blind spots in a child's learning. It can only notice what someone writes down.</li>
+      <li>That generated problems teach reasoning. They can also teach the rule's trick instead of the structure of the problem.</li>
+      <li>That logging effort helps. It can turn practice into a score, which is the opposite of joy.</li>
+      <li>That the claims in the challenges are accurate. Each has a source, but please check the source yourself.</li>
+    </ul>
+
+    <blockquote>Practise it until it disappears. Draw it until it makes sense. Turn it into an equation until you can check the machine.</blockquote>
+
+    <h3>Tell me what I missed</h3>
+    <p>Who else has thought about these questions, and what do they say that changes this? Send that to the improvement notes, and it will be read.</p>
+  </section>
+
+  <!-- IMPROVEMENT NOTES -->
+  <section class="view" id="v-improve">
+    <h2>Improvement notes</h2>
+    <p class="muted">Notes from the profiles arrive here, five at a time. Decide the change in an AI session, then the scripts and plans are updated.</p>
+    <div id="improveList"></div>
+  </section>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/family-sync.js"></script>
+<script src="data/blurbs.js"></script>
+<script src="schedule/topics.js"></script>
+<script src="js/drills.js"></script>
+<script src="data/extras.js"></script>
+<script>
+(function () {
+  'use strict';
+  var T = window.LKTopics, D = window.LKDrills, X = window.LKExtras;
+  var KEY = 'lkg.maker.v1';
+  var KIDS = [{ id: 'joey', label: 'Joey (younger)' }, { id: 'roo', label: 'Roo (older)' }];
+  var WEEKS = 9;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || blank(); } catch (e) { return blank(); } }
+  function blank() { return { profiles: { joey: { done: 0, notes: [], weeks: {} }, roo: { done: 0, notes: [], weeks: {} } }, improvement: [] }; }
+  var S = load();
+  function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+
+  // Dates from the tracker (the same rule as the planner).
+  function addDays(iso, n) { var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function weekStart(k) { return addDays(T.start, 7 * (k - 1)); }
+  // Review counts for plan week k: each topic's interval falls in that week.
+  function dueFor(k) {
+    var from = weekStart(k), to = addDays(from, 7), out = { vertical: [], multi: [] };
+    T.topics.forEach(function (t) {
+      if (t.mastered) return;
+      var learned = t.learned || weekStart(t.week), n = 0;
+      T.intervals.forEach(function (iv) { var due = addDays(learned, iv.days); if (due >= from && due < to) n += iv.count; });
+      if (n) (t.kind === 'multi' ? out.multi : out.vertical).push({ topic: t.id, count: n });
+    });
+    return out;
+  }
+  var today = new Date().toISOString().slice(0, 10);
+  $('today').textContent = 'Today ' + today;
+
+  // Tabs
+  function show(tab) {
+    if (!['home', 'homework', 'library', 'guide', 'philosophy', 'improve'].includes(tab)) tab = 'home';
+    document.querySelectorAll('nav.tabs a').forEach(function (a) { a.classList.toggle('on', a.dataset.tab === tab); });
+    document.querySelectorAll('section.view').forEach(function (s) { s.classList.toggle('on', s.id === 'v-' + tab); });
+    if (tab === 'improve') renderImprove();
+  }
+  window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
+
+  // Trackers
+  var cur = null, sel = 0;
+  function nextWeek(kid) {
+    var p = S.profiles[kid], k = 1;
+    while (k <= WEEKS && p.weeks[k] && p.weeks[k].printed && p.weeks[k].flagged) k++;
+    return Math.min(k, WEEKS);
+  }
+  function renderKids() {
+    $('kids').innerHTML = KIDS.map(function (c) {
+      var p = S.profiles[c.id], nx = nextWeek(c.id);
+      var bars = ''; for (var i = 1; i <= WEEKS; i++) bars += '<i class="' + (i < nx ? 'done' : (i === nx ? 'now' : '')) + '"></i>';
+      return '<button class="kid" data-kid="' + c.id + '"><b>' + esc(c.label) + '</b><span class="muted">' + (p.notes.length) + ' notes waiting</span><div class="bar">' + bars + '</div><span class="muted">Next to print: week ' + nx + ' (' + weekLabel(nx) + ')</span></button>';
+    }).join('');
+  }
+  function weekLabel(k) { var d = dueFor(k), n = d.vertical.length + d.multi.length; return n ? n + ' review items' : 'no review due'; }
+  function openProfile(kid) {
+    cur = kid; sel = nextWeek(kid);
+    $('profile').hidden = false;
+    renderProfile();
+    $('profile').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function renderProfile() {
+    var label = KIDS.find(function (c) { return c.id === cur; }).label;
+    var p = S.profiles[cur], nx = nextWeek(cur);
+    $('pName').textContent = label;
+    $('pSub').textContent = 'Printed and flagged so far: ' + p.done + ' of ' + WEEKS + ' weeks';
+    var tl = '';
+    for (var k = 1; k <= WEEKS; k++) {
+      var w = p.weeks[k] || {}, cls = w.flagged ? 'done' : (k === nx ? 'now' : '');
+      tl += '<button class="' + cls + (k === sel ? ' sel' : '') + '" data-week="' + k + '">Week ' + k + '<br><span class="muted">' + (w.flagged ? 'done' : (w.printed ? 'printed' : (k === nx ? 'next' : ''))) + '</span></button>';
+    }
+    $('timeline').innerHTML = tl;
+    var w = p.weeks[sel] || {};
+    var note = w.note || '';
+    $('weekBox').innerHTML = '<div class="row" style="justify-content:space-between"><b>Week ' + sel + ' · ' + esc(weekLabel(sel)) + '</b><span class="muted">' + (w.flagged ? 'done' : (w.printed ? 'printed' : 'not printed')) + '</span></div>' +
+      '<p class="muted" style="margin:10px 0 4px">What happened, and why it worked or did not:</p>' +
+      '<textarea id="weekNote" placeholder="For example: we did the borrowing sheet with the rods first; it worked because she could see the ten break.">' + esc(note) + '</textarea>' +
+      '<div class="row" style="margin-top:8px"><button class="btn quiet" id="saveWeek">Save note for this week</button>' +
+      (w.answers ? '<span class="muted">Answers on screen: ' + w.answers.filter(function (a) { return a.correct; }).length + ' of ' + w.answers.length + ' right</span>' : '') + '</div>';
+    $('noteCount').textContent = p.notes.length + ' of 5 notes';
+    $('noteMeter').style.width = (Math.min(p.notes.length, 5) * 20) + '%';
+  }
+
+  function printWeek(kid, k) {
+    // Build the sheet for that child's week, then print it.
+    var out = buildHomework(kid, k);
+    $('hwOut').innerHTML = out.html;
+    show('homework');
+    $('hwKid').value = kid; $('hwWeek').value = k;
+    setTimeout(function () { window.print(); }, 300);
+  }
+
+  // The homework page: one double-sided sheet. Front: the review items. Back: any multi-step items,
+  // then one bonus (◆) and one challenge (★).
+  function buildHomework(kid, k) {
+    var sheet = D.buildReviewSheet(k, dueFor(k));
+    var bonus = X.bonusFor(k), chal = X.challengeFor(k);
+    var multi = sheet.items.multi.map(function (it) { return '<div class="mline">' + esc(it.label) + ' = ________</div>'; }).join('');
+    var back = '<div class="page roomy"><div class="head"><div><div class="title">Week ' + k + ' · back</div></div></div>' +
+      (multi ? '<div class="mlist">' + multi + '</div>' : '') +
+      '<div class="extra bonus"><b>◆ Bonus</b><div>' + esc(bonus.text) + '</div></div>' +
+      '<div class="extra"><b>★ Challenge: ' + esc(chal.intro) + '</b><div>' + esc(chal.text) + '</div><div class="why">' + esc(chal.note) + '</div>' +
+      '<details><summary>Where this comes from</summary><a href="' + esc(chal.source) + '" target="_blank" rel="noopener">' + esc(chal.source) + '</a></details></div>' +
+      '</div>';
+    return { html: '<div class="printzone">' + sheet.front + back + '</div>', items: sheet.items, week: k, kid: kid };
+  }
+
+  // Digital answers: one box per item, checked against the key.
+  function answerView(kid, k) {
+    var sheet = D.buildReviewSheet(k, dueFor(k));
+    var rows = [];
+    sheet.items.vertical.forEach(function (it, i) { rows.push({ label: it.label, answer: it.answer, id: 'v' + i }); });
+    sheet.items.multi.forEach(function (it, i) { rows.push({ label: it.label + ' =', answer: it.answer, id: 'm' + i }); });
+    return '<div class="panel"><b>Answer on screen · week ' + k + '</b><p class="muted">Type each answer, then check. Right and wrong marks are kept for this child.</p>' +
+      '<div class="answers">' + rows.map(function (r) { return '<label><span>' + esc(r.label) + '</span><input type="number" step="any" data-id="' + r.id + '" data-key="' + esc(r.answer) + '" aria-label="answer for ' + esc(r.label) + '"></label>'; }).join('') + '</div>' +
+      '<div class="row" style="margin-top:10px"><button class="btn" id="checkAns">Check my answers</button><span id="ansScore" class="muted"></span></div></div>';
+  }
+
+  // Events
+  document.addEventListener('click', function (e) {
+    var kid = e.target.closest('.kid');
+    if (kid) { openProfile(kid.dataset.kid); return; }
+    var wk = e.target.closest('#timeline button');
+    if (wk) { sel = Number(wk.dataset.week); renderProfile(); return; }
+    if (e.target.id === 'saveWeek') {
+      var p = S.profiles[cur]; p.weeks[sel] = p.weeks[sel] || {};
+      p.weeks[sel].note = $('weekNote').value.trim(); save(); renderProfile(); return;
+    }
+    if (e.target.id === 'addNote') {
+      var t = $('nextNote').value.trim(); if (!t) return;
+      var p2 = S.profiles[cur]; p2.notes.push({ date: today, text: t, week: sel });
+      if (p2.notes.length >= 5) { S.improvement.push({ kid: cur, date: today, notes: p2.notes.splice(0) }); }
+      $('nextNote').value = ''; save(); renderKids(); renderProfile(); return;
+    }
+    if (e.target.id === 'pPrint') { printWeek(cur, nextWeek(cur)); return; }
+    if (e.target.id === 'pFlag') {
+      var p3 = S.profiles[cur], k3 = nextWeek(cur);
+      p3.weeks[k3] = p3.weeks[k3] || {}; p3.weeks[k3].printed = true; p3.weeks[k3].flagged = true;
+      p3.done = Object.keys(p3.weeks).filter(function (w) { return p3.weeks[w].flagged; }).length;
+      save(); sel = nextWeek(cur); renderKids(); renderProfile(); return;
+    }
+    if (e.target.id === 'hwGen') { var kv = $('hwKid').value, wv = Number($('hwWeek').value); $('hwOut').innerHTML = buildHomework(kv, wv).html; return; }
+    if (e.target.id === 'hwPrint') { window.print(); return; }
+    if (e.target.id === 'hwAnswer') { var kv2 = $('hwKid').value, wv2 = Number($('hwWeek').value); $('hwOut').innerHTML = answerView(kv2, wv2); return; }
+    if (e.target.id === 'checkAns') {
+      var inputs = document.querySelectorAll('#hwOut input[data-key]'), right = 0;
+      inputs.forEach(function (inp) {
+        var ok = Number(inp.value) === Number(inp.dataset.key);
+        inp.style.borderColor = ok ? '#3fae84' : '#c0584a'; if (ok) right++;
+      });
+      var kv3 = $('hwKid').value, wv3 = Number($('hwWeek').value), pw = S.profiles[kv3];
+      pw.weeks[wv3] = pw.weeks[wv3] || {};
+      var answers = Array.from(inputs).map(function (inp) { return { id: inp.dataset.id, correct: Number(inp.value) === Number(inp.dataset.key), given: inp.value }; });
+      pw.weeks[wv3].answers = answers;
+      save();
+      $('ansScore').textContent = right + ' of ' + inputs.length + ' right (kept for this child).';
+      sendAnswers(kv3, wv3, answers).then(function (where) {
+        var el = $('ansScore');
+        if (el) el.textContent = right + ' of ' + inputs.length + ' right (kept for this child). ' + where;
+      });
+      return;
+    }
+  });
+
+  // The device copy (saved above) is the source of truth for the screen. When signed in, the answers also go
+  // to the family database; any failure, or not being signed in, is silent and says it is kept on this device.
+  function sendAnswers(kid, week, answers) {
+    var F = window.LKFamily;
+    if (!F || typeof F.signedIn !== 'function' || !F.signedIn()) return Promise.resolve('Kept on this device.');
+    return Promise.resolve().then(function () { return F.saveHomeworkAnswers(kid, week, answers); })
+      .then(function (ok) { return ok ? 'Synced to the family.' : 'Kept on this device.'; })
+      .catch(function () { return 'Kept on this device.'; });
+  }
+
+  function renderHwSelects() {
+    $('hwKid').innerHTML = KIDS.map(function (c) { return '<option value="' + c.id + '">' + esc(c.label) + '</option>'; }).join('');
+    var opts = ''; for (var k = 1; k <= WEEKS; k++) opts += '<option value="' + k + '">Week ' + k + '</option>';
+    $('hwWeek').innerHTML = opts;
+    $('hwWeek').value = String(nextWeek('joey'));
+  }
+
+  function renderImprove() {
+    var list = S.improvement;
+    $('improveList').innerHTML = list.length ? list.map(function (b) {
+      return '<div class="panel"><b>' + esc(KIDS.find(function (c) { return c.id === b.kid; }).label) + ' · ' + esc(b.date) + '</b><ul>' +
+        b.notes.map(function (n) { return '<li>Week ' + n.week + ': ' + esc(n.text) + '</li>'; }).join('') + '</ul></div>';
+    }).join('') : '<p class="muted">Nothing yet. Notes arrive here once a child has five.</p>';
+  }
+
+  var st = document.createElement('style'); st.textContent = D.CSS; document.head.appendChild(st);
+  renderKids();
+  renderHwSelects();
+  show((location.hash || '#home').slice(1));
+  // Restores the family sign-in if there is one; failure (offline, no library) leaves everything on the device.
+  if (window.LKFamily && typeof window.LKFamily.connect === 'function') {
+    try { window.LKFamily.connect().catch(function () {}); } catch (e) { /* kept on this device */ }
+  }
+})();
+</script>
+</body>
+</html>
