@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAREA prototype · Chinese numbers one to ten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/app.css">
+<style>
+  .pt { max-width: 1000px; margin: 0 auto; padding: 0 6px 40px; font: 16px/1.5 system-ui, sans-serif; }
+  .pt .note { font-size: 14px; opacity: .8; }
+  .sec { background: #fff; border: var(--line); border-radius: 20px 20px 20px 8px; box-shadow: var(--pop); padding: 16px 18px; margin: 18px 0; }
+  .sec h2 { font: 28px/1.1 var(--hand); margin: 0 0 6px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .flow .step { border: 2px solid var(--ink); border-radius: 14px; padding: 10px 12px; background: var(--mint); min-width: 130px; text-align: center; }
+  .flow .step b { display: block; font: 22px var(--hand); }
+  .flow .arr { font-size: 26px; }
+  .objs label { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; }
+  .objs input { margin-top: 5px; width: 18px; height: 18px; }
+  .sheet { border: 2px solid var(--ink); border-radius: 10px; background: #fff; padding: 12px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .sheet .q { border: 1px dashed #c9b98c; border-radius: 10px; padding: 8px; text-align: center; }
+  .sheet .ch { font: 40px "LXGW WenKai", "Klee One", serif; line-height: 1.1; }
+  .sheet .py { font-size: 14px; opacity: .8; }
+  .track { display: grid; grid-template-columns: 110px repeat(5, 1fr); gap: 6px; align-items: center; }
+  .track .dot { height: 22px; border-radius: 999px; border: 2px solid var(--ink); }
+  .track .got { background: var(--mint); } .track .shaky { background: var(--sun); } .track .none { background: #fff; }
+  .legend { display: flex; gap: 12px; font-size: 14px; margin-top: 8px; }
+  .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 999px; margin-right: 5px; vertical-align: middle; }
+  .legend .g::before { background: var(--mint); } .legend .s::before { background: var(--sun); } .legend .n::before { background: #fff; }
+  textarea.fb { width: 100%; min-height: 70px; font: 16px system-ui; border: 2px solid var(--ink); border-radius: 10px; padding: 8px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="btn" href="../index.html">← Home</a>
+  <h1 class="title">Prototype: a Chinese lesson, numbers one to ten <small>Look at the picture first. Change anything here, then we rebuild it by script.</small></h1>
+</header>
+<main class="pt">
+  <p class="note">This is a picture of the lesson, not the finished lesson. Nothing here is built yet. Tick what is right, change what is not, and say so in the box at the bottom.</p>
+
+  <section class="sec">
+    <h2>1 · What the child should be able to do</h2>
+    <div class="objs">
+      <label><input type="checkbox" checked> Read the characters for one to ten, and say each one aloud with its tone.</label>
+      <label><input type="checkbox" checked> Match a character to its picture (one dot, two dots, and so on).</label>
+      <label><input type="checkbox" checked> Write the number in pinyin when the character is shown.</label>
+      <label><input type="checkbox"> Count a set of objects and say the number in Chinese, without looking at the characters.</label>
+    </div>
+    <p class="note">Each objective becomes a line in the tracker, so you can see it over time.</p>
+  </section>
+
+  <section class="sec">
+    <h2>2 · How the lesson flows</h2>
+    <div class="flow">
+      <div class="step"><b>1 · Look</b>picture of dots, a finger count</div><div class="arr">→</div>
+      <div class="step"><b>2 · Say</b>the number aloud, with the tone</div><div class="arr">→</div>
+      <div class="step"><b>3 · Match</b>character to picture</div><div class="arr">→</div>
+      <div class="step"><b>4 · Write</b>the pinyin under the character</div><div class="arr">→</div>
+      <div class="step"><b>5 · Check</b>the sheet, two sides</div><div class="arr">→</div>
+      <div class="step"><b>6 · Review</b>back at 3, 7, 14 days</div>
+    </div>
+    <p class="note">Ten minutes of the lesson is steps 1 to 3 out loud. The sheet comes last, so the child has already heard the numbers.</p>
+  </section>
+
+  <section class="sec">
+    <h2>3 · The worksheet (front, as a preview)</h2>
+    <p class="note">Four questions on the front. Each has a picture, five choices, and no answers on the child's copy.</p>
+    <div class="sheet" aria-label="Preview of the worksheet front">
+      <div class="q"><div class="ch">一</div><div class="py">yī · 1</div></div>
+      <div class="q"><div class="ch">二</div><div class="py">èr · 2</div></div>
+      <div class="q"><div class="ch">三</div><div class="py">sān · 3</div></div>
+      <div class="q"><div class="ch">四</div><div class="py">sì · 4</div></div>
+      <div class="q"><div class="ch">五</div><div class="py">wǔ · 5</div></div>
+      <div class="q"><div class="ch">六</div><div class="py">liù · 6</div></div>
+      <div class="q"><div class="ch">七</div><div class="py">qī · 7</div></div>
+      <div class="q"><div class="ch">八</div><div class="py">bā · 8</div></div>
+      <div class="q"><div class="ch">九</div><div class="py">jiǔ · 9</div></div>
+      <div class="q"><div class="ch">十</div><div class="py">shí · 10</div></div>
+    </div>
+    <p class="note">The real sheet would hide the pinyin for the questions that test reading, and show it for the ones that test matching.</p>
+  </section>
+
+  <section class="sec">
+    <h2>4 · The tracker (what it would show over time)</h2>
+    <p class="note">One row per child, one column per week. Each cell is a mark from the review plan.</p>
+    <div class="track" aria-label="Tracker preview">
+      <b>Child A</b><div class="dot got"></div><div class="dot got"></div><div class="dot shaky"></div><div class="dot none"></div><div class="dot none"></div>
+      <b>Child B</b><div class="dot got"></div><div class="dot got"></div><div class="dot got"></div><div class="dot shaky"></div><div class="dot none"></div>
+    </div>
+    <div class="legend"><span class="g">got it</span><span class="s">shaky</span><span class="n">not yet</span></div>
+  </section>
+
+  <section class="sec">
+    <h2>Your review of this picture</h2>
+    <p class="note">Tell me what to change: the objectives, the flow, the worksheet, or the tracker. Then we build it.</p>
+    <textarea class="fb" placeholder="For example: move the matching step before the saying step, or add a picture of tones."></textarea>
+  </section>
+</main>
+</body>
+</html>
