@@ -146,7 +146,13 @@
 .rule{border-bottom:2.2px solid #2b2433;margin-top:2px}
 .bar{margin-top:6px;display:block}
 .hz{justify-content:center}.text{font-size:19px;line-height:1.2}
-.sum.wide{width:1.45in}`;
+.sum.wide{width:1.45in}
+.page.roomy{padding:.55in .85in .45in}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;padding-bottom:8px;border-bottom:2.2px solid #2b2433;margin-bottom:14px}
+.title{font-size:30px;line-height:1.1}
+.name{font-size:22px;white-space:nowrap}.name .line{display:inline-block;width:2.9in;border-bottom:2px solid #2b2433;margin-left:6px}
+.foot{display:flex;justify-content:flex-end;margin-top:10px}
+.blurb{width:50%;text-align:right;font-size:19px;line-height:1.25;font-style:italic}`;
 
   // One worksheet for one ones digit d (0–9): every sum, front and back, has an answer ending in d.
   // The sums vary from sheet to sheet; the challenge block is the same kind as in the sets.
@@ -203,7 +209,8 @@
     (a, b, c, d) => ({ t: `${a} − (${b} + ${c}) + ${d}`, v: a - b - c + d, ok: a >= b + c }),
   ];
 
-  function buildAddSheet(n) {
+  function buildAddSheet(n, opts) {
+    opts = opts || {};
     const seed = 20270300 + n;
     const R = mulberry(seed);
     const ri = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
@@ -266,14 +273,44 @@
       if (v !== q.v) checks.push(`challenge ${q.t}`);
     }
 
-    const frontHtml = '<div class="page"><div class="grid">' + front.map(q => addVsum(q)).join('') + '</div></div>';
+    const frontGrid = front.map(q => addVsum(q)).join('');
     const backCells = [
       ...back.map(q => addVsum(q, true)),
       '<div class="cell hz"><div class="text"><b>🌶️ Challenge</b></div></div>',
       ...bonus.map(q => '<div class="cell hz"><div class="text">' + esc(q.t) + ' = ?</div></div>'),
     ];
-    const backHtml = '<div class="page"><div class="grid">' + backCells.join('') + '</div></div>';
+    const backGrid = backCells.join('');
+    if (opts.framed) {
+      // Cover-style frame: title and name slot on the front, title on the back, a blurb at the bottom right,
+      // and wider side margins for scratch work.
+      const blurb = BLURBS[(n - 1) % BLURBS.length];
+      const frontHtml = frame(`Two-digit addition · sheet ${n}`, frontGrid, blurb, true);
+      const backHtml = frame(`Multi-step + and − · sheet ${n}`, backGrid, blurb, false);
+      return { n, front: frontHtml, back: backHtml, checks };
+    }
+    const frontHtml = '<div class="page"><div class="grid">' + frontGrid + '</div></div>';
+    const backHtml = '<div class="page"><div class="grid">' + backGrid + '</div></div>';
     return { n, front: frontHtml, back: backHtml, checks };
+  }
+
+  // Short sayings and facts for the bottom-right corner of a framed sheet.
+  const BLURBS = [
+    'Kangaroos cannot walk backwards. Keep hopping forward!',
+    'A kangaroo uses its tail to balance when it hops.',
+    'Carry the one, then hop to the next column.',
+    'Check each answer twice: once for the ones, once for the tens.',
+    'Mistakes are practice on the way to the answer.',
+    'Use the margins for scratch work. Show your hops!',
+    'Slow hops land safely. Read the whole sum first.',
+    'Bigger numbers are just small sums stacked up.',
+    'A kangaroo never gives up on a jump.',
+    'Work from the ones column to the left, one step at a time.',
+  ];
+  function frame(title, gridHtml, blurb, withName) {
+    const name = withName ? '<div class="name">Name <span class="line"></span></div>' : '';
+    return `<div class="page roomy"><div class="head"><div class="title">${esc(title)}</div>${name}</div>` +
+      `<div class="grid">${gridHtml}</div>` +
+      `<div class="foot"><div class="blurb">${esc(blurb)}</div></div></div>`;
   }
 
   const api = { buildSet, buildOnesSheet, buildAddSheet, CSS, NAMES, RULES };
