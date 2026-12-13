@@ -373,7 +373,80 @@
     return { n, front: frontHtml, back: backHtml, checks };
   }
 
-  const api = { buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, CSS, NAMES, RULES };
+  // ---- Subtraction sheets, numbered 1–10, in the same style as addition and multi-step ----
+  // Plan (written once, built by script): front = 24 two-digit subtractions. Sheets 1–3 never borrow;
+  // sheets 4–10 borrow on exactly 12 of the 24. Back = 12 subtractions of three-digit numbers whose
+  // difference is two-digit, so the work stays on the process, not on bulk. One hidden rule per sheet:
+  // every answer (front and back) follows the sheet's rule in MULTI_RULES, and the sheet only asks
+  // the child to find it.
+  const SUB_BLURBS = [
+    'Kangaroos cannot walk backwards, so every subtraction you finish is a rare and impressive move.',
+    'Taking away is a skill, and Pip thinks you are very good at it.',
+    'Borrowing is not cheating. Every mathematician has borrowed at some point.',
+    'Subtraction is what is left after the hard work. Look how much you have done!',
+    "Bo says a kangaroo's favourite words are left over. Go and find what is left.",
+    'Hop back, check your work, and hop forward again. That is how the pros do it.',
+    'Break a big take-away into small steps, and it shrinks in front of you.',
+    'Nobody became brilliant by skipping the hard hops.',
+    'Take away the worry and keep the thinking. You have got this!',
+    'Every answer you get right is one more thing that is yours for good.',
+  ];
+  // Subtraction rules: the multi-step list, except sheet 4. "Multiple of 10" cannot be met with borrowing
+  // (the ones digits match, so nothing borrows), so sheet 4 asks for answers that end in 1 instead.
+  const SUB_RULES = MULTI_RULES.slice();
+  SUB_RULES[3] = v => v % 10 === 1;
+  const SUB_PUZZLE = 'Puzzle: what do all the answers share?';
+  const subVsum = (q, wide) => `<div class="cell"${wide ? ' style="align-items:center"' : ''}><div class="sum${wide ? ' wide' : ''}"><div>${q.a}</div><div class="bot"><span class="op">−</span>${q.b}</div><div class="rule"></div></div></div>`;
+
+  function buildSubSheet(n) {
+    const seed = 20270600 + n;
+    const R = mulberry(seed);
+    const ri = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
+    const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+    const ruleOk = SUB_RULES[(n - 1) % SUB_RULES.length];
+    const checks = [];
+    const used = new Set();
+
+    // Front: 24 two-digit subtractions. Borrowing means the ones digit of the top is smaller than the bottom's.
+    const borrowSlots = shuffle([...Array(24).keys()].map(k => n >= 4 && k < 12));
+    const front = [];
+    borrowSlots.forEach((wantBorrow, i) => {
+      for (let guard = 0; guard < 20000; guard++) {
+        const b = ri(10, 89), a = ri(b + 1, 99), ans = a - b;
+        const key = a + ',' + b;
+        if (used.has(key) || !ruleOk(ans) || ((a % 10) < (b % 10)) !== wantBorrow) continue;
+        used.add(key);
+        front.push({ a, b, answer: ans });
+        return;
+      }
+      checks.push(`front ${i}`);
+    });
+
+    // Back: 12 three-digit subtractions with a two-digit difference.
+    const back = [];
+    Array.from({ length: 12 }, (_, i) => i).forEach(i => {
+      for (let guard = 0; guard < 20000; guard++) {
+        const b = ri(100, 899), a = b + ri(1, 99), ans = a - b;
+        const key = a + ',' + b;
+        if (used.has(key) || !ruleOk(ans)) continue;
+        used.add(key);
+        back.push({ a, b, answer: ans });
+        return;
+      }
+      checks.push(`back ${i}`);
+    });
+
+    for (const q of front) if (q.a - q.b !== q.answer || q.a < 10 || q.b < 10) checks.push(`front ${q.a}-${q.b}`);
+    if (n >= 4 && front.filter(q => (q.a % 10) < (q.b % 10)).length !== 12) checks.push('borrow count');
+    for (const q of back) if (q.a - q.b !== q.answer) checks.push(`back ${q.a}-${q.b}`);
+
+    const blurb = SUB_BLURBS[(n - 1) % SUB_BLURBS.length];
+    const frontHtml = frame(`Two-digit subtraction · sheet ${n}`, front.map(q => subVsum(q)).join(''), blurb, true, 'grid', SUB_PUZZLE);
+    const backHtml = frame(`Three-digit subtraction · sheet ${n}`, back.map(q => subVsum(q, true)).join(''), blurb, false, 'two', SUB_PUZZLE);
+    return { n, front: frontHtml, back: backHtml, checks };
+  }
+
+  const api = { buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, CSS, NAMES, RULES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LKDrills = api;
 })(typeof self !== 'undefined' ? self : this);
