@@ -4,7 +4,7 @@
    - every question has 5 different choices and an answer letter A–E
    - the worked-out answer (calc) matches the chosen letter, and matches exactly one choice
    - the question text fits in 3 lines; the picture kind exists; both pages draw
-   - data/question-format.json parses and format.html shows the same text
+   - data/question-format.json parses and templates/format.html shows the same text
    - pages match tools/fingerprints.json (--update only when a change to a printed sheet is intended)
    Usage: node tools/check_sheets.js [--update] */
 const fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto");
@@ -58,9 +58,9 @@ for (const s of LKG_SHEETS) {
 try {
   const fj = fs.readFileSync(path.join(dir, "data/question-format.json"), "utf8");
   JSON.parse(fj);
-  const page = fs.readFileSync(path.join(dir, "format.html"), "utf8");
+  const page = fs.readFileSync(path.join(dir, "templates", "format.html"), "utf8");
   const m = page.match(/<script type="application\/json" id="fmtJson">([\s\S]*?)<\/script>/);
-  if (!m || m[1].trim() !== fj.trim()) problems.push("format.html does not show the same JSON as data/question-format.json");
+  if (!m || m[1].trim() !== fj.trim()) problems.push("templates/format.html does not show the same JSON as data/question-format.json");
 } catch (e) { problems.push("question format: " + e.message); }
 if (!problems.length && (update || !fs.existsSync(FP))) { fs.writeFileSync(FP, JSON.stringify(Object.assign(fps, out), null, 1) + "\n"); console.log("fingerprints written"); }
 if (noHints.length) console.log("⚠️  " + noHints.length + " question(s) without two hints in data/hints.js: " + noHints.join(", ") + "\n   Add them (see process.md, step 2b).");

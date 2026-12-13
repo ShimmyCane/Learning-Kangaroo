@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="../css/app.css">
 <title>How to add questions</title>
 <style>
   .fmt h2 { font: 30px var(--hand); margin: 22px 0 6px; }
@@ -19,7 +19,7 @@
 </head>
 <body>
 <header class="top">
-  <h1 class="title"><a href="index.html">Learning Kangaroo</a> <small>How to add questions · for grown-ups and for Gemini</small></h1>
+  <h1 class="title"><a href="../index.html">Learning Kangaroo</a> <small>How to add questions · for grown-ups and for Gemini</small></h1>
 </header>
 <main class="wrap fmt">
   <p class="note">Every worksheet is one sheet of paper: 4 questions, 2 on the front and 2 on the back. The JSON below is the shape each sheet must follow. Paste it into a chat with Gemini (or any helper) and ask for new questions in the same shape. The file is also <code>data/question-format.json</code>.</p>
@@ -200,11 +200,11 @@
     <li>Look at the sheet (<code>sheet.html?code=…</code>), then go through <code>qc.md</code>.</li>
   </ol>
 </main>
-<script src="js/kangaroo.js"></script>
-<script src="data/questions.js"></script>
-<script src="js/config.js"></script>
-<script src="js/app.js"></script>
-<script src="js/bank.js"></script>
+<script src="../js/kangaroo.js"></script>
+<script src="../data/questions.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/bank.js"></script>
 <script>
   (function () {
     APP.init();

@@ -1,6 +1,6 @@
 # Learning Kangaroo: reimagined repo
 
-**Status:** draft for review. The current site is archived in `archive/v1-2026-12-13/`. The root is unchanged, so the live site still works until this is agreed and built.
+**Status:** built in one step on this branch (agreed: one step, and templates are for everyone). The previous site is archived in `archive/v1-2026-12-13/`. Links were checked (every local link resolves) and every page loads in the browser. Not merged yet.
 
 ## Who it is for
 
@@ -85,6 +85,11 @@ The tutor section (rooms, capstones) is not part of this repo.
 6. Build the library and feedback.
 7. Redirect the old root pages to their new doors, and keep the archive.
 8. Check on a phone and on a printed page before the root changes.
+
+## Decisions
+
+- The root moves in one step.
+- Templates are for everyone, parent and children.
 
 ## Open questions
 

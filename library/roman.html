@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="../css/app.css">
 <title>Learning Kangaroo: Roman numerals</title>
 <style>
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -32,14 +32,14 @@
 </head>
 <body>
 <header class="top">
-  <h1 class="title"><a href="index.html">Learning Kangaroo</a> <small id="sub">Roman numerals: practise presenting</small></h1>
+  <h1 class="title"><a href="../index.html">Learning Kangaroo</a> <small id="sub">Roman numerals: practise presenting</small></h1>
   <span class="chip sun" id="count">…</span>
 </header>
 <main class="wrap">
   <div id="list">
     <div class="row noprint" style="margin-bottom:12px">
       <button class="btn go" id="printAll" type="button">🖨️ Print the ten (two-sided)</button>
-      <a class="btn" href="index.html">🏠 Home</a>
+      <a class="btn" href="../index.html">🏠 Home</a>
     </div>
     <p class="note">This page is separate from the Joey and Roo worksheets. Our own problems, written for presenting: read it, work it out, then explain it out loud.
       The worked steps come from the Roman Numerals tool, which uses a <b>teaching model</b> (split a numeral into its pieces, cross out, merge the rest). It is not a documented Roman method.
@@ -64,16 +64,16 @@
       <a class="btn" id="prev">◀</a>
       <button class="btn go" id="print" type="button">🖨️ Print this sheet (two-sided)</button>
       <a class="btn" id="next">▶</a>
-      <a class="btn mint" href="roman.html">📋 All problems</a>
+      <a class="btn mint" href="./roman.html">📋 All problems</a>
     </div>
     <div class="two" id="pages"></div>
   </div>
 </main>
-<script src="js/kangaroo.js"></script>
-<script src="data/roman.js"></script>
-<script src="js/roman.js"></script>
-<script src="js/config.js"></script>
-<script src="js/app.js"></script>
+<script src="../js/kangaroo.js"></script>
+<script src="../data/roman.js"></script>
+<script src="../js/roman.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/app.js"></script>
 <script>
   (function () {
     const { esc } = APP, RS = LKG_ROMAN_SHEETS, all = LKG_ROMAN.problems, ten = RS.sheets();
@@ -88,8 +88,8 @@
       document.getElementById("count").textContent = "sheet " + cur.top + " of " + ten.length;
       const pgs = RS.pages(cur);
       document.getElementById("pages").innerHTML = pgs.map((svg, k) => `<div><h3>${k === 0 ? "Front" : "Page " + (k + 1) + (k === 1 ? " (the presenter's page)" : "")}</h3><div class="paper">${svg}</div></div>`).join("");
-      document.getElementById("prev").href = "roman.html?code=" + ten[(i - 1 + ten.length) % ten.length].code;
-      document.getElementById("next").href = "roman.html?code=" + ten[(i + 1) % ten.length].code;
+      document.getElementById("prev").href = "./roman.html?code=" + ten[(i - 1 + ten.length) % ten.length].code;
+      document.getElementById("next").href = "./roman.html?code=" + ten[(i + 1) % ten.length].code;
       document.getElementById("print").addEventListener("click", () => APP.printPages(pgs, { duplex: true, flip }));
       return;
     }
@@ -98,7 +98,7 @@
     const n = (k, w) => k + " " + w + (k === 1 ? "" : "s");
     const eq = p => RS.equation(p) + " = " + p.answer;
     ten.forEach(p => {
-      const a = document.createElement("a"); a.className = "card"; a.href = "roman.html?code=" + p.code;
+      const a = document.createElement("a"); a.className = "card"; a.href = "./roman.html?code=" + p.code;
       a.innerHTML = `<img alt=""><b>Present it ${p.top}</b><div class="eq">${esc(RS.equation(p))}</div><div class="meta"><span>#LK-${p.code}</span><span class="t">${n(p.splits, "split")}</span><span class="m">${n(p.merges, "merge")}</span></div>`;
       document.getElementById("ten").append(a);
       APP.lazyThumb(a.querySelector("img"), "roman-" + p.code, () => RS.front(p), 360);
@@ -113,7 +113,7 @@
       const ps = all.filter(p => p.group === g);
       return `<section class="sec"><h2>${esc(title)} (${ps.length})</h2><p>${esc(about)}</p>${ps.map(p => `
         <details><summary><span class="id">${p.id}</span><span>${esc(eq(p))}</span>
-          ${p.top ? `<a class="star" href="roman.html?code=${p.code}">⭐ sheet ${p.top}</a>` : ""}
+          ${p.top ? `<a class="star" href="./roman.html?code=${p.code}">⭐ sheet ${p.top}</a>` : ""}
           <span class="tag">${n(p.splits, "split")}</span><span class="tag">${n(p.merges, "merge")}</span></summary>
           <div class="steps">
             ${p.top ? `<p class="why"><b>Hook:</b> ${esc(p.hook)}<br><b>Slow down:</b> ${esc(p.watch)}<br><b>Why it is fun:</b> ${esc(p.why)}</p>` : ""}

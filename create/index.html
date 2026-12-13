@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/look.css">
+<title>Create · Learning Kangaroo</title>
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><div><a href="../index.html" style="text-decoration:none"><h1>Learning Kangaroo</h1></a><p class="lead">Make a worksheet, or one that reinforces a lesson, and run it on screen.</p></div></header>
+  <nav class="doors-nav">
+    <a href="../index.html">Home</a>
+    <a href="../create/" class="on">1 Create</a>
+    <a href="../templates/" class="">2 Templates</a>
+    <a href="../review/" class="">3 Review</a>
+    <a href="../past/" class="">4 Past</a>
+    <a href="../library/">Library</a>
+    <a href="../research/">Research</a>
+  </nav>
+  <h2>Make a worksheet</h2>
+  <div class="panel">
+    <ol class="steps">
+      <li><b>Prototype</b> the sheet as a page first, with a sample of its questions.</li>
+      <li><b>Explore</b> by hand: what makes a question easy, hard or unclear.</li>
+      <li><b>Set the rules</b> in a template (see <a href="../templates/">Templates and rules</a>).</li>
+      <li><b>Script it.</b> The generator makes every sheet from a number. Never write problems by hand.</li>
+      <li><b>Check</b>: <code>node tools/check_sheets.js</code>, then look at both pages.</li>
+    </ol>
+    <div class="links">
+      <a class="btn" href="sheet-maker.html">Open the sheet maker</a>
+      <a class="btn quiet" href="../library/">Browse the library</a>
+    </div>
+  </div>
+
+  <h2>Reinforce a lesson</h2>
+  <div class="panel">
+    <p>Pick the lesson in the library, then make the sheets that practise it. Each sheet is one page, front and back, two questions a side.</p>
+    <div class="links">
+      <a class="btn quiet" href="../review/maker.html">Make homework for a week</a>
+    </div>
+  </div>
+
+  <h2>Run a sheet on screen</h2>
+  <div class="panel">
+    <p>Open a sheet, answer as you go, and the result is saved to the child's record.</p>
+    <div class="links">
+      <a class="btn quiet" href="../library/">Choose a sheet</a>
+      <a class="btn quiet" href="../past/answers.html">Answers and results</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>
