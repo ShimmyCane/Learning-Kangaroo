@@ -9,7 +9,7 @@
 4. **Research first, in a survey.** For any subject, collect the curricula from across the web into a survey file under `research/` with the sources linked. Mark the gaps and any disagreement between sources. The survey guides the lesson; it does not replace checking the language with a native speaker.
 5. **Worksheets reinforce a lesson.** A sheet is only made once the lesson it reinforces is in a prototype.
 
-**TAREA** is the name for the worksheet and homework side of this repo (Spanish for homework). The creation and tracking of worksheets lives here. The wider idea (the curiosities) lives in its own repo.
+The worksheet side of this repo is called Learning Kangaroo, with the tagline worksheet maker. The creation and tracking of worksheets lives here. The wider idea (the curiosities) lives in its own repo.
 
 **Plan first (drill sheets: addition, multi-step, subtraction).** Before any build, write the goal of the sheet in one line, in the generator next to its seed: what the child should think about, the rule or pattern behind it (if any), the number range and mix. Then build it by script (`js/drills.js` plus a `tools/make_*.js` baker). The model designs the filter and the rule once; the script makes the sheets, so more can be made without spending model time on each one. Make more on the page with the sheet-number maker in `drills.html`. Never write the problems by hand.
 
