@@ -145,7 +145,8 @@
 .bot{position:relative}.op{position:absolute;left:0}
 .rule{border-bottom:2.2px solid #2b2433;margin-top:2px}
 .bar{margin-top:6px;display:block}
-.hz{justify-content:center}.text{font-size:19px;line-height:1.2}`;
+.hz{justify-content:center}.text{font-size:19px;line-height:1.2}
+.sum.wide{width:1.45in}`;
 
   // One worksheet for one ones digit d (0–9): every sum, front and back, has an answer ending in d.
   // The sums vary from sheet to sheet; the challenge block is the same kind as in the sets.
@@ -186,7 +187,96 @@
     return { d, front: frontHtml, back: backHtml, checks };
   }
 
-  const api = { buildSet, buildOnesSheet, CSS, NAMES, RULES };
+  // ---- Addition worksheets, numbered 1–10 (two-sided, no answer key) ----
+  // Front: 24 two-digit sums. Sheets 1–3 never carry; sheets 4–10 carry on exactly 12 of the 24.
+  // Back: 13 vertical sums with three- and four-digit numbers, then a challenge heading and 10
+  // four-step problems (A + B − C + D), half of them with parentheses.
+  const addVsum = (q, wide) => `<div class="cell"><div class="sum${wide ? ' wide' : ''}"><div>${q.a}</div><div class="bot"><span class="op">+</span>${q.b}</div><div class="rule"></div></div></div>`;
+  const RANGE = { '43': [[1000, 8999], [100, 999]], '33': [[100, 999], [100, 999]], '44': [[1000, 4999], [1000, 4999]] };
+  // Each pattern returns the text, the value, and whether every step stays at 0 or more.
+  const PATTERNS = [
+    (a, b, c, d) => ({ t: `${a} + ${b} − ${c} + ${d}`, v: a + b - c + d, ok: a + b >= c }),
+    (a, b, c, d) => ({ t: `${a} − ${b} + ${c} + ${d}`, v: a - b + c + d, ok: a >= b }),
+    (a, b, c, d) => ({ t: `(${a} + ${b}) − ${c} + ${d}`, v: a + b - c + d, ok: a + b >= c }),
+    (a, b, c, d) => ({ t: `${a} + (${b} − ${c}) + ${d}`, v: a + b - c + d, ok: b >= c }),
+    (a, b, c, d) => ({ t: `(${a} − ${b}) + (${c} + ${d})`, v: a - b + c + d, ok: a >= b }),
+    (a, b, c, d) => ({ t: `${a} − (${b} + ${c}) + ${d}`, v: a - b - c + d, ok: a >= b + c }),
+  ];
+
+  function buildAddSheet(n) {
+    const seed = 20270300 + n;
+    const R = mulberry(seed);
+    const ri = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
+    const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+    const ones = x => x % 10;
+    const checks = [];
+    const used = new Set();
+
+    // Front: two-digit sums, with the carry pattern set by the sheet number.
+    const carrySlots = shuffle([...Array(24).keys()].map(k => n >= 4 && k < 12));
+    const front = [];
+    carrySlots.forEach((carry, i) => {
+      for (let guard = 0; guard < 20000; guard++) {
+        const a = ri(10, 89), b = ri(10, 99 - a);
+        const key = a + ',' + b;
+        if (used.has(key) || (ones(a) + ones(b) >= 10) !== carry) continue;
+        used.add(key);
+        front.push({ a, b, answer: a + b });
+        return;
+      }
+      checks.push(`front ${i}`);
+    });
+
+    // Back: 13 vertical sums, 6 of 4-digit + 3-digit, 4 of 3-digit + 3-digit, 3 of 4-digit + 4-digit.
+    const kinds = shuffle([...Array(6).fill('43'), ...Array(4).fill('33'), ...Array(3).fill('44')]);
+    const back = [];
+    kinds.forEach((kind, i) => {
+      const [ra, rb] = RANGE[kind];
+      for (let guard = 0; guard < 20000; guard++) {
+        const a = ri(ra[0], ra[1]), b = ri(rb[0], rb[1]);
+        const key = a + ',' + b;
+        if (used.has(key)) continue;
+        used.add(key);
+        back.push({ a, b, answer: a + b });
+        return;
+      }
+      checks.push(`back ${i}`);
+    });
+
+    // Challenge: 10 four-step problems, each with 3- or 4-digit numbers, half plain and half with parentheses.
+    const num = () => (R() < 0.5 ? ri(100, 999) : ri(1000, 4999));
+    const bonus = [];
+    for (let guard = 0; bonus.length < 10 && guard < 20000; guard++) {
+      const P = PATTERNS[R() < 0.5 ? ri(0, 1) : ri(2, 5)];
+      const q = P(num(), num(), num(), num());
+      if (!q.ok || q.v < 0 || bonus.some(x => x.t === q.t)) continue;
+      bonus.push(q);
+    }
+    if (bonus.length < 10) checks.push('challenge');
+
+    // Checks: every answer is right, carry counts are as set, and each challenge evaluates to its value.
+    for (const q of front) {
+      if (q.a + q.b !== q.answer || q.a < 10 || q.b < 10) checks.push(`front ${q.a}+${q.b}`);
+      if (n <= 3 && ones(q.a) + ones(q.b) >= 10) checks.push(`front no-carry ${q.a}+${q.b}`);
+    }
+    if (n >= 4 && front.filter(q => ones(q.a) + ones(q.b) >= 10).length !== 12) checks.push('front carry count');
+    for (const q of back) if (q.a + q.b !== q.answer) checks.push(`back ${q.a}+${q.b}`);
+    for (const q of bonus) {
+      const v = Function('return ' + q.t.replace(/−/g, '-'))();
+      if (v !== q.v) checks.push(`challenge ${q.t}`);
+    }
+
+    const frontHtml = '<div class="page"><div class="grid">' + front.map(q => addVsum(q)).join('') + '</div></div>';
+    const backCells = [
+      ...back.map(q => addVsum(q, true)),
+      '<div class="cell hz"><div class="text"><b>🌶️ Challenge</b></div></div>',
+      ...bonus.map(q => '<div class="cell hz"><div class="text">' + esc(q.t) + ' = ?</div></div>'),
+    ];
+    const backHtml = '<div class="page"><div class="grid">' + backCells.join('') + '</div></div>';
+    return { n, front: frontHtml, back: backHtml, checks };
+  }
+
+  const api = { buildSet, buildOnesSheet, buildAddSheet, CSS, NAMES, RULES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LKDrills = api;
 })(typeof self !== 'undefined' ? self : this);
