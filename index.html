@@ -37,6 +37,8 @@
   .track[open] > summary::before { transform: rotate(90deg); }
   .cards { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin-top: 8px; }
   .none { font-weight: 700; padding: 18px; text-align: center; }
+  .setgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 8px 0 4px; }
+  .setgrid .btn { width: 100%; }
 </style>
 </head>
 <body>
@@ -56,17 +58,48 @@
     <button class="btn" id="closeAll" type="button">Close all</button>
   </div>
   <p class="note" id="levelNote"></p>
+  <details class="folder" data-s="math" open>
+    <summary><span class="ico">🧮</span><h2>Printable math sets</h2><span class="sub">Print two-sided, flip on the long edge</span><span class="arrow">▸</span></summary>
+    <div class="inner">
+    <details class="track" open>
+      <summary>🗓️ This week: review worksheets <small>8 sheets</small></summary>
+      <p class="note">One two-sided sheet a week, built from the spaced-review plan. Weeks 2 to 5 are prepped; weeks 6 to 9 are ready too.</p>
+      <div class="setgrid"><a class="btn mint" href="drills/review-week-02.pdf">Review · week 2</a><a class="btn mint" href="drills/review-week-03.pdf">Review · week 3</a><a class="btn mint" href="drills/review-week-04.pdf">Review · week 4</a><a class="btn mint" href="drills/review-week-05.pdf">Review · week 5</a><a class="btn mint" href="drills/review-week-06.pdf">Review · week 6</a><a class="btn mint" href="drills/review-week-07.pdf">Review · week 7</a><a class="btn mint" href="drills/review-week-08.pdf">Review · week 8</a><a class="btn mint" href="drills/review-week-09.pdf">Review · week 9</a></div>
+    </details>
+    <details class="track" open>
+      <summary>➕ Addition 1–10 <small>10 sheets</small></summary>
+      <p class="note">Two-digit sums on the front (sheets 1–3 never carry). Three- and four-digit sums on the back.</p>
+      <div class="setgrid"><a class="btn mint" href="drills/addition-01.pdf">Addition 1</a><a class="btn mint" href="drills/addition-02.pdf">Addition 2</a><a class="btn mint" href="drills/addition-03.pdf">Addition 3</a><a class="btn mint" href="drills/addition-04.pdf">Addition 4</a><a class="btn mint" href="drills/addition-05.pdf">Addition 5</a><a class="btn mint" href="drills/addition-06.pdf">Addition 6</a><a class="btn mint" href="drills/addition-07.pdf">Addition 7</a><a class="btn mint" href="drills/addition-08.pdf">Addition 8</a><a class="btn mint" href="drills/addition-09.pdf">Addition 9</a><a class="btn mint" href="drills/addition-10.pdf">Addition 10</a></div>
+    </details>
+    <details class="track" open>
+      <summary>🔀 Multi-step + and − 1–10 <small>10 sheets</small></summary>
+      <p class="note">Mostly one-digit numbers, a hidden rule on each sheet for the child to find, brackets on the back.</p>
+      <div class="setgrid"><a class="btn mint" href="drills/multi-step-01.pdf">Multi-step 1</a><a class="btn mint" href="drills/multi-step-02.pdf">Multi-step 2</a><a class="btn mint" href="drills/multi-step-03.pdf">Multi-step 3</a><a class="btn mint" href="drills/multi-step-04.pdf">Multi-step 4</a><a class="btn mint" href="drills/multi-step-05.pdf">Multi-step 5</a><a class="btn mint" href="drills/multi-step-06.pdf">Multi-step 6</a><a class="btn mint" href="drills/multi-step-07.pdf">Multi-step 7</a><a class="btn mint" href="drills/multi-step-08.pdf">Multi-step 8</a><a class="btn mint" href="drills/multi-step-09.pdf">Multi-step 9</a><a class="btn mint" href="drills/multi-step-10.pdf">Multi-step 10</a></div>
+    </details>
+    <details class="track" open>
+      <summary>➖ Subtraction 1–10 <small>10 sheets</small></summary>
+      <p class="note">Two-digit subtraction on the front, three-digit on the back, with a hidden rule on each sheet.</p>
+      <div class="setgrid"><a class="btn mint" href="drills/subtraction-sheet-01.pdf">Subtraction 1</a><a class="btn mint" href="drills/subtraction-sheet-02.pdf">Subtraction 2</a><a class="btn mint" href="drills/subtraction-sheet-03.pdf">Subtraction 3</a><a class="btn mint" href="drills/subtraction-sheet-04.pdf">Subtraction 4</a><a class="btn mint" href="drills/subtraction-sheet-05.pdf">Subtraction 5</a><a class="btn mint" href="drills/subtraction-sheet-06.pdf">Subtraction 6</a><a class="btn mint" href="drills/subtraction-sheet-07.pdf">Subtraction 7</a><a class="btn mint" href="drills/subtraction-sheet-08.pdf">Subtraction 8</a><a class="btn mint" href="drills/subtraction-sheet-09.pdf">Subtraction 9</a><a class="btn mint" href="drills/subtraction-sheet-10.pdf">Subtraction 10</a></div>
+    </details>
+    <details class="track" open>
+      <summary>📖 Story packages <small>2 sheets</small></summary>
+      <p class="note">Ten sheets each, one story beat per sheet. The title cards are on the drills page for viewing.</p>
+      <div class="setgrid"><a class="btn mint" href="drills/story-arc1.pdf">Story 1 · The Lost Paddock</a><a class="btn mint" href="drills/story-arc2.pdf">Story 2 · The Great Hop-Off</a></div>
+    </details>
+    <details class="track" open>
+      <summary>🧾 Older drill sets <small>4 sheets</small></summary>
+      <p class="note">Subtraction sets A, B and C, and the ones-digit sheets. The maker for more sets is on the drills page.</p>
+      <div class="setgrid"><a class="btn mint" href="drills/subtraction-set-A.pdf">Subtraction set A</a><a class="btn mint" href="drills/subtraction-set-B.pdf">Subtraction set B</a><a class="btn mint" href="drills/subtraction-set-C.pdf">Subtraction set C</a><a class="btn mint" href="drills.html">All drills and the maker</a></div>
+    </details>
+      <div class="setgrid" style="margin-top:12px"><a class="btn go" href="planning.html">⚙️ Settings and planning</a><a class="btn go" href="drills.html">🛠️ Drills page and maker</a></div>
+    </div>
+  </details>
   <div id="tracks"></div>
   <p class="note">About the style: Math Kangaroo (Kangourou des Mathématiques) began in France in 1991, inspired by the Australian Mathematics Competition, and is now held in many countries. Its questions use pictures, a little story and five choices. The English and Chinese worksheets borrow that format only. Every question here is our own.</p>
   <section class="track" style="margin-top:34px; padding-top:14px; border-top:3px dashed var(--ink)">
     <h2>🏛️ Roman numerals</h2>
     <p>Its own page, apart from the tracks above: 25 add and subtract problems with solutions, and ten two-sided sheets for practising how to present them.</p>
     <a class="btn go" href="roman.html">Open Roman numerals</a>
-  </section>
-  <section class="track" style="margin-top:34px; padding-top:14px; border-top:3px dashed var(--ink)">
-    <h2>➖ Subtraction drills</h2>
-    <p>Two-digit subtraction in nine lessons, each with a front and a back. Three ready sets to print, about 420 problems each, and a maker for more sets.</p>
-    <a class="btn go" href="drills.html">Open subtraction drills</a>
   </section>
 </main>
 <script src="js/kangaroo.js"></script>
