@@ -5,6 +5,8 @@ Printable worksheets for two children, with a spaced-review plan.
 - Open `index.html` (or the GitHub Pages copy) to start.
 - Drills and printable sets: `drills.html`.
 - Settings and planning: `planning.html`.
+- The approach, in pictures for teachers, parents and students: `approach.html`. The argument, its counterpoints and open questions: `philosophy.md`.
+- The skill chest: `chest.html`.
 - The review plan: `schedule/plan.md`, rebuilt by `node tools/make_review.js`.
 
 ## How to come back to the plan and change it
