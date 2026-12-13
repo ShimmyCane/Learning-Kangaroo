@@ -2,7 +2,7 @@
 
 **Goal.** A website that makes and tracks worksheets on the fly. Printing next week's work, flagging it done, generating homework and reinforcement, and recording what was learned, without going back into an AI session for the routine parts. An AI session is for changing the plan, not for running it.
 
-**Name.** Learning Kangaroo · worksheet maker. The tagline is "worksheet maker". The repo keeps the name TAREA in its notes only.
+**Name.** Learning Kangaroo, with the tagline "worksheet maker".
 
 **Privacy.** The repo names the children only as Joey and Roo (the tracks). Display names come from the family database, and they are never written into the repo.
 
