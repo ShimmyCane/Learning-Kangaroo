@@ -116,6 +116,31 @@
     }).then(function (r) { if (r.error) throw new Error(r.error.message); return true; });
   }
 
+  // On-screen homework answers (maker): one row per child, week and item. Kid ids 'joey' and 'roo' map to
+  // 'younger' and 'older'. answers: [{ id, correct, given }]. Upserts by who, week_no and item_id.
+  function homeworkWho(kid) {
+    var who = WHO[kid] || kid;
+    return who === 'younger' || who === 'older' ? who : null;
+  }
+  function saveHomeworkAnswers(kid, week, answers) {
+    if (!session) return Promise.resolve(false);
+    var who = homeworkWho(kid), now = new Date().toISOString(), today = now.slice(0, 10);
+    if (!who) return Promise.reject(new Error('unknown child'));
+    var rows = (answers || []).map(function (a) {
+      return { who: who, week_no: Number(week), item_id: String(a.id), correct: !!a.correct, given: String(a.given == null ? '' : a.given), entry_date: today, updated_at: now };
+    });
+    if (!rows.length) return Promise.resolve(true);
+    return loadClient().then(function (c) {
+      return c.from('lkg_homework_answers').upsert(rows, { onConflict: 'who,week_no,item_id' });
+    }).then(function (r) { if (r.error) throw new Error(r.error.message); return true; });
+  }
+  function getHomeworkAnswers(kid) {
+    if (!session) return Promise.resolve([]);
+    var who = homeworkWho(kid);
+    if (!who) return Promise.reject(new Error('unknown child'));
+    return loadClient().then(function (c) { return c.from('lkg_homework_answers').select('*').eq('who', who); }).then(function (r) { if (r.error) throw new Error(r.error.message); return r.data || []; });
+  }
+
   // Sign in with the family account (the same one the reviews use). Nothing is sent until then.
   function connect() {
     return loadClient().then(function (c) { return c.auth.getSession(); }).then(function (r) {
@@ -136,6 +161,7 @@
 
   var api = { onState: onState, connect: connect, signIn: signIn, signOut: signOut, signedIn: function () { return !!session; },
     syncAll: syncAll, saveProfile: saveProfile, getProfiles: getProfiles, saveCheckin: saveCheckin,
+    saveHomeworkAnswers: saveHomeworkAnswers, getHomeworkAnswers: getHomeworkAnswers,
     actionToRow: actionToRow, rowToAction: rowToAction, pageToRow: pageToRow, rowToPage: rowToPage, WHO: WHO, PROFILE: PROFILE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LKFamily = api;

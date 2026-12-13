@@ -241,6 +241,8 @@
   </section>
 </main>
 
+<script src="js/config.js"></script>
+<script src="js/family-sync.js"></script>
 <script src="data/blurbs.js"></script>
 <script src="schedule/topics.js"></script>
 <script src="js/drills.js"></script>
@@ -398,12 +400,27 @@
       });
       var kv3 = $('hwKid').value, wv3 = Number($('hwWeek').value), pw = S.profiles[kv3];
       pw.weeks[wv3] = pw.weeks[wv3] || {};
-      pw.weeks[wv3].answers = Array.from(inputs).map(function (inp) { return { id: inp.dataset.id, correct: Number(inp.value) === Number(inp.dataset.key) }; });
+      var answers = Array.from(inputs).map(function (inp) { return { id: inp.dataset.id, correct: Number(inp.value) === Number(inp.dataset.key), given: inp.value }; });
+      pw.weeks[wv3].answers = answers;
       save();
       $('ansScore').textContent = right + ' of ' + inputs.length + ' right (kept for this child).';
+      sendAnswers(kv3, wv3, answers).then(function (where) {
+        var el = $('ansScore');
+        if (el) el.textContent = right + ' of ' + inputs.length + ' right (kept for this child). ' + where;
+      });
       return;
     }
   });
+
+  // The device copy (saved above) is the source of truth for the screen. When signed in, the answers also go
+  // to the family database; any failure, or not being signed in, is silent and says it is kept on this device.
+  function sendAnswers(kid, week, answers) {
+    var F = window.LKFamily;
+    if (!F || typeof F.signedIn !== 'function' || !F.signedIn()) return Promise.resolve('Kept on this device.');
+    return Promise.resolve().then(function () { return F.saveHomeworkAnswers(kid, week, answers); })
+      .then(function (ok) { return ok ? 'Synced to the family.' : 'Kept on this device.'; })
+      .catch(function () { return 'Kept on this device.'; });
+  }
 
   function renderHwSelects() {
     $('hwKid').innerHTML = KIDS.map(function (c) { return '<option value="' + c.id + '">' + esc(c.label) + '</option>'; }).join('');
@@ -424,6 +441,10 @@
   renderKids();
   renderHwSelects();
   show((location.hash || '#home').slice(1));
+  // Restores the family sign-in if there is one; failure (offline, no library) leaves everything on the device.
+  if (window.LKFamily && typeof window.LKFamily.connect === 'function') {
+    try { window.LKFamily.connect().catch(function () {}); } catch (e) { /* kept on this device */ }
+  }
 })();
 </script>
 </body>
