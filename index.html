@@ -72,12 +72,47 @@
   .home details.box ul { margin: 0 0 14px; padding-left: 18px; }
   .home details.box li { margin: 6px 0; }
   .home .foot { margin-top: 34px; color: var(--muted); font-size: 14px; }
+
+  /* Same graphics as the worksheet maker (maker.html): flat cream paper, thin warm lines,
+     no outlines or offset shadows, Playpen Sans headings, dark pill buttons. */
+  body.flat-home { background: #fffdf6; background-image: none; color: var(--ink2, #3b3248); }
+  .home { max-width: 920px; padding: 22px 18px 60px; }
+  .home .hh h1 { font: 38px/1.1 "Playpen Sans", system-ui, sans-serif; font-weight: 500; }
+  .home .hh p { color: #7a7289; font-size: 16px; margin: 2px 0 18px; }
+  .home h3.lbl { font: 600 14px/1 system-ui; letter-spacing: .08em; color: #7a7289; margin: 24px 0 10px; }
+  .home .now { background: #fff; color: var(--ink2); border: 1px solid #e4dccb; border-radius: 18px; padding: 16px 18px; }
+  .home .now .label { color: #7a7289; opacity: 1; font-size: 14px; }
+  .home .now h2 { color: var(--ink2); font: 24px/1.25 "Playpen Sans", system-ui, sans-serif; font-weight: 500; margin: 4px 0 12px; }
+  .home .hb, .home .hb.quiet { background: #3b3248; color: #fff; border: 0; border-radius: 999px; padding: 9px 16px; font: 600 15px system-ui; }
+  .home .hb.quiet { background: #fff; color: #3b3248; border: 1px solid #e4dccb; }
+  .home ol.steps, .home .tools a, .home details.box { border: 1px solid #e4dccb; border-radius: 18px; box-shadow: none; }
+  .home .dot { border-color: #3fae84; }
+  .home .go { color: #3fae84; }
+  .home .tools a { padding: 12px 14px; }
+  .home .tools a b, .home .step b { font-family: "Playpen Sans", system-ui, sans-serif; font-weight: 500; font-size: 18px; }
+  .home .tools a span { color: #7a7289; }
+  .home .folder { border: 1px solid #e4dccb; border-radius: 18px; box-shadow: none; }
+  .home .folder > summary { background: #fff; border-radius: 18px; }
+  .home .folder[open] > summary { border-bottom: 1px solid #e4dccb; border-radius: 17px 17px 0 0; }
+  .home .folder[data-s] > summary { background: #fff; }
+  .home .folder > summary h2 { font: 24px/1 "Playpen Sans", system-ui, sans-serif; font-weight: 500; }
+  .home .folder > summary .ico { font-size: 28px; }
+  .home .folder > summary .sub { color: #7a7289; font-size: 14px; }
+  .home .chip { background: #fff; border: 1px solid #e4dccb; box-shadow: none; font-weight: 600; font-size: 13px; }
+  .home .chip.sun { background: #f6f2e8; }
+  .home .card { border: 1px solid #e4dccb; border-radius: 14px; box-shadow: none; background: #fff; }
+  .home .track > summary { font: 22px "Playpen Sans", system-ui, sans-serif; }
+  .home .btn { background: #3b3248; color: #fff; border: 0; border-radius: 999px; box-shadow: none; font-weight: 600; }
+  .home .btn.mint { background: #3fae84; }
+  .home .btn.go { background: #3b3248; }
+  .home input { border: 1px solid #e4dccb; border-radius: 12px; box-shadow: none; font-weight: 400; }
+  .home details.box summary { font-weight: 600; }
 </style>
 </head>
-<body>
+<body class="flat-home">
 <main class="wrap home">
   <header class="hh">
-    <h1>TAREA</h1>
+    <h1>Learning Kangaroo</h1>
     <p>Worksheets, homework and the record of how it went.</p>
   </header>
 

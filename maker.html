@@ -67,6 +67,12 @@
   .extra .why { margin-top:6px; font-size: 14px; color: var(--muted); }
   .extra details { margin-top: 8px; font-size: 14px; }
   .printzone { background:#fff; }
+  .stages { display:grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap:10px; }
+  .stage { border:1px solid var(--line); border-radius:14px; padding:12px 14px; background:#fff; }
+  .stage p { margin:6px 0 0; font-size:14px; }
+  .stage p.ov { color: var(--muted); }
+  .fb { border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-top:14px; background:#fff; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .fb .btn { padding:6px 12px; font-size:14px; }
   .mlist { display:grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin: 4px 0 14px; font-size: 19px; }
   .mline { border-bottom: 2px solid var(--ink); padding: 6px 0; }
   /* printed sheets reuse the sheet styles from the drills builder */
@@ -150,6 +156,13 @@
   <section class="view" id="v-library">
     <h2>Library</h2>
     <p class="muted">Every printable set, by curriculum stage. The stages are in <code>schedule/curriculum.md</code>.</p>
+    <div class="row" style="margin:8px 0 12px">
+      <label><input type="checkbox" id="ovCur" checked> Curriculum</label>
+      <label><input type="checkbox" id="ovNext"> Next lesson plan</label>
+      <label><input type="checkbox" id="ovApp"> Possible approaches</label>
+    </div>
+    <div id="stageList" class="stages"></div>
+    <h2 style="margin-top:22px">All printable sets</h2>
     <div class="lib">
       <a href="drills/package-addition.pdf"><b>Addition package</b><small>Stage 1 · ten sheets, two-digit fronts, three and four digit backs</small></a>
       <a href="drills/package-subtraction.pdf"><b>Subtraction package</b><small>Stage 1 · ten sheets, with a hidden rule on each</small></a>
@@ -171,6 +184,9 @@
     <p><b>Print next week.</b> Open the tracker for the child, press <i>Print next week</i>, and print. It is one page on the front and one on the back.</p>
     <p><b>Flag it done.</b> After printing, press <i>Flag as printed, go to next</i>. The next week opens.</p>
     <p><b>Write what happened.</b> Under the week, say what the child did and why it did or did not work. Then add a note for next time.</p>
+
+    <h3>Templates</h3>
+    <p>A template is the layout of a sheet: where the problems go, the working space, the bonus and the challenge. Each kind of sheet has one template in its builder in <code>js/drills.js</code>. The numbers come from the rule in the same script, so a template can make many sheets without editing them one by one.</p>
 
     <h3>Print in bulk</h3>
     <p>Use the <i>Library</i> tab. Each package is one PDF of ten sheets, already in two-sided order. Open it, print, and set your printer to two-sided, flipping on the long edge. Choose the copies you need.</p>
@@ -298,9 +314,17 @@
   function renderKids() {
     $('kids').innerHTML = KIDS.map(function (c) {
       var p = S.profiles[c.id], nx = nextWeek(c.id);
-      var bars = ''; for (var i = 1; i <= WEEKS; i++) bars += '<i class="' + (i < nx ? 'done' : (i === nx ? 'now' : '')) + '"></i>';
-      return '<button class="kid" data-kid="' + c.id + '"><b>' + esc(c.label) + '</b><span class="muted">' + (p.notes.length) + ' notes waiting</span><div class="bar">' + bars + '</div><span class="muted">Next to print: week ' + nx + ' (' + weekLabel(nx) + ')</span></button>';
+      return '<div class="kid" data-kid="' + c.id + '"><b>' + esc(c.label) + '</b>' +
+        '<span class="muted">Week ' + nx + ' of ' + WEEKS + ' · ' + weekLabel(nx) + ' · ' + p.notes.length + ' notes waiting</span>' +
+        '<div class="row" style="margin-top:10px"><button class="btn" data-act="print" data-kid="' + c.id + '">Print next week</button>' +
+        '<button class="btn ok" data-act="flag" data-kid="' + c.id + '">Flag as printed</button></div></div>';
     }).join('');
+  }
+  function flagNext(kid) {
+    var p = S.profiles[kid], k = nextWeek(kid);
+    p.weeks[k] = p.weeks[k] || {}; p.weeks[k].printed = true; p.weeks[k].flagged = true;
+    p.done = Object.keys(p.weeks).filter(function (w) { return p.weeks[w].flagged; }).length;
+    save(); if (cur === kid) sel = nextWeek(kid); renderKids(); if (cur === kid) renderProfile();
   }
   function weekLabel(k) { var d = dueFor(k), n = d.vertical.length + d.multi.length; return n ? n + ' review items' : 'no review due'; }
   function openProfile(kid) {
@@ -352,7 +376,10 @@
       '<div class="extra"><b>★ Challenge: ' + esc(chal.intro) + '</b><div>' + esc(chal.text) + '</div><div class="why">' + esc(chal.note) + '</div>' +
       '<details><summary>Where this comes from</summary><a href="' + esc(chal.source) + '" target="_blank" rel="noopener">' + esc(chal.source) + '</a></details></div>' +
       '</div>';
-    return { html: '<div class="printzone">' + sheet.front + back + '</div>', items: sheet.items, week: k, kid: kid };
+    var fb = '<div class="fb noprint" data-kid="' + kid + '" data-week="' + k + '"><b>How did it go?</b> ' +
+      '<button class="btn quiet" data-fb="unclear">Hard to understand</button> <button class="btn quiet" data-fb="easy">Too easy</button> ' +
+      '<button class="btn quiet" data-fb="hard">Too hard</button> <button class="btn quiet" data-fb="awesome">Awesome</button> <span class="muted" data-fbmsg></span></div>';
+    return { html: fb + '<div class="printzone">' + sheet.front + back + '</div>', items: sheet.items, week: k, kid: kid };
   }
 
   // Digital answers: one box per item, checked against the key.
@@ -368,6 +395,10 @@
 
   // Events
   document.addEventListener('click', function (e) {
+    var act = e.target.closest('[data-act]');
+    if (act) { if (act.dataset.act === 'print') { printWeek(act.dataset.kid, nextWeek(act.dataset.kid)); } else { flagNext(act.dataset.kid); } return; }
+    var fbBtn = e.target.closest('[data-fb]');
+    if (fbBtn) { recordFeedback(fbBtn); return; }
     var kid = e.target.closest('.kid');
     if (kid) { openProfile(kid.dataset.kid); return; }
     var wk = e.target.closest('#timeline button');
@@ -429,6 +460,14 @@
     $('hwWeek').value = String(nextWeek('joey'));
   }
 
+  // Feedback is kept in the child's profile for that week. 'Awesome' shows one of the flag sayings.
+  function recordFeedback(btn) {
+    var box = btn.closest('.fb'), kid = box.dataset.kid, wk = Number(box.dataset.week);
+    var p = S.profiles[kid]; p.weeks[wk] = p.weeks[wk] || {}; p.weeks[wk].feedback = btn.dataset.fb; save();
+    var msg = box.querySelector('[data-fbmsg]');
+    if (btn.dataset.fb === 'awesome') { var sayings = (window.LKBlurbs && LKBlurbs.flag) || ['Awesome!']; msg.textContent = sayings[(wk - 1) % sayings.length]; }
+    else msg.textContent = 'Saved for week ' + wk + '.';
+  }
   function renderImprove() {
     var list = S.improvement;
     $('improveList').innerHTML = list.length ? list.map(function (b) {
@@ -438,6 +477,24 @@
   }
 
   var st = document.createElement('style'); st.textContent = D.CSS; document.head.appendChild(st);
+  var STAGES = [
+    { name: 'Stage 1 · Basics', cur: 'addition, subtraction, multi-step, review', next: 'patterns and boxes as unknowns', app: 'picture first: rods and apples before the sum' },
+    { name: 'Stage 2 · Times and shares', cur: 'multiplication, division, growing patterns, one letter', next: 'equal groups with dots, then division as sharing', app: 'group and share before you multiply' },
+    { name: 'Stage 3 · Bigger numbers and shapes', cur: 'three-digit work, rectangles, symmetry', next: 'perimeter and area of rectangles', app: 'draw the rectangle, then count the rows' },
+    { name: 'Stage 4 · Algebra and angles', cur: 'four-digit work, brackets, angles', next: 'four-digit subtraction', app: 'estimate first, then check the exact answer' },
+    { name: 'Stage 5 · Trigonometry', cur: 'right triangles, ratios, graphs', next: 'right triangles and the 3-4-5 triangle', app: 'use a real ladder or a real shadow to measure' }
+  ];
+  function renderStages() {
+    var on = function (id) { return $(id).checked; };
+    $('stageList').innerHTML = STAGES.map(function (g) {
+      return '<div class="stage"><b>' + esc(g.name) + '</b>' +
+        (on('ovCur') ? '<p>' + esc(g.cur) + '</p>' : '') +
+        (on('ovNext') ? '<p class="ov">Next: ' + esc(g.next) + '</p>' : '') +
+        (on('ovApp') ? '<p class="ov">Try: ' + esc(g.app) + '</p>' : '') + '</div>';
+    }).join('');
+  }
+  ['ovCur', 'ovNext', 'ovApp'].forEach(function (id) { $(id).addEventListener('change', renderStages); });
+  renderStages();
   renderKids();
   renderHwSelects();
   show((location.hash || '#home').slice(1));
