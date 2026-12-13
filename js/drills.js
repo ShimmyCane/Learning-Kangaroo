@@ -529,7 +529,35 @@
   }
   const CAP_VERTICAL = 24, CAP_MULTI = 12;
 
-  const api = { buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, blurbFor, titleCard, buildReviewSheet, CSS, NAMES, RULES };
+  // ---- Early-stage test sheet: 8 easy sums per side, a thick divider after each pair of rows, and room to work ----
+  // Built to test the density proposal in research/worksheet-design.md. Numbers are two-digit, no carrying.
+  const EARLY_CSS = `.early-front{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));column-gap:40px;row-gap:0}
+.early-cell{display:flex;flex-direction:column;justify-content:center;padding:14px 0;border-bottom:3px solid #2b2433}
+.early-cell:nth-child(4n+3),.early-cell:nth-child(4n+4){border-bottom:3px solid #2b2433}
+.early-sum{width:2.2in;font-size:46px;line-height:1.1;text-align:right}
+.early-sum .bot{position:relative}.early-sum .op{position:absolute;left:0}
+.early-sum .rule{border-bottom:2.5px solid #2b2433;margin-top:4px}
+.early-work{flex:1;border:2px dashed #9b92a8;border-radius:10px;margin-top:14px;padding:10px;font-size:18px;color:#7a7289}`;
+  function buildEarlySheet(n) {
+    const R = mulberry(20270900 + n);
+    const ri = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
+    const used = new Set(), sums = [], checks = [];
+    for (let i = 0; i < 8; i++) {
+      let got = null;
+      for (let g = 0; g < 5000 && !got; g++) {
+        const a = ri(10, 49), b = ri(10, 49);
+        if (a % 10 + b % 10 > 9 || used.has(a + ',' + b)) continue;
+        used.add(a + ',' + b); got = { a, b, answer: a + b };
+      }
+      if (!got) checks.push('early ' + i); else sums.push(got);
+    }
+    for (const q of sums) if (q.a + q.b !== q.answer || (q.a % 10) + (q.b % 10) > 9) checks.push('early ' + q.a + '+' + q.b);
+    const cells = sums.map(q => `<div class="early-cell"><div class="early-sum"><div>${q.a}</div><div class="bot"><span class="op">+</span>${q.b}</div><div class="rule"></div></div></div>`).join('');
+    const front = frame(`Addition, early · sheet ${n}`, cells, blurbFor('add', n, {}), true, 'early-front', undefined, flagRow(n));
+    const back = frame(`Show your working · sheet ${n}`, '<div class="early-work">Use this space to show how you got each answer. Draw, count, or write it out.</div>', blurbFor('add', n + 1, {}), false, 'early-front');
+    return { n, front, back, checks, sums };
+  }
+  const api = { buildEarlySheet, EARLY_CSS, buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, blurbFor, titleCard, buildReviewSheet, CSS, NAMES, RULES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LKDrills = api;
 })(typeof self !== 'undefined' ? self : this);
