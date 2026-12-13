@@ -525,11 +525,13 @@
     } else {
       backHtml = frame(`Scratch work · week ${week}`, '', blurb, false, 'grid');
     }
-    return { week, front: frontHtml, back: backHtml, checks, sizes: { vertical: vertical.length, multi: multi.length } };
+    // The key: each item with its answer, so an on-screen sheet can check the child's answers.
+    var items = { vertical: vertical.map(function (q) { return { label: q.a + ' ' + q.op + ' ' + q.b, answer: q.answer }; }), multi: multi.map(function (q) { return { label: q.t, answer: q.v }; }) };
+    return { week, front: frontHtml, back: backHtml, checks, sizes: { vertical: vertical.length, multi: multi.length }, items: items };
   }
   const CAP_VERTICAL = 24, CAP_MULTI = 12;
 
-  const api = { buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, blurbFor, titleCard, buildReviewSheet, CSS, NAMES, RULES };
+  const api = { buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, blurbFor, titleCard, buildReviewSheet, frame, flagRow, CSS, NAMES, RULES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LKDrills = api;
 })(typeof self !== 'undefined' ? self : this);
