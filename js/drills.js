@@ -162,7 +162,13 @@
 .blurb{width:50%;text-align:right;font-size:19px;line-height:1.25;font-style:italic}
 .two{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));column-gap:24px;row-gap:6px}
 .prob{font-size:30px;line-height:1.1}
-.ans{display:inline-block;width:1.2in;border-bottom:2px solid #2b2433;vertical-align:bottom}`;
+.ans{display:inline-block;width:1.2in;border-bottom:2px solid #2b2433;vertical-align:bottom}
+.extras{flex:none;display:flex;gap:12px;margin-top:10px}
+.xbox{border:1.6px solid #2b2433;border-radius:6px;padding:5px 8px;font-size:14px;line-height:1.22}
+.xbox.bonus{flex:1}.xbox.challenge{flex:1.5}
+.xlabel{font-size:16px;margin-bottom:2px}
+.xnote{font-style:italic;margin-top:3px}
+.xsrc{font-size:11px;margin-top:3px;word-break:break-all}`;
 
   // One worksheet for one ones digit d (0–9): every sum, front and back, has an answer ending in d.
   // The sums vary from sheet to sheet; the challenge block is the same kind as in the sets.
@@ -266,7 +272,7 @@
       // and wider side margins for scratch work.
       const blurb = blurbFor('add', n, opts);
       const frontHtml = frame(`Two-digit addition · sheet ${n}`, frontGrid, blurb, true, undefined, undefined, flagRow(n));
-      const backHtml = frame(`Three- and four-digit addition · sheet ${n}`, backGrid, blurb, false);
+      const backHtml = frame(`Three- and four-digit addition · sheet ${n}`, backGrid, blurb, false, undefined, undefined, undefined, opts.extras ? extrasBlock(n) : undefined);
       return { n, front: frontHtml, back: backHtml, checks };
     }
     const frontHtml = '<div class="page"><div class="grid">' + frontGrid + '</div></div>';
@@ -279,6 +285,15 @@
   // option, e.g. one the LLM wrote while planning the sheet); that line is used as it is.
   // Default lines are dealt out by sheet slot, so the first 60 sheets of each family never repeat a line.
   const BANK = root.LKBlurbs || (typeof module !== 'undefined' && module.exports ? require('../data/blurbs.js') : null);
+  // ---- Extras on a back page (data/extras.js): one bonus (◆) and one challenge (★) per sheet number ----
+  // Only the bonus text and the challenge's intro, text, note and source are printed. The bonus note and answers stay off the page.
+  const EXTRAS = root.LKExtras || (typeof module !== 'undefined' && module.exports ? require('../data/extras.js') : null);
+  function extrasBlock(n) {
+    const b = EXTRAS.bonusFor(n), c = EXTRAS.challengeFor(n);
+    return `<div class="extras"><div class="xbox bonus"><div class="xlabel">◆ Bonus</div>${esc(b.text)}</div>` +
+      `<div class="xbox challenge"><div class="xlabel">★ Challenge: ${esc(c.intro)}</div>${esc(c.text)}` +
+      `<div class="xnote">${esc(c.note)}</div><div class="xsrc">${esc(c.source)}</div></div></div>`;
+  }
   const FAMILY = { add: 0, multi: 1, sub: 2 };
   function blurbFor(family, n, opts) {
     opts = opts || {};
@@ -312,10 +327,10 @@
     const awesome = BANK.flag[(n - 1) % BANK.flag.length];
     return `<div class="flags">🚩 ${box('unclear')} ${box('too easy')} ${box('too hard')} ${box(esc(awesome))}</div>`;
   }
-  function frame(title, gridHtml, blurb, withName, gridClass, puzzle, flagHtml) {
+  function frame(title, gridHtml, blurb, withName, gridClass, puzzle, flagHtml, extrasHtml) {
     const name = withName ? '<div class="name">Name <span class="line"></span></div>' : '';
     return `<div class="page roomy"><div class="head"><div><div class="title">${esc(title)}</div>${puzzle ? `<div class="sub">${esc(puzzle)}</div>` : ""}</div>${name}</div>` +
-      `<div class="${gridClass || 'grid'}">${gridHtml}</div>` +
+      `<div class="${gridClass || 'grid'}">${gridHtml}</div>${extrasHtml || ''}` +
       `<div class="foot">${flagHtml || '<div></div>'}<div class="blurb">${esc(blurb)}</div></div></div>`;
   }
 
@@ -388,7 +403,7 @@
     const blurb = blurbFor('multi', n, opts);
     const puzzle = 'Puzzle: what do all the answers share?';
     const frontHtml = frame(`Multi-step + and − · sheet ${n}`, plain.map(cell).join(''), blurb, true, 'two', puzzle, flagRow(n));
-    const backHtml = frame(`Multi-step with brackets · sheet ${n}`, brackets.map(cell).join(''), blurb, false, 'two', puzzle);
+    const backHtml = frame(`Multi-step with brackets · sheet ${n}`, brackets.map(cell).join(''), blurb, false, 'two', puzzle, undefined, opts.extras ? extrasBlock(n) : undefined);
     return { n, front: frontHtml, back: backHtml, checks };
   }
 
@@ -450,7 +465,7 @@
 
     const blurb = blurbFor('sub', n, opts);
     const frontHtml = frame(`Two-digit subtraction · sheet ${n}`, front.map(q => subVsum(q)).join(''), blurb, true, 'grid', SUB_PUZZLE, flagRow(n));
-    const backHtml = frame(`Three-digit subtraction · sheet ${n}`, back.map(q => subVsum(q, true)).join(''), blurb, false, 'two', SUB_PUZZLE);
+    const backHtml = frame(`Three-digit subtraction · sheet ${n}`, back.map(q => subVsum(q, true)).join(''), blurb, false, 'two', SUB_PUZZLE, undefined, opts.extras ? extrasBlock(n) : undefined);
     return { n, front: frontHtml, back: backHtml, checks };
   }
 
@@ -531,7 +546,7 @@
   }
   const CAP_VERTICAL = 24, CAP_MULTI = 12;
 
-  const api = { buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, blurbFor, titleCard, buildReviewSheet, frame, flagRow, CSS, NAMES, RULES };
+  const api = { buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, blurbFor, titleCard, buildReviewSheet, frame, flagRow, extrasBlock, CSS, NAMES, RULES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LKDrills = api;
 })(typeof self !== 'undefined' ? self : this);

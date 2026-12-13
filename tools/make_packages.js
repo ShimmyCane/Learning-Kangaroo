@@ -12,9 +12,9 @@ const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'drills');
 
 const PACKAGES = {
-  'package-addition.pdf': n => { const s = drills.buildAddSheet(n, { framed: true }); return [s.front, s.back, s.checks]; },
-  'package-subtraction.pdf': n => { const s = drills.buildSubSheet(n); return [s.front, s.back, s.checks]; },
-  'package-multi-step.pdf': n => { const s = drills.buildMultiSheet(n); return [s.front, s.back, s.checks]; },
+  'package-addition.pdf': n => { const s = drills.buildAddSheet(n, { framed: true, extras: true }); return [s.front, s.back, s.checks]; },
+  'package-subtraction.pdf': n => { const s = drills.buildSubSheet(n, { extras: true }); return [s.front, s.back, s.checks]; },
+  'package-multi-step.pdf': n => { const s = drills.buildMultiSheet(n, { extras: true }); return [s.front, s.back, s.checks]; },
 };
 
 function review() {
