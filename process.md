@@ -2,6 +2,8 @@
 
 **Write → check → print → mark → evaluate → write more.**
 
+**Plan first (drill sheets: addition, multi-step, subtraction).** Before any build, write the goal of the sheet in one line, in the generator next to its seed: what the child should think about, the rule or pattern behind it (if any), the number range and mix. Then build it by script (`js/drills.js` plus a `tools/make_*.js` baker). The model designs the filter and the rule once; the script makes the sheets, so more can be made without spending model time on each one. Make more on the page with the sheet-number maker in `drills.html`. Never write the problems by hand.
+
 1. **Write.** Add a worksheet to `data/questions.js` (English: `data/questions-english.js`, Chinese: `data/questions-chinese.js`) (`J4`, `R4` …): four questions, 3 / 4 / 5 points, five choices, the answer letter, `calc` (the answer worked out from the picture's numbers where possible), `why` (one line for the key). Spread the answer letters; the checker prints the count.
 2. **Pictures.** Use a picture kind from `ART` in `js/kangaroo.js`, or add one. Pictures must not give the answer away (e.g. show one jump, not all three).
 2b. **Hints.** For every new question, add two hints to `data/hints.js`, keyed by the question id (`"J21-1": [hint 1, hint 2]`). Hint 1 points at the method; hint 2 is more specific. Never give the letter or the final number. `node tools/check_sheets.js` lists any active question without hints; a question that has none is flagged, and the question-building skill (to be written) will add this step.
