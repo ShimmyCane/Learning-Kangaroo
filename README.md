@@ -1,5 +1,8 @@
 # Learning Kangaroo
 
+**TAREA** (Spanish for homework): the worksheet side of the family's learning, where worksheets are made, prototyped, and tracked.
+
+
 Printable worksheets for two children, with a spaced-review plan.
 
 - Open `index.html` (or the GitHub Pages copy) to start.
