@@ -39,14 +39,82 @@
   .none { font-weight: 700; padding: 18px; text-align: center; }
   .setgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 8px 0 4px; }
   .setgrid .btn { width: 100%; }
+
+  /* Home, after the approved prototype (prototype/home.html). Scoped to .home so the question bank keeps its own styles. */
+  .home { --ink2:#3b3248; --muted:#7a7289; --line2:#e4dccb; --accent:#3fae84; max-width: 760px; margin: 0 auto; }
+  .home .hh h1 { font: 40px/1.1 var(--hand); margin: 4px 0 0; font-weight: 500; }
+  .home .hh p { color: var(--muted); margin: 4px 0 20px; }
+  .home .now { background: var(--ink); color:#fff; border-radius: 18px; padding: 20px 22px; }
+  .home .now .label { font-size: 13px; letter-spacing:.06em; text-transform: uppercase; opacity:.75; }
+  .home .now h2 { font: 26px/1.2 var(--hand); font-weight:500; margin: 6px 0 12px; color:#fff; }
+  .home .now .hrow { display:flex; flex-wrap:wrap; gap:10px; }
+  .home .hb { display:inline-block; text-decoration:none; color: var(--ink2); background:#fff; border-radius: 999px; padding: 9px 16px; font-weight:600; font-size: 15px; }
+  .home .hb.quiet { background: transparent; color:#fff; border: 1.5px solid rgba(255,255,255,.5); }
+  .home h3.lbl { font: 14px/1 system-ui; text-transform: uppercase; letter-spacing:.08em; color: var(--muted); margin: 30px 0 8px; font-weight:600; }
+  .home ol.steps { list-style:none; padding:0; margin:0; border:1px solid var(--line2); border-radius:16px; overflow:hidden; background:#fff; }
+  .home ol.steps li { display:grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items:center; padding: 14px 16px; border-top:1px solid var(--line2); }
+  .home ol.steps li:first-child { border-top:0; }
+  .home .dot { width: 14px; height:14px; border-radius:999px; border:2px solid var(--accent); }
+  .home .dot.part { background: linear-gradient(90deg, var(--accent) 50%, #fff 50%); }
+  .home .dot.todo { border-color: #cfc6b3; }
+  .home .step b { font-weight:600; color: var(--ink2); }
+  .home .step small { display:block; color: var(--muted); font-size: 14px; }
+  .home .go { color: var(--accent); font-weight:600; text-decoration:none; font-size:15px; white-space:nowrap; }
+  .home .go.off { color: #b0a894; }
+  .home .tools { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap:10px; }
+  .home .tools a { display:block; border:1px solid var(--line2); border-radius:14px; padding:14px 16px; text-decoration:none; color:var(--ink2); background:#fff; }
+  .home .tools a b { display:block; font-weight:600; }
+  .home .tools a span { color: var(--muted); font-size:14px; }
+  .home details.box { border:1px solid var(--line2); border-radius:14px; background:#fff; padding: 0 16px; margin-top: 10px; }
+  .home details.box summary { cursor:pointer; padding: 14px 0; font-weight:600; list-style:none; display:flex; justify-content:space-between; gap: 12px; }
+  .home details.box summary::-webkit-details-marker { display:none; }
+  .home details.box summary span { color: var(--muted); font-weight:400; font-size:14px; }
+  .home details.box ul { margin: 0 0 14px; padding-left: 18px; }
+  .home details.box li { margin: 6px 0; }
+  .home .foot { margin-top: 34px; color: var(--muted); font-size: 14px; }
 </style>
 </head>
 <body>
-<header class="top">
-  <h1 class="title">Learning Kangaroo <small>Math, English and Chinese worksheets in the Kangaroo style, two-sided</small></h1>
-  <span class="chip sun" id="count">…</span>
-</header>
-<main class="wrap">
+<main class="wrap home">
+  <header class="hh">
+    <h1>TAREA</h1>
+    <p>Worksheets, homework and the record of how it went.</p>
+  </header>
+
+  <section class="now" aria-label="Print now">
+    <div class="label">Print this week</div>
+    <h2>Review, weeks 2 to 9, plus the addition and subtraction packages</h2>
+    <div class="hrow">
+      <a class="hb" href="drills/package-review.pdf">Print the review package</a>
+      <a class="hb" href="drills/package-addition.pdf">Addition package</a>
+      <a class="hb" href="drills/package-subtraction.pdf">Subtraction package</a>
+      <a class="hb quiet" href="pack.html">Choose others</a>
+    </div>
+  </section>
+
+  <h3 class="lbl">The path</h3>
+  <ol class="steps">
+    <li><span class="dot part" aria-label="partly built"></span><div class="step"><b>1 · Basics</b><small>Addition, subtraction, multi-step. Patterns and boxes next.</small></div><a class="go" href="drills.html">Open</a></li>
+    <li><span class="dot todo" aria-label="to build"></span><div class="step"><b>2 · Times and shares</b><small>Multiplication, division, growing patterns, one letter.</small></div><span class="go off">to build</span></li>
+    <li><span class="dot part" aria-label="partly built"></span><div class="step"><b>3 · Bigger numbers and shapes</b><small>Three-digit work is on the backs. Rectangles and symmetry next.</small></div><a class="go" href="drills.html">Open</a></li>
+    <li><span class="dot part" aria-label="partly built"></span><div class="step"><b>4 · Algebra and angles</b><small>Four-digit addition is built. Subtraction and brackets next.</small></div><a class="go" href="drills.html">Open</a></li>
+    <li><span class="dot todo" aria-label="to build"></span><div class="step"><b>5 · Trigonometry</b><small>After step 4 is solid.</small></div><span class="go off">to build</span></li>
+  </ol>
+
+  <h3 class="lbl">Tools</h3>
+  <div class="tools">
+    <a href="notebook.html"><b>Teaching notebook</b><span>What I did, and whether it helped</span></a>
+    <a href="scrapbook.html"><b>Family scrapbook</b><span>Pages in our own words</span></a>
+    <a href="chest.html"><b>Skill chest</b><span>Each skill, as a picture</span></a>
+    <a href="approach.html"><b>How we learn maths</b><span>The approach, for teachers and students</span></a>
+    <a href="planning.html"><b>Plan and settings</b><span>How to change the plan</span></a>
+  </div>
+
+  <h3 class="lbl">Question bank</h3>
+  <details class="box">
+    <summary>Maths, English, Chinese, Japanese <span>Contest-style sheets with answers</span></summary>
+    <div class="qb">
+    <p><span class="chip sun" id="count">…</span></p>
   <div class="quick">
     <a class="btn go" id="packLink" href="pack.html">🖨️ Print in bulk</a>
     <a class="btn mint" id="answersLink" href="answers.html">✅ Answers and results</a>
@@ -58,54 +126,24 @@
     <button class="btn" id="closeAll" type="button">Close all</button>
   </div>
   <p class="note" id="levelNote"></p>
-  <details class="folder" data-s="math" open>
-    <summary><span class="ico">🧮</span><h2>The math path</h2><span class="sub">Basics first, then patterns, symbols and shapes. Every step has word problems. Print two-sided, flip on the long edge.</span><span class="arrow">▸</span></summary>
-    <div class="inner">
-      <details class="track" open>
-        <summary>🪜 Step 1 · Basics: addition and subtraction to 100, first patterns and boxes</summary>
-        <p class="note">Ready: addition, subtraction, multi-step and the review package. The first pattern and box-as-number sheets are next to build.</p>
-        <div class="setgrid"><a class="btn mint" href="drills/package-addition.pdf">Addition package</a><a class="btn mint" href="drills/package-subtraction.pdf">Subtraction package</a><a class="btn mint" href="drills/package-multi-step.pdf">Multi-step package</a><a class="btn go" href="drills/package-review.pdf">Review package, weeks 2 to 9</a></div>
-      </details>
-      <details class="track" open>
-        <summary>🪜 Step 2 · Times and shares: multiplication, division, growing patterns, one letter</summary>
-        <p class="note">To build: multiplication facts, division as sharing, growing shapes, and one-letter unknowns (apples and symbols too).</p>
-        <div class="setgrid"></div>
-      </details>
-      <details class="track" open>
-        <summary>🪜 Step 3 · Bigger numbers and first geometry: rectangles, symmetry, two-step equations</summary>
-        <p class="note">Three-digit sums are on the addition and subtraction backs. To build: division with remainders, perimeter and area, symmetry, two-step equations.</p>
-        <div class="setgrid"></div>
-      </details>
-      <details class="track" open>
-        <summary>🪜 Step 4 · Algebra and angles: four digits, brackets, angles, pattern rules</summary>
-        <p class="note">Four-digit addition is on the addition backs. To build: four-digit subtraction, equations with brackets, angles in triangles.</p>
-        <div class="setgrid"></div>
-      </details>
-      <details class="track" open>
-        <summary>🪜 Step 5 · Trigonometry and combined problems</summary>
-        <p class="note">To build after Step 4: right triangles, ratios of sides, coordinates and graphs. See schedule/curriculum.md.</p>
-        <div class="setgrid"></div>
-      </details>
-      <details class="track" open>
-        <summary>📖 Story packages</summary>
-        <p class="note">Ten sheets each, one story beat per sheet. The title cards are on the drills page for viewing.</p>
-        <div class="setgrid"><a class="btn mint" href="drills/story-arc1.pdf">Story 1 · The Lost Paddock</a><a class="btn mint" href="drills/story-arc2.pdf">Story 2 · The Great Hop-Off</a></div>
-      </details>
-      <details class="track" open>
-        <summary>🧾 Older drill sets and the maker</summary>
-        <p class="note">Subtraction sets A, B and C. The drills page has the maker for more sets.</p>
-        <div class="setgrid"><a class="btn mint" href="drills/subtraction-set-A.pdf">Drill set A</a><a class="btn mint" href="drills/subtraction-set-B.pdf">Drill set B</a><a class="btn mint" href="drills/subtraction-set-C.pdf">Drill set C</a><a class="btn go" href="drills.html">Drills page and maker</a></div>
-      </details>
-      <div class="setgrid" style="margin-top:12px"><a class="btn go" href="notebook.html">📓 Teaching notebook</a><a class="btn go" href="scrapbook.html">📔 Family scrapbook</a><a class="btn go" href="approach.html">🧭 How we learn maths</a><a class="btn go" href="chest.html">🧰 Skill chest</a><a class="btn go" href="planning.html">⚙️ Settings and planning</a></div>
-    </div>
-  </details>
   <div id="tracks"></div>
-  <p class="note">About the style: Math Kangaroo (Kangourou des Mathématiques) began in France in 1991, inspired by the Australian Mathematics Competition, and is now held in many countries. Its questions use pictures, a little story and five choices. The English and Chinese worksheets borrow that format only. Every question here is our own.</p>
-  <section class="track" style="margin-top:34px; padding-top:14px; border-top:3px dashed var(--ink)">
-    <h2>🏛️ Roman numerals</h2>
-    <p>Its own page, apart from the tracks above: 25 add and subtract problems with solutions, and ten two-sided sheets for practising how to present them.</p>
-    <a class="btn go" href="roman.html">Open Roman numerals</a>
-  </section>
+
+    </div>
+    <p class="note"><a href="roman.html">Roman numerals</a> have their own page.</p>
+  </details>
+
+  <h3 class="lbl">Older drill sets</h3>
+  <details class="box">
+    <summary>Subtraction sets A, B and C, and the maker <span>Printable sets</span></summary>
+    <ul>
+      <li><a href="drills/subtraction-set-A.pdf">Set A</a> · <a href="drills/subtraction-set-B.pdf">Set B</a> · <a href="drills/subtraction-set-C.pdf">Set C</a></li>
+      <li><a href="drills.html">Drills page and the sheet maker</a></li>
+      <li><a href="drills/story-arc1.pdf">Story 1</a> · <a href="drills/story-arc2.pdf">Story 2</a></li>
+    </ul>
+  </details>
+
+  <p class="foot">About the style: Math Kangaroo (Kangourou des Mathématiques) began in France in 1991, inspired by the Australian Mathematics Competition, and is now held in many countries. Its questions use pictures, a little story and five choices. The English and Chinese worksheets borrow that format only. Every question here is our own.</p>
+  <p class="foot">Settings and the family sign-in are in the ⚙️ button on every page.</p>
 </main>
 <script src="js/kangaroo.js"></script>
 <script src="data/questions.js"></script>
