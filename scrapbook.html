@@ -75,6 +75,8 @@
 
   <section class="book" id="book" aria-live="polite"></section>
 
+  <div id="familyPanel" class="noprint"></div>
+
   <section class="sec noprint">
     <h2>Keep it for years</h2>
     <p>Everything stays on this device. Export one file now and then (photos and drawings included) and keep it somewhere safe; import puts it back on any device, skipping duplicates.</p>
@@ -85,6 +87,9 @@
 </main>
 
 <script src="js/notebook.js"></script>
+<script src="js/config.js"></script>
+<script src="js/family-sync.js"></script>
+<script src="js/family-panel.js"></script>
 <script>
 (function () {
   'use strict';
@@ -94,7 +99,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { entries: [] }; } catch (e) { return { entries: [] }; } }
   var state = load();
-  function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+  function save() { localStorage.setItem(KEY, JSON.stringify(state)); if (window.lkgSaved) window.lkgSaved(); }
 
   // Images (photos and drawings) live in the browser's image store, keyed by page id.
   var dbp = new Promise(function (res, rej) {
@@ -143,8 +148,8 @@
   $('save').addEventListener('click', function () {
     var text = $('text').value.trim();
     if (!text && !picture && !(drawing && drawn)) { alert('Write something, add a photo, or draw first.'); return; }
-    var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    var page = { id: id, type: 'page', author: author, date: $('date').value || today };
+    var id = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+    var page = { id: id, type: 'page', author: author, date: $('date').value || today, updatedAt: new Date().toISOString() };
     if (author === 'joey' || author === 'roo') page.profile = author;
     if (prompt) page.prompt = prompt; if (text) page.text = text; if (sticker) page.sticker = sticker;
     var url = picture || (drawing && drawn ? pad.toDataURL('image/png') : null);
@@ -163,7 +168,7 @@
     if (!ms.some(function (m) { return m.key === monthKey; })) monthKey = ms[0].key;
     var i = ms.findIndex(function (m) { return m.key === monthKey; }), m = ms[i];
     var nav = '<div class="nav noprint"><button class="btn" type="button" id="newer"' + (i === 0 ? ' disabled' : '') + '>◀ Newer</button>' +
-      '<select id="jump" aria-label="Jump to month">' + ms.map(function (x) { return '<option value="' + x.key + '"' + (x.key === monthKey ? ' selected' : '') + '>' + x.label + ' (' + x.pages.length + ' pages)</option>'; }).join('') + '</select>' +
+      '<select id="jump" aria-label="Jump to month">' + ms.map(function (x) { return '<option value="' + x.key + '"' + (x.key === monthKey ? ' selected' : '') + '>' + x.label + ' (' + x.pages.length + (x.pages.length === 1 ? ' page' : ' pages') + ')</option>'; }).join('') + '</select>' +
       '<button class="btn" type="button" id="older"' + (i === ms.length - 1 ? ' disabled' : '') + '>Older ▶</button></div>';
     var cards = m.pages.map(function (p) {
       var who = (N.AUTHORS.find(function (a) { return a.id === p.author; }) || { label: p.author }).label;
