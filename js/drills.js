@@ -288,6 +288,8 @@
       return arc.beats[(n - 1) % arc.beats.length];
     }
     const pool = BANK.fresh.concat(BANK.sayings);
+    // Review sheets count back from the end of the pool, so they never share a line with the family sheets.
+    if (family === 'review') return pool[(pool.length - n) % pool.length];
     return pool[((n - 1) * 3 + FAMILY[family]) % pool.length];
   }
   function arcBy(id) {
@@ -452,7 +454,82 @@
     return { n, front: frontHtml, back: backHtml, checks };
   }
 
-  const api = { buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, blurbFor, titleCard, CSS, NAMES, RULES };
+  // ---- Review worksheets: one sheet per week, built from the counts in schedule/plan.js ----
+  // Front: vertical addition and subtraction items from the reviewed topics. Back: multi-step items,
+  // or a scratch page when the week has none. Each topic's items come from its own maker below.
+  const REVIEW_KIND = {
+    add2_nocarry: 'add', add2_carry: 'add', add34: 'add',
+    sub2_noborrow: 'sub', sub2_borrow: 'sub', sub3: 'sub',
+    multi_plain: 'multi', multi_brackets: 'multi',
+  };
+  const reviewVsum = q => `<div class="cell"><div class="sum${q.wide ? ' wide' : ''}"><div>${q.a}</div><div class="bot"><span class="op">${q.op}</span>${q.b}</div><div class="rule"></div></div></div>`;
+
+  function buildReviewSheet(week, counts, opts) {
+    opts = opts || {};
+    const R = mulberry(20280000 + week);
+    const ri = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
+    const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+    const checks = [];
+    const used = new Set();
+    const num25 = () => (R() < 0.25 ? ri(10, 99) : ri(1, 9));
+
+    // One maker per topic. Each returns one item, or null if it could not find one.
+    const make = {
+      add2_nocarry: () => { const a = ri(10, 89), b = ri(10, 99 - a); return (a % 10) + (b % 10) <= 9 ? { op: '+', a, b, answer: a + b } : null; },
+      add2_carry: () => { const a = ri(10, 89), b = ri(10, 99 - a); return (a % 10) + (b % 10) >= 10 ? { op: '+', a, b, answer: a + b } : null; },
+      add34: () => {
+        const kind = ['43', '33', '44'][ri(0, 2)];
+        const RG = { '43': [[1000, 8999], [100, 999]], '33': [[100, 999], [100, 999]], '44': [[1000, 4999], [1000, 4999]] }[kind];
+        const a = ri(RG[0][0], RG[0][1]), b = ri(RG[1][0], RG[1][1]);
+        return { op: '+', a, b, answer: a + b, wide: true };
+      },
+      sub2_noborrow: () => { const b = ri(10, 89), a = ri(b + 1, 99); return (a % 10) >= (b % 10) ? { op: '−', a, b, answer: a - b } : null; },
+      sub2_borrow: () => { const b = ri(10, 89), a = ri(b + 1, 99); return (a % 10) < (b % 10) ? { op: '−', a, b, answer: a - b } : null; },
+      sub3: () => { const b = ri(100, 899), a = b + ri(1, 99); return { op: '−', a, b, answer: a - b, wide: true }; },
+      multi_plain: () => { const P = MULTI_PLAIN[ri(0, MULTI_PLAIN.length - 1)](num25(), num25(), num25(), num25()); return P.steps.every(s => s >= 0 && s <= 99) ? { t: P.t, v: P.steps[P.steps.length - 1] } : null; },
+      multi_brackets: () => { const P = MULTI_BRACKETS[ri(0, MULTI_BRACKETS.length - 1)](num25(), num25(), num25(), num25()); return P.steps.every(s => s >= 0 && s <= 99) ? { t: P.t, v: P.steps[P.steps.length - 1] } : null; },
+    };
+
+    // Collect items per topic (no duplicates on the sheet).
+    const vertical = [], multi = [];
+    for (const e of [...(counts.vertical || []), ...(counts.multi || [])]) {
+      const kind = REVIEW_KIND[e.topic];
+      if (!make[e.topic]) throw new Error('no maker for ' + e.topic);
+      let got = 0;
+      for (let guard = 0; got < e.count && guard < 20000; guard++) {
+        const q = make[e.topic]();
+        if (!q) continue;
+        const key = q.t ? q.t : `${q.a}${q.op}${q.b}`;
+        if (used.has(key)) continue;
+        used.add(key);
+        if (kind === 'multi') multi.push(q); else vertical.push(q);
+        got++;
+      }
+      if (got < e.count) checks.push(`${e.topic}: ${e.count - got} short`);
+    }
+    shuffle(vertical);
+    shuffle(multi);
+
+    // Checks: every vertical answer is right; every multi-step value matches its text.
+    for (const q of vertical) if ((q.op === '+' ? q.a + q.b : q.a - q.b) !== q.answer || q.a < 10 || q.b < 10) checks.push(`vertical ${q.a}${q.op}${q.b}`);
+    for (const q of multi) if (Function('return ' + q.t.replace(/−/g, '-'))() !== q.v) checks.push(`multi ${q.t}`);
+    if (vertical.length > CAP_VERTICAL || multi.length > CAP_MULTI) checks.push('over capacity');
+
+    const blurb = blurbFor('review', week, opts);
+    const frontGrid = vertical.map(q => reviewVsum(q)).join('');
+    const frontHtml = frame(`Review · week ${week}`, frontGrid, blurb, true, 'grid', undefined, flagRow(week));
+    let backHtml;
+    if (multi.length) {
+      const cells = multi.map(q => `<div class="cell hz"><div class="prob">${esc(q.t)} = <span class="ans"></span></div></div>`).join('');
+      backHtml = frame(`Review · week ${week} · multi-step`, cells, blurb, false, 'two');
+    } else {
+      backHtml = frame(`Scratch work · week ${week}`, '', blurb, false, 'grid');
+    }
+    return { week, front: frontHtml, back: backHtml, checks, sizes: { vertical: vertical.length, multi: multi.length } };
+  }
+  const CAP_VERTICAL = 24, CAP_MULTI = 12;
+
+  const api = { buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, blurbFor, titleCard, buildReviewSheet, CSS, NAMES, RULES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LKDrills = api;
 })(typeof self !== 'undefined' ? self : this);

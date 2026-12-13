@@ -25,3 +25,8 @@
 - **The purpose is to learn, not to become a human calculator.** Keep sheets short and process-focused: two-digit numbers for multi-step work, one step at a time, and no long bulk sums just for volume. Flag any request that drifts toward bulk calculation, and say so when handing sheets back.
 - **Multi-step gets its own worksheet.** Keep it to two-digit numbers and keep every step between 0 and 99.
 - **Plan, then script, never by hand.** For drill sheets, write each sheet's goal and rule in the generator before building. Build every sheet with the script, so the page can make more from a sheet number without model time.
+
+## Spaced review (schedule)
+
+- **Review comes back at growing gaps: 3, 7, 14, 30 and 60 days.** The first reviews carry more questions (4, 3, 2, 2, 1). Each week has one review worksheet built by script from `schedule/topics.js`; nothing is written by hand.
+- **Keep the tracker and the child's name outside the repo.** Topics are keyed by skill, not by name. Set real learning dates in `topics.js` once they are known.

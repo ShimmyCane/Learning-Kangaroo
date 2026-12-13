@@ -1,0 +1,26 @@
+/* Learning Kangaroo: the review tracker. One entry per topic.
+   `week` is the plan week in which the topic is first learned (week 1 starts on `start`).
+   Edit `week` or add `learned` (a date, YYYY-MM-DD) when the real date is known.
+   Set `mastered: true` to stop its reviews. Do not delete an entry: keep the history. */
+module.exports = {
+  start: '2026-12-07',   // Monday of plan week 1
+  weeks: 9,
+  firstReviewWeek: 2,    // reviews due before this week are moved into it
+  intervals: [           // days after first learned -> questions on the review sheet
+    { days: 3, count: 4 },
+    { days: 7, count: 3 },
+    { days: 14, count: 2 },
+    { days: 30, count: 2 },
+    { days: 60, count: 1 },
+  ],
+  topics: [
+    { id: 'add2_nocarry', label: 'Two-digit addition, no carrying', week: 1, kind: 'vertical', worksheet: 'addition-01' },
+    { id: 'add2_carry', label: 'Two-digit addition, with carrying', week: 2, kind: 'vertical', worksheet: 'addition-04' },
+    { id: 'add34', label: 'Three- and four-digit addition', week: 3, kind: 'vertical', worksheet: 'addition-05 (back)' },
+    { id: 'sub2_noborrow', label: 'Two-digit subtraction, no borrowing', week: 4, kind: 'vertical', worksheet: 'subtraction-sheet-01' },
+    { id: 'sub2_borrow', label: 'Two-digit subtraction, borrowing', week: 5, kind: 'vertical', worksheet: 'subtraction-sheet-04' },
+    { id: 'multi_plain', label: 'Multi-step + and −, mostly one-digit', week: 6, kind: 'multi', worksheet: 'multi-step-01' },
+    { id: 'multi_brackets', label: 'Multi-step with brackets', week: 7, kind: 'multi', worksheet: 'multi-step-01 (back)' },
+    { id: 'sub3', label: 'Three-digit subtraction', week: 8, kind: 'vertical', worksheet: 'subtraction-sheet-01 (back)' },
+  ],
+};
