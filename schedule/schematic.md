@@ -57,3 +57,23 @@ Mark a topic `mastered: true` to stop its reviews. Nothing is deleted: a mastere
 **Where things stand:** intensive two-digit subtraction started the week of 7 December 2026, so its two topics are set to that date. Week 2 is full: one subtraction review item is deferred to the plan.
 
 **The weekly check-in (teaching notebook):** open `notebook.html`, pick the profile, and log what you did and what you saw. Actions come back a week later to be judged: enough, overdone, not enough, or a missed opportunity. The blind spots list what has not happened in two weeks. The notes stay on this device; export them to back up.
+
+## Goal and working order (updated December 2026)
+
+**Goal: fast and accomplished.** Get a working prototype in front of the people who will use it, change it while it is still a picture, then build it by script. Every decision is made against this: does it get a usable thing into a child's hands sooner, and does it help that child reason rather than memorise?
+
+**One lesson, one schematic.** Each lesson, worksheet or tracker gets a schematic page before any script is written. The schematic has five parts, and each one is shown as a picture first:
+
+1. **Objectives**: what the child should be able to do, as ticks.
+2. **Flow**: the steps of the lesson, as boxes in order (look, say, match, write, check, review).
+3. **Worksheet preview**: the sheet as it will print, with the answers hidden.
+4. **Tracker**: what gets recorded, and how it shows over time.
+5. **Purpose**: the reason for the skill, in one line, on the page.
+
+Start from `prototype/lesson-numbers.html` (a maths-free, picture-led lesson) or `prototype/chinese-letter-project.html` (a project). Copy the file, change the parts, and review it in the browser.
+
+**Then build.** Once the picture is approved: write the generator, bake the sheets, add the tracker entry, and check the output (`node tools/check_sheets.js` for the question bank, the drill checks for generated sheets). Never write the problems by hand.
+
+**Research feeds the flow, not the other way round.** Collect the curricula into a survey under `research/` with sources and gaps marked. A survey guides the flow; a native speaker checks any language content before it reaches a child.
+
+**Done means.** A schematic is done when someone has used the printed sheet with a child and recorded what happened. A sheet that has not been used is still a prototype.
