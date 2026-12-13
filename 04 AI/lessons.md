@@ -19,3 +19,8 @@
 - **Wider handwriting fonts need shorter lines.** Question text wraps at 33 characters so it never runs under the points label.
 - **Manga themes: borrow the world, never the words.** Japanese sheets use pirates, crews, treasure and sound effects in our own sentences about Kip, Bo and Pip. No quotes, names or art from real manga. Mark language data "not yet reviewed by a speaker" until someone checks it.
 - **Set `lang` on CJK text.** Japanese kanji need `lang="ja"` or the browser may pick Chinese shapes.
+
+## Drill sheets (addition, multi-step)
+
+- **The purpose is to learn, not to become a human calculator.** Keep sheets short and process-focused: two-digit numbers for multi-step work, one step at a time, and no long bulk sums just for volume. Flag any request that drifts toward bulk calculation, and say so when handing sheets back.
+- **Multi-step gets its own worksheet.** Keep it to two-digit numbers and keep every step between 0 and 99.

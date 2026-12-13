@@ -152,7 +152,10 @@
 .title{font-size:30px;line-height:1.1}
 .name{font-size:22px;white-space:nowrap}.name .line{display:inline-block;width:2.9in;border-bottom:2px solid #2b2433;margin-left:6px}
 .foot{display:flex;justify-content:flex-end;margin-top:10px}
-.blurb{width:50%;text-align:right;font-size:19px;line-height:1.25;font-style:italic}`;
+.blurb{width:50%;text-align:right;font-size:19px;line-height:1.25;font-style:italic}
+.two{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));column-gap:24px;row-gap:6px}
+.prob{font-size:30px;line-height:1.1}
+.ans{display:inline-block;width:1.2in;border-bottom:2px solid #2b2433;vertical-align:bottom}`;
 
   // One worksheet for one ones digit d (0–9): every sum, front and back, has an answer ending in d.
   // The sums vary from sheet to sheet; the challenge block is the same kind as in the sets.
@@ -195,19 +198,10 @@
 
   // ---- Addition worksheets, numbered 1–10 (two-sided, no answer key) ----
   // Front: 24 two-digit sums. Sheets 1–3 never carry; sheets 4–10 carry on exactly 12 of the 24.
-  // Back: 13 vertical sums with three- and four-digit numbers, then a challenge heading and 10
-  // four-step problems (A + B − C + D), half of them with parentheses.
+  // Back: 13 vertical sums with three- and four-digit numbers. Multi-step problems are a separate
+  // worksheet (buildMultiSheet), kept to two-digit numbers.
   const addVsum = (q, wide) => `<div class="cell"><div class="sum${wide ? ' wide' : ''}"><div>${q.a}</div><div class="bot"><span class="op">+</span>${q.b}</div><div class="rule"></div></div></div>`;
   const RANGE = { '43': [[1000, 8999], [100, 999]], '33': [[100, 999], [100, 999]], '44': [[1000, 4999], [1000, 4999]] };
-  // Each pattern returns the text, the value, and whether every step stays at 0 or more.
-  const PATTERNS = [
-    (a, b, c, d) => ({ t: `${a} + ${b} − ${c} + ${d}`, v: a + b - c + d, ok: a + b >= c }),
-    (a, b, c, d) => ({ t: `${a} − ${b} + ${c} + ${d}`, v: a - b + c + d, ok: a >= b }),
-    (a, b, c, d) => ({ t: `(${a} + ${b}) − ${c} + ${d}`, v: a + b - c + d, ok: a + b >= c }),
-    (a, b, c, d) => ({ t: `${a} + (${b} − ${c}) + ${d}`, v: a + b - c + d, ok: b >= c }),
-    (a, b, c, d) => ({ t: `(${a} − ${b}) + (${c} + ${d})`, v: a - b + c + d, ok: a >= b }),
-    (a, b, c, d) => ({ t: `${a} − (${b} + ${c}) + ${d}`, v: a - b - c + d, ok: a >= b + c }),
-  ];
 
   function buildAddSheet(n, opts) {
     opts = opts || {};
@@ -250,42 +244,22 @@
       checks.push(`back ${i}`);
     });
 
-    // Challenge: 10 four-step problems, each with 3- or 4-digit numbers, half plain and half with parentheses.
-    const num = () => (R() < 0.5 ? ri(100, 999) : ri(1000, 4999));
-    const bonus = [];
-    for (let guard = 0; bonus.length < 10 && guard < 20000; guard++) {
-      const P = PATTERNS[R() < 0.5 ? ri(0, 1) : ri(2, 5)];
-      const q = P(num(), num(), num(), num());
-      if (!q.ok || q.v < 0 || bonus.some(x => x.t === q.t)) continue;
-      bonus.push(q);
-    }
-    if (bonus.length < 10) checks.push('challenge');
-
-    // Checks: every answer is right, carry counts are as set, and each challenge evaluates to its value.
+    // Checks: every answer is right and carry counts are as set.
     for (const q of front) {
       if (q.a + q.b !== q.answer || q.a < 10 || q.b < 10) checks.push(`front ${q.a}+${q.b}`);
       if (n <= 3 && ones(q.a) + ones(q.b) >= 10) checks.push(`front no-carry ${q.a}+${q.b}`);
     }
     if (n >= 4 && front.filter(q => ones(q.a) + ones(q.b) >= 10).length !== 12) checks.push('front carry count');
     for (const q of back) if (q.a + q.b !== q.answer) checks.push(`back ${q.a}+${q.b}`);
-    for (const q of bonus) {
-      const v = Function('return ' + q.t.replace(/−/g, '-'))();
-      if (v !== q.v) checks.push(`challenge ${q.t}`);
-    }
 
     const frontGrid = front.map(q => addVsum(q)).join('');
-    const backCells = [
-      ...back.map(q => addVsum(q, true)),
-      '<div class="cell hz"><div class="text"><b>🌶️ Challenge</b></div></div>',
-      ...bonus.map(q => '<div class="cell hz"><div class="text">' + esc(q.t) + ' = ?</div></div>'),
-    ];
-    const backGrid = backCells.join('');
+    const backGrid = back.map(q => addVsum(q, true)).join('');
     if (opts.framed) {
       // Cover-style frame: title and name slot on the front, title on the back, a blurb at the bottom right,
       // and wider side margins for scratch work.
       const blurb = BLURBS[(n - 1) % BLURBS.length];
       const frontHtml = frame(`Two-digit addition · sheet ${n}`, frontGrid, blurb, true);
-      const backHtml = frame(`Multi-step + and − · sheet ${n}`, backGrid, blurb, false);
+      const backHtml = frame(`Three- and four-digit addition · sheet ${n}`, backGrid, blurb, false);
       return { n, front: frontHtml, back: backHtml, checks };
     }
     const frontHtml = '<div class="page"><div class="grid">' + frontGrid + '</div></div>';
@@ -306,14 +280,67 @@
     'A kangaroo never gives up on a jump.',
     'Work from the ones column to the left, one step at a time.',
   ];
-  function frame(title, gridHtml, blurb, withName) {
+  function frame(title, gridHtml, blurb, withName, gridClass) {
     const name = withName ? '<div class="name">Name <span class="line"></span></div>' : '';
     return `<div class="page roomy"><div class="head"><div class="title">${esc(title)}</div>${name}</div>` +
-      `<div class="grid">${gridHtml}</div>` +
+      `<div class="${gridClass || 'grid'}">${gridHtml}</div>` +
       `<div class="foot"><div class="blurb">${esc(blurb)}</div></div></div>`;
   }
 
-  const api = { buildSet, buildOnesSheet, buildAddSheet, CSS, NAMES, RULES };
+  // ---- Multi-step + and − worksheets, numbered 1–10 (two-sided, no answer key) ----
+  // Numbers are two-digit (10–99) and every step stays between 0 and 99. The purpose is to learn the
+  // process: work the steps in order, not to do bulk sums. Front: 12 problems, no brackets.
+  // Back: 12 problems with brackets, which change the order of the steps.
+  // Each pattern gives its text and the value after each step; the last step is the answer.
+  const MULTI_PLAIN = [
+    (a, b, c, d) => ({ t: `${a} + ${b} − ${c} + ${d}`, steps: [a + b, a + b - c, a + b - c + d] }),
+    (a, b, c, d) => ({ t: `${a} − ${b} + ${c} − ${d}`, steps: [a - b, a - b + c, a - b + c - d] }),
+    (a, b, c, d) => ({ t: `${a} + ${b} + ${c} − ${d}`, steps: [a + b, a + b + c, a + b + c - d] }),
+    (a, b, c, d) => ({ t: `${a} − ${b} − ${c} + ${d}`, steps: [a - b, a - b - c, a - b - c + d] }),
+  ];
+  const MULTI_BRACKETS = [
+    (a, b, c, d) => ({ t: `(${a} + ${b}) − ${c} + ${d}`, steps: [a + b, a + b - c, a + b - c + d] }),
+    (a, b, c, d) => ({ t: `${a} + (${b} − ${c}) + ${d}`, steps: [b - c, a + (b - c), a + (b - c) + d] }),
+    (a, b, c, d) => ({ t: `(${a} − ${b}) + (${c} + ${d})`, steps: [a - b, c + d, a - b + c + d] }),
+    (a, b, c, d) => ({ t: `${a} − (${b} + ${c}) + ${d}`, steps: [b + c, a - (b + c), a - (b + c) + d] }),
+  ];
+
+  function buildMultiSheet(n) {
+    const seed = 20270500 + n;
+    const R = mulberry(seed);
+    const ri = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
+    const num = () => ri(10, 99);
+    const checks = [];
+
+    function make(list) {
+      const out = [];
+      for (let guard = 0; out.length < 12 && guard < 20000; guard++) {
+        const q = list[ri(0, list.length - 1)](num(), num(), num(), num());
+        if (q.steps.some(s => s < 0 || s > 99) || out.some(x => x.t === q.t)) continue;
+        q.v = q.steps[q.steps.length - 1];
+        out.push(q);
+      }
+      if (out.length < 12) checks.push('count');
+      return out;
+    }
+    const plain = make(MULTI_PLAIN);
+    const brackets = make(MULTI_BRACKETS);
+
+    // Checks: each problem evaluates to its last step, and every number is two-digit.
+    for (const q of plain.concat(brackets)) {
+      const v = Function('return ' + q.t.replace(/−/g, '-'))();
+      if (v !== q.v) checks.push(`multi ${q.t}`);
+      if (q.v < 0 || q.v > 99) checks.push(`range ${q.t}`);
+    }
+
+    const cell = q => `<div class="cell hz"><div class="prob">${esc(q.t)} = <span class="ans"></span></div></div>`;
+    const blurb = BLURBS[(n - 1) % BLURBS.length];
+    const frontHtml = frame(`Multi-step + and − · sheet ${n}`, plain.map(cell).join(''), blurb, true, 'two');
+    const backHtml = frame(`Multi-step with brackets · sheet ${n}`, brackets.map(cell).join(''), blurb, false, 'two');
+    return { n, front: frontHtml, back: backHtml, checks };
+  }
+
+  const api = { buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, CSS, NAMES, RULES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LKDrills = api;
 })(typeof self !== 'undefined' ? self : this);
