@@ -2,6 +2,15 @@
 
 **Write → check → print → mark → evaluate → write more.**
 
+**Working order (from December 2026): prototype first, then script.** Every new lesson, worksheet or tracker starts as a picture.
+1. **Prototype.** Build the product visually first, as a page under `prototype/`: the objectives (as ticks), the lesson flow (as steps), a preview of the worksheet, and the tracker. See `prototype/lesson-numbers.html`.
+2. **Review the picture.** The person who will use it marks what is right and what is not, in the page itself. Change the prototype until it is right.
+3. **Rebuild by script.** Only once the picture is approved, write the generator and the baker, so the sheets can be made again quickly from a number.
+4. **Research first, in a survey.** For any subject, collect the curricula from across the web into a survey file under `research/` with the sources linked. Mark the gaps and any disagreement between sources. The survey guides the lesson; it does not replace checking the language with a native speaker.
+5. **Worksheets reinforce a lesson.** A sheet is only made once the lesson it reinforces is in a prototype.
+
+**TAREA** is the name for the worksheet and homework side of this repo (Spanish for homework). The creation and tracking of worksheets lives here. The wider idea (the curiosities) lives in its own repo.
+
 **Plan first (drill sheets: addition, multi-step, subtraction).** Before any build, write the goal of the sheet in one line, in the generator next to its seed: what the child should think about, the rule or pattern behind it (if any), the number range and mix. Then build it by script (`js/drills.js` plus a `tools/make_*.js` baker). The model designs the filter and the rule once; the script makes the sheets, so more can be made without spending model time on each one. Make more on the page with the sheet-number maker in `drills.html`. Never write the problems by hand.
 
 1. **Write.** Add a worksheet to `data/questions.js` (English: `data/questions-english.js`, Chinese: `data/questions-chinese.js`) (`J4`, `R4` …): four questions, 3 / 4 / 5 points, five choices, the answer letter, `calc` (the answer worked out from the picture's numbers where possible), `why` (one line for the key). Spread the answer letters; the checker prints the count.
