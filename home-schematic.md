@@ -13,38 +13,34 @@
 | worksheets, practice and the record of how it went            |
 | [Print] [Library] [Run a sheet] [Diary] [Research] [Build] [Feedback]
 +--------------------------------------------------------------+
-| 1 PRINT THIS WEEK                                             |
-|   Latest sheets for Joey and Roo, ticked by default           |
+| 1 PRINT THIS WEEK (per child: Joey, Roo)                      |
+|   Latest week: that week's exercises, plus any review sheet due|
+|   ticked by default                                           |
 |   [Print selected] [Print the review package] [Choose others] |
 |   tick boxes per sheet · copies · two-sided · flip edge       |
 +--------------------------------------------------------------+
-| 2 WITH THE TUTOR                                              |
-|   Today's prompt (one, with a "why")  ·  Not now              |
-|   Rooms and topics per child, interest 1 to 5                 |
-|   Capstones pinned as memories                                |
-|   "This sharpens: <topic>"  -> one worksheet to print or run  |
-+--------------------------------------------------------------+
-| 3 RUN IT ON SCREEN                                            |
+| 2 RUN IT ON SCREEN                                            |
 |   Sheet front and back, ◀ ▶, answer as you go, check, result  |
 |   Saved to the child's record; flag with a reason             |
 +--------------------------------------------------------------+
-| 4 LIBRARY (preview every sheet)                               |
+| 3 LIBRARY (preview every sheet)                               |
 |   Filter: subject · track · level · printed · flagged         |
 |   Thumbnail -> preview -> tick -> print                       |
 +--------------------------------------------------------------+
-| 5 DIARY                                                       |
-|   Per child, dated: what was done, what was seen, how it went |
-|   Timeline of results and skill chest pictures                |
+| 4 DIARY (timeline per child)                                  |
+|   Joey's timeline and Roo's timeline, each dated: what was    |
+|   done, what was seen, how it went                            |
+|   Results over time and skill chest pictures                  |
 +--------------------------------------------------------------+
-| 6 RESEARCH AND THE APPROACH                                   |
+| 5 RESEARCH AND THE APPROACH                                   |
 |   Learning theories behind the sheets, reference libraries,   |
 |   the research folder (research/*.md), "Why we do it"          |
 +--------------------------------------------------------------+
-| 7 BUILD SHEETS                                                |
-|   How a sheet is built (schematic -> generator -> check)      |
+| 6 BUILD SHEETS                                                |
+|   How a sheet is built (prototype -> rules -> script -> check)|
 |   Templates, add or change a sheet, retire (never delete)     |
 +--------------------------------------------------------------+
-| 8 FEEDBACK                                                    |
+| 7 FEEDBACK                                                    |
 |   Notes for improvement, filtered by status (open/done/archived)
 |   Sheet flags with reasons, and what we would change          |
 +--------------------------------------------------------------+
@@ -53,7 +49,7 @@
 +--------------------------------------------------------------+
 ```
 
-Order on the page: print first, the tutor second, then the rest. Sections 4 to 8 sit behind the top bar, so the home stays short.
+Order on the page: print first, then running sheets, the library, the diary, research, build and feedback. The tutor section (rooms, capstones) is not part of this repo. Sections 3 to 7 sit behind the top bar, so the home stays short.
 
 ## 2. What is already built, and what to reuse
 
@@ -76,14 +72,15 @@ Order on the page: print first, the tutor second, then the rest. Sections 4 to 8
 | Generators | Scripts for each sheet family | `tools/make_*.js` | Reuse; keep script-first |
 | Plan and settings | Plan, change the plan | `planning.html`, `schedule/plan.md` | Reuse under the ⚙️ drawer |
 | Feedback | Improvement notes, saved on device and synced | `maker.html` (v-improve), `js/family-sync.js` | Reuse under section 8 |
-| Tutor: prompts, rooms, capstones | Built in the curiosities app (separate repo), and planned here in `schedule/topics.js` | Not in this repo yet | Port in section 2 only after the schematic is agreed |
+| Tutor: prompts, rooms, capstones | Built in the curiosities app (separate repo) | Not in this repo | Not merged here (decided) |
+| Latest week, with review | Homework generator and review planner | `maker.html` (v-homework), `tools/make_review.js` | Reuse; the latest week = that week's exercises plus any review sheet due |
 
 ## 3. Duplicates to merge
 
 - **Four lists of worksheets** (question bank on the home, drill sets page, maker library, skill chest). Merge into one library (section 4).
 - **Two bulk-print paths** (`pack.html`, and the maker's Print in bulk). Keep `pack.html` and link to it.
-- **Two diary pages** (notebook and scrapbook). Keep both, but under one diary heading with a switch: "what I did" and "what we noticed".
-- **Two trackers** (the index path of steps and the maker trackers). Keep the maker trackers; the path becomes a line of progress in section 2.
+- **Two diary pages** (notebook and scrapbook). Keep both, but under one diary heading with a switch: "what I did" and "what we noticed". The timeline is per child.
+- **Two trackers** (the index path of steps and the maker trackers). Keep the maker trackers; the path is dropped from the home.
 
 ## 4. Build order (after this schematic is agreed)
 
@@ -94,8 +91,10 @@ Order on the page: print first, the tutor second, then the rest. Sections 4 to 8
 5. Redirect `maker.html` and archive the old `index.html` as `archive/index-v1.html`.
 6. Check on a phone width and on a printed page before replacing anything.
 
-## 5. Open questions
+## 5. Decisions
 
-- Should the tutor section (rooms, capstones) move into this repo now, or wait for the curiosities app to be merged?
-- Which sheets should print by default in section 1: the latest week, or the review package?
-- Is the diary one timeline per child, or one shared family timeline?
+- **Tutor section:** not merged into this repo. Rooms and capstones stay in the curiosities app.
+- **Default print:** the latest week for each child, which is that week's exercises plus any review sheet due. The review package stays available as its own button.
+- **Diary:** one timeline per child (Joey and Roo), not a shared family timeline.
+
+No open questions remain for the schematic.
