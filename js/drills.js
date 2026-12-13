@@ -145,7 +145,24 @@
 .bot{position:relative}.op{position:absolute;left:0}
 .rule{border-bottom:2.2px solid #2b2433;margin-top:2px}
 .bar{margin-top:6px;display:block}
-.hz{justify-content:center}.text{font-size:19px;line-height:1.2}`;
+.hz{justify-content:center}.text{font-size:19px;line-height:1.2}
+.sum.wide{width:1.45in}
+.page.roomy{padding:.55in .85in .45in}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;padding-bottom:8px;border-bottom:2.2px solid #2b2433;margin-bottom:14px}
+.title{font-size:30px;line-height:1.1}
+.sub{font-size:20px;margin-top:4px}
+.name{font-size:22px;white-space:nowrap}.name .line{display:inline-block;width:2.9in;border-bottom:2px solid #2b2433;margin-left:6px}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:10px}
+.flags{width:50%;font-size:16px;line-height:1.5}.flag{white-space:nowrap;margin-right:6px}
+.card{justify-content:center;text-align:center}
+.cardno{font-size:20px;letter-spacing:.08em;text-transform:uppercase}
+.cardtitle{font-size:72px;line-height:1.05;margin:26px 0 12px}
+.cardsub{font-size:26px}
+.cardbody{font-size:26px;line-height:1.35;max-width:6.2in;margin:34px auto 0}
+.blurb{width:50%;text-align:right;font-size:19px;line-height:1.25;font-style:italic}
+.two{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));column-gap:24px;row-gap:6px}
+.prob{font-size:30px;line-height:1.1}
+.ans{display:inline-block;width:1.2in;border-bottom:2px solid #2b2433;vertical-align:bottom}`;
 
   // One worksheet for one ones digit d (0–9): every sum, front and back, has an answer ending in d.
   // The sums vary from sheet to sheet; the challenge block is the same kind as in the sets.
@@ -186,7 +203,333 @@
     return { d, front: frontHtml, back: backHtml, checks };
   }
 
-  const api = { buildSet, buildOnesSheet, CSS, NAMES, RULES };
+  // ---- Addition worksheets, numbered 1–10 (two-sided, no answer key) ----
+  // Front: 24 two-digit sums. Sheets 1–3 never carry; sheets 4–10 carry on exactly 12 of the 24.
+  // Back: 13 vertical sums with three- and four-digit numbers. Multi-step problems are a separate
+  // worksheet (buildMultiSheet), kept to two-digit numbers.
+  const addVsum = (q, wide) => `<div class="cell"><div class="sum${wide ? ' wide' : ''}"><div>${q.a}</div><div class="bot"><span class="op">+</span>${q.b}</div><div class="rule"></div></div></div>`;
+  const RANGE = { '43': [[1000, 8999], [100, 999]], '33': [[100, 999], [100, 999]], '44': [[1000, 4999], [1000, 4999]] };
+
+  function buildAddSheet(n, opts) {
+    opts = opts || {};
+    const seed = 20270300 + n;
+    const R = mulberry(seed);
+    const ri = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
+    const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+    const ones = x => x % 10;
+    const checks = [];
+    const used = new Set();
+
+    // Front: two-digit sums, with the carry pattern set by the sheet number.
+    const carrySlots = shuffle([...Array(24).keys()].map(k => n >= 4 && k < 12));
+    const front = [];
+    carrySlots.forEach((carry, i) => {
+      for (let guard = 0; guard < 20000; guard++) {
+        const a = ri(10, 89), b = ri(10, 99 - a);
+        const key = a + ',' + b;
+        if (used.has(key) || (ones(a) + ones(b) >= 10) !== carry) continue;
+        used.add(key);
+        front.push({ a, b, answer: a + b });
+        return;
+      }
+      checks.push(`front ${i}`);
+    });
+
+    // Back: 13 vertical sums, 6 of 4-digit + 3-digit, 4 of 3-digit + 3-digit, 3 of 4-digit + 4-digit.
+    const kinds = shuffle([...Array(6).fill('43'), ...Array(4).fill('33'), ...Array(3).fill('44')]);
+    const back = [];
+    kinds.forEach((kind, i) => {
+      const [ra, rb] = RANGE[kind];
+      for (let guard = 0; guard < 20000; guard++) {
+        const a = ri(ra[0], ra[1]), b = ri(rb[0], rb[1]);
+        const key = a + ',' + b;
+        if (used.has(key)) continue;
+        used.add(key);
+        back.push({ a, b, answer: a + b });
+        return;
+      }
+      checks.push(`back ${i}`);
+    });
+
+    // Checks: every answer is right and carry counts are as set.
+    for (const q of front) {
+      if (q.a + q.b !== q.answer || q.a < 10 || q.b < 10) checks.push(`front ${q.a}+${q.b}`);
+      if (n <= 3 && ones(q.a) + ones(q.b) >= 10) checks.push(`front no-carry ${q.a}+${q.b}`);
+    }
+    if (n >= 4 && front.filter(q => ones(q.a) + ones(q.b) >= 10).length !== 12) checks.push('front carry count');
+    for (const q of back) if (q.a + q.b !== q.answer) checks.push(`back ${q.a}+${q.b}`);
+
+    const frontGrid = front.map(q => addVsum(q)).join('');
+    const backGrid = back.map(q => addVsum(q, true)).join('');
+    if (opts.framed) {
+      // Cover-style frame: title and name slot on the front, title on the back, a blurb at the bottom right,
+      // and wider side margins for scratch work.
+      const blurb = blurbFor('add', n, opts);
+      const frontHtml = frame(`Two-digit addition · sheet ${n}`, frontGrid, blurb, true, undefined, undefined, flagRow(n));
+      const backHtml = frame(`Three- and four-digit addition · sheet ${n}`, backGrid, blurb, false);
+      return { n, front: frontHtml, back: backHtml, checks };
+    }
+    const frontHtml = '<div class="page"><div class="grid">' + frontGrid + '</div></div>';
+    const backHtml = '<div class="page"><div class="grid">' + backGrid + '</div></div>';
+    return { n, front: frontHtml, back: backHtml, checks };
+  }
+
+  // ---- Blurb bank and story arcs (data/blurbs.js) ----
+  // A sheet takes its line from the bank by default. A worksheet can be given its own line (the `blurb`
+  // option, e.g. one the LLM wrote while planning the sheet); that line is used as it is.
+  // Default lines are dealt out by sheet slot, so the first 60 sheets of each family never repeat a line.
+  const BANK = root.LKBlurbs || (typeof module !== 'undefined' && module.exports ? require('../data/blurbs.js') : null);
+  const FAMILY = { add: 0, multi: 1, sub: 2 };
+  function blurbFor(family, n, opts) {
+    opts = opts || {};
+    if (typeof opts.blurb === 'string' && opts.blurb.trim()) return opts.blurb.trim();
+    if (opts.arc) {
+      const arc = arcBy(opts.arc);
+      return arc.beats[(n - 1) % arc.beats.length];
+    }
+    const pool = BANK.fresh.concat(BANK.sayings);
+    // Review sheets count back from the end of the pool, so they never share a line with the family sheets.
+    if (family === 'review') return pool[(pool.length - n) % pool.length];
+    return pool[((n - 1) * 3 + FAMILY[family]) % pool.length];
+  }
+  function arcBy(id) {
+    const arc = BANK.arcs.find(a => a.id === id);
+    if (!arc) throw new Error('unknown story arc ' + id);
+    return arc;
+  }
+  // The title card that opens a story package: numbered by arc, with the arc's opening line.
+  function titleCard(arcId) {
+    const k = BANK.arcs.findIndex(a => a.id === arcId);
+    const arc = arcBy(arcId);
+    return `<div class="page roomy card"><div class="cardno">Title card ${k + 1} of ${BANK.arcs.length}</div>` +
+      `<div class="cardtitle">${esc(arc.title)}</div><div class="cardsub">Kip, Bo and Pip · Story ${k + 1}</div>` +
+      `<p class="cardbody">${esc(arc.opener)}</p></div>`;
+  }
+
+  // Flag row for the front of a framed sheet: unclear, too easy, too hard, and an awesome-saying flag.
+  function flagRow(n) {
+    const box = t => `<span class="flag">☐ ${t}</span>`;
+    const awesome = BANK.flag[(n - 1) % BANK.flag.length];
+    return `<div class="flags">🚩 ${box('unclear')} ${box('too easy')} ${box('too hard')} ${box(esc(awesome))}</div>`;
+  }
+  function frame(title, gridHtml, blurb, withName, gridClass, puzzle, flagHtml) {
+    const name = withName ? '<div class="name">Name <span class="line"></span></div>' : '';
+    return `<div class="page roomy"><div class="head"><div><div class="title">${esc(title)}</div>${puzzle ? `<div class="sub">${esc(puzzle)}</div>` : ""}</div>${name}</div>` +
+      `<div class="${gridClass || 'grid'}">${gridHtml}</div>` +
+      `<div class="foot">${flagHtml || '<div></div>'}<div class="blurb">${esc(blurb)}</div></div></div>`;
+  }
+
+  // ---- Multi-step + and − worksheets, numbered 1–10 (two-sided, no answer key) ----
+  // Mostly one-digit numbers, about one in four two-digit (10–99); every step stays between 0 and 99. The purpose is to learn the
+  // process: work the steps in order, not to do bulk sums. Front: 12 problems, no brackets.
+  // Back: 12 problems with brackets, which change the order of the steps.
+  // Each pattern gives its text and the value after each step; the last step is the answer.
+  const MULTI_PLAIN = [
+    (a, b, c, d) => ({ t: `${a} + ${b} − ${c} + ${d}`, steps: [a + b, a + b - c, a + b - c + d] }),
+    (a, b, c, d) => ({ t: `${a} − ${b} + ${c} − ${d}`, steps: [a - b, a - b + c, a - b + c - d] }),
+    (a, b, c, d) => ({ t: `${a} + ${b} + ${c} − ${d}`, steps: [a + b, a + b + c, a + b + c - d] }),
+    (a, b, c, d) => ({ t: `${a} − ${b} − ${c} + ${d}`, steps: [a - b, a - b - c, a - b - c + d] }),
+  ];
+  const MULTI_BRACKETS = [
+    (a, b, c, d) => ({ t: `(${a} + ${b}) − ${c} + ${d}`, steps: [a + b, a + b - c, a + b - c + d] }),
+    (a, b, c, d) => ({ t: `${a} + (${b} − ${c}) + ${d}`, steps: [b - c, a + (b - c), a + (b - c) + d] }),
+    (a, b, c, d) => ({ t: `(${a} − ${b}) + (${c} + ${d})`, steps: [a - b, c + d, a - b + c + d] }),
+    (a, b, c, d) => ({ t: `${a} − (${b} + ${c}) + ${d}`, steps: [b + c, a - (b + c), a - (b + c) + d] }),
+  ];
+
+  // The rule behind each multi-step sheet. Every answer on the sheet (front and back) satisfies it.
+  // The sheet only asks the child to find it: the rule itself is never printed.
+  const MULTI_RULES = [
+    v => v % 2 === 0,      // 1: every answer is even
+    v => v % 10 === 5,     // 2: every answer ends in 5
+    v => v < 50,           // 3: every answer is under 50
+    v => v % 10 === 0,     // 4: every answer is a multiple of 10
+    v => v % 10 === 7,     // 5: every answer ends in 7
+    v => v > 50,           // 6: every answer is over 50
+    v => v % 2 === 1,      // 7: every answer is odd
+    v => v % 10 === 9,     // 8: every answer ends in 9
+    v => v >= 20 && v <= 40, // 9: every answer is from 20 to 40
+    v => v % 10 === 3,     // 10: every answer ends in 3
+  ];
+
+  function buildMultiSheet(n, opts) {
+    opts = opts || {};
+    const seed = 20270500 + n;
+    const R = mulberry(seed);
+    const ri = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
+    // About one number in four is two-digit (10–99); the rest are one-digit (1–9).
+    const num = () => (R() < 0.25 ? ri(10, 99) : ri(1, 9));
+    const checks = [];
+
+    const ruleOk = MULTI_RULES[(n - 1) % MULTI_RULES.length];
+    function make(list) {
+      const out = [];
+      for (let guard = 0; out.length < 12 && guard < 20000; guard++) {
+        const q = list[ri(0, list.length - 1)](num(), num(), num(), num());
+        if (q.steps.some(s => s < 0 || s > 99) || out.some(x => x.t === q.t)) continue;
+        q.v = q.steps[q.steps.length - 1];
+        if (!ruleOk(q.v)) continue;
+        out.push(q);
+      }
+      if (out.length < 12) checks.push('count');
+      return out;
+    }
+    const plain = make(MULTI_PLAIN);
+    const brackets = make(MULTI_BRACKETS);
+
+    // Checks: each problem evaluates to its last step, and every number is two-digit.
+    for (const q of plain.concat(brackets)) {
+      const v = Function('return ' + q.t.replace(/−/g, '-'))();
+      if (v !== q.v) checks.push(`multi ${q.t}`);
+      if (q.v < 0 || q.v > 99) checks.push(`range ${q.t}`);
+    }
+
+    const cell = q => `<div class="cell hz"><div class="prob">${esc(q.t)} = <span class="ans"></span></div></div>`;
+    const blurb = blurbFor('multi', n, opts);
+    const puzzle = 'Puzzle: what do all the answers share?';
+    const frontHtml = frame(`Multi-step + and − · sheet ${n}`, plain.map(cell).join(''), blurb, true, 'two', puzzle, flagRow(n));
+    const backHtml = frame(`Multi-step with brackets · sheet ${n}`, brackets.map(cell).join(''), blurb, false, 'two', puzzle);
+    return { n, front: frontHtml, back: backHtml, checks };
+  }
+
+  // ---- Subtraction sheets, numbered 1–10, in the same style as addition and multi-step ----
+  // Plan (written once, built by script): front = 24 two-digit subtractions. Sheets 1–3 never borrow;
+  // sheets 4–10 borrow on exactly 12 of the 24. Back = 12 subtractions of three-digit numbers whose
+  // difference is two-digit, so the work stays on the process, not on bulk. One hidden rule per sheet:
+  // every answer (front and back) follows the sheet's rule in MULTI_RULES, and the sheet only asks
+  // the child to find it.
+  // Subtraction rules: the multi-step list, except sheet 4. "Multiple of 10" cannot be met with borrowing
+  // (the ones digits match, so nothing borrows), so sheet 4 asks for answers that end in 1 instead.
+  const SUB_RULES = MULTI_RULES.slice();
+  SUB_RULES[3] = v => v % 10 === 1;
+  const SUB_PUZZLE = 'Puzzle: what do all the answers share?';
+  const subVsum = (q, wide) => `<div class="cell"${wide ? ' style="align-items:center"' : ''}><div class="sum${wide ? ' wide' : ''}"><div>${q.a}</div><div class="bot"><span class="op">−</span>${q.b}</div><div class="rule"></div></div></div>`;
+
+  function buildSubSheet(n, opts) {
+    opts = opts || {};
+    const seed = 20270600 + n;
+    const R = mulberry(seed);
+    const ri = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
+    const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+    const ruleOk = SUB_RULES[(n - 1) % SUB_RULES.length];
+    const checks = [];
+    const used = new Set();
+
+    // Front: 24 two-digit subtractions. Borrowing means the ones digit of the top is smaller than the bottom's.
+    const borrowSlots = shuffle([...Array(24).keys()].map(k => n >= 4 && k < 12));
+    const front = [];
+    borrowSlots.forEach((wantBorrow, i) => {
+      for (let guard = 0; guard < 20000; guard++) {
+        const b = ri(10, 89), a = ri(b + 1, 99), ans = a - b;
+        const key = a + ',' + b;
+        if (used.has(key) || !ruleOk(ans) || ((a % 10) < (b % 10)) !== wantBorrow) continue;
+        used.add(key);
+        front.push({ a, b, answer: ans });
+        return;
+      }
+      checks.push(`front ${i}`);
+    });
+
+    // Back: 12 three-digit subtractions with a two-digit difference.
+    const back = [];
+    Array.from({ length: 12 }, (_, i) => i).forEach(i => {
+      for (let guard = 0; guard < 20000; guard++) {
+        const b = ri(100, 899), a = b + ri(1, 99), ans = a - b;
+        const key = a + ',' + b;
+        if (used.has(key) || !ruleOk(ans)) continue;
+        used.add(key);
+        back.push({ a, b, answer: ans });
+        return;
+      }
+      checks.push(`back ${i}`);
+    });
+
+    for (const q of front) if (q.a - q.b !== q.answer || q.a < 10 || q.b < 10) checks.push(`front ${q.a}-${q.b}`);
+    if (n >= 4 && front.filter(q => (q.a % 10) < (q.b % 10)).length !== 12) checks.push('borrow count');
+    for (const q of back) if (q.a - q.b !== q.answer) checks.push(`back ${q.a}-${q.b}`);
+
+    const blurb = blurbFor('sub', n, opts);
+    const frontHtml = frame(`Two-digit subtraction · sheet ${n}`, front.map(q => subVsum(q)).join(''), blurb, true, 'grid', SUB_PUZZLE, flagRow(n));
+    const backHtml = frame(`Three-digit subtraction · sheet ${n}`, back.map(q => subVsum(q, true)).join(''), blurb, false, 'two', SUB_PUZZLE);
+    return { n, front: frontHtml, back: backHtml, checks };
+  }
+
+  // ---- Review worksheets: one sheet per week, built from the counts in schedule/plan.js ----
+  // Front: vertical addition and subtraction items from the reviewed topics. Back: multi-step items,
+  // or a scratch page when the week has none. Each topic's items come from its own maker below.
+  const REVIEW_KIND = {
+    add2_nocarry: 'add', add2_carry: 'add', add34: 'add',
+    sub2_noborrow: 'sub', sub2_borrow: 'sub', sub3: 'sub',
+    multi_plain: 'multi', multi_brackets: 'multi',
+  };
+  const reviewVsum = q => `<div class="cell"><div class="sum${q.wide ? ' wide' : ''}"><div>${q.a}</div><div class="bot"><span class="op">${q.op}</span>${q.b}</div><div class="rule"></div></div></div>`;
+
+  function buildReviewSheet(week, counts, opts) {
+    opts = opts || {};
+    const R = mulberry(20280000 + week);
+    const ri = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
+    const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+    const checks = [];
+    const used = new Set();
+    const num25 = () => (R() < 0.25 ? ri(10, 99) : ri(1, 9));
+
+    // One maker per topic. Each returns one item, or null if it could not find one.
+    const make = {
+      add2_nocarry: () => { const a = ri(10, 89), b = ri(10, 99 - a); return (a % 10) + (b % 10) <= 9 ? { op: '+', a, b, answer: a + b } : null; },
+      add2_carry: () => { const a = ri(10, 89), b = ri(10, 99 - a); return (a % 10) + (b % 10) >= 10 ? { op: '+', a, b, answer: a + b } : null; },
+      add34: () => {
+        const kind = ['43', '33', '44'][ri(0, 2)];
+        const RG = { '43': [[1000, 8999], [100, 999]], '33': [[100, 999], [100, 999]], '44': [[1000, 4999], [1000, 4999]] }[kind];
+        const a = ri(RG[0][0], RG[0][1]), b = ri(RG[1][0], RG[1][1]);
+        return { op: '+', a, b, answer: a + b, wide: true };
+      },
+      sub2_noborrow: () => { const b = ri(10, 89), a = ri(b + 1, 99); return (a % 10) >= (b % 10) ? { op: '−', a, b, answer: a - b } : null; },
+      sub2_borrow: () => { const b = ri(10, 89), a = ri(b + 1, 99); return (a % 10) < (b % 10) ? { op: '−', a, b, answer: a - b } : null; },
+      sub3: () => { const b = ri(100, 899), a = b + ri(1, 99); return { op: '−', a, b, answer: a - b, wide: true }; },
+      multi_plain: () => { const P = MULTI_PLAIN[ri(0, MULTI_PLAIN.length - 1)](num25(), num25(), num25(), num25()); return P.steps.every(s => s >= 0 && s <= 99) ? { t: P.t, v: P.steps[P.steps.length - 1] } : null; },
+      multi_brackets: () => { const P = MULTI_BRACKETS[ri(0, MULTI_BRACKETS.length - 1)](num25(), num25(), num25(), num25()); return P.steps.every(s => s >= 0 && s <= 99) ? { t: P.t, v: P.steps[P.steps.length - 1] } : null; },
+    };
+
+    // Collect items per topic (no duplicates on the sheet).
+    const vertical = [], multi = [];
+    for (const e of [...(counts.vertical || []), ...(counts.multi || [])]) {
+      const kind = REVIEW_KIND[e.topic];
+      if (!make[e.topic]) throw new Error('no maker for ' + e.topic);
+      let got = 0;
+      for (let guard = 0; got < e.count && guard < 20000; guard++) {
+        const q = make[e.topic]();
+        if (!q) continue;
+        const key = q.t ? q.t : `${q.a}${q.op}${q.b}`;
+        if (used.has(key)) continue;
+        used.add(key);
+        if (kind === 'multi') multi.push(q); else vertical.push(q);
+        got++;
+      }
+      if (got < e.count) checks.push(`${e.topic}: ${e.count - got} short`);
+    }
+    shuffle(vertical);
+    shuffle(multi);
+
+    // Checks: every vertical answer is right; every multi-step value matches its text.
+    for (const q of vertical) if ((q.op === '+' ? q.a + q.b : q.a - q.b) !== q.answer || q.a < 10 || q.b < 10) checks.push(`vertical ${q.a}${q.op}${q.b}`);
+    for (const q of multi) if (Function('return ' + q.t.replace(/−/g, '-'))() !== q.v) checks.push(`multi ${q.t}`);
+    if (vertical.length > CAP_VERTICAL || multi.length > CAP_MULTI) checks.push('over capacity');
+
+    const blurb = blurbFor('review', week, opts);
+    const frontGrid = vertical.map(q => reviewVsum(q)).join('');
+    const frontHtml = frame(`Review · week ${week}`, frontGrid, blurb, true, 'grid', undefined, flagRow(week));
+    let backHtml;
+    if (multi.length) {
+      const cells = multi.map(q => `<div class="cell hz"><div class="prob">${esc(q.t)} = <span class="ans"></span></div></div>`).join('');
+      backHtml = frame(`Review · week ${week} · multi-step`, cells, blurb, false, 'two');
+    } else {
+      backHtml = frame(`Scratch work · week ${week}`, '', blurb, false, 'grid');
+    }
+    return { week, front: frontHtml, back: backHtml, checks, sizes: { vertical: vertical.length, multi: multi.length } };
+  }
+  const CAP_VERTICAL = 24, CAP_MULTI = 12;
+
+  const api = { buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, blurbFor, titleCard, buildReviewSheet, CSS, NAMES, RULES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LKDrills = api;
 })(typeof self !== 'undefined' ? self : this);
