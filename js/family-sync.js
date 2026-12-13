@@ -43,21 +43,21 @@
     return { id: ensureId(e).id, who: WHO[e.profile] || 'younger', entry_date: e.date, kind: e.kind, topic: e.topic || '',
       minutes: e.minutes == null || e.minutes === '' ? null : Number(e.minutes), result: e.result || '', error: e.error || '', mood: e.mood || '',
       note: e.note || '', verdict: e.verdict || '', verdict_note: e.verdictNote || '', verdict_date: e.verdictDate || null,
-      updated_at: e.updatedAt || new Date().toISOString() };
+      deleted: !!e.deleted, updated_at: e.updatedAt || new Date().toISOString() };
   }
   function rowToAction(r) {
     return { id: r.id, profile: PROFILE[r.who] || 'joey', date: r.entry_date, kind: r.kind, topic: r.topic || '', minutes: r.minutes == null ? undefined : r.minutes,
       result: r.result || '', error: r.error || '', mood: r.mood || '', note: r.note || '', verdict: r.verdict || '', verdictNote: r.verdict_note || '',
-      verdictDate: r.verdict_date || undefined, updatedAt: r.updated_at };
+      verdictDate: r.verdict_date || undefined, deleted: !!r.deleted, updatedAt: r.updated_at };
   }
   // Scrapbook text entry (device shape: type 'page') to lkg_diary, and back.
   function pageToRow(p) {
     return { id: ensureId(p).id, author: p.author === 'joey' || p.author === 'roo' ? 'child' : p.author, who: WHO[p.author] || '',
-      entry_date: p.date, prompt: p.prompt || '', body: p.text || '', sticker: p.sticker || '', updated_at: p.updatedAt || new Date().toISOString() };
+      entry_date: p.date, prompt: p.prompt || '', body: p.text || '', sticker: p.sticker || '', deleted: !!p.deleted, updated_at: p.updatedAt || new Date().toISOString() };
   }
   function rowToPage(r) {
     var author = r.author === 'child' ? (PROFILE[r.who] || 'joey') : r.author;
-    return { id: r.id, type: 'page', author: author, date: r.entry_date, prompt: r.prompt || '', text: r.body || '', sticker: r.sticker || '', profile: r.author === 'child' ? PROFILE[r.who] : undefined, updatedAt: r.updated_at };
+    return { id: r.id, type: 'page', author: author, date: r.entry_date, prompt: r.prompt || '', text: r.body || '', sticker: r.sticker || '', profile: r.author === 'child' ? PROFILE[r.who] : undefined, deleted: !!r.deleted, updatedAt: r.updated_at };
   }
 
   // Merge local and remote by id; newest updated_at wins; send what is only here or newer here.

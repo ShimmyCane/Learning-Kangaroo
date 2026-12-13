@@ -189,7 +189,7 @@
     }
     var d = e.target.closest('button[data-del]'); if (!d) return;
     if (!confirm('Remove this page from the scrapbook?')) return;
-    state.entries = state.entries.filter(function (x) { return x.id !== d.dataset.del; }); save(); delImg(d.dataset.del); drawBook();
+    var gone = state.entries.find(function (x) { return x.id === d.dataset.del; }); if (gone) { gone.deleted = true; gone.updatedAt = new Date().toISOString(); } save(); delImg(d.dataset.del); drawBook();
   });
   $('book').addEventListener('change', function (e) { if (e.target.id === 'jump') { monthKey = e.target.value; drawBook(); } });
 

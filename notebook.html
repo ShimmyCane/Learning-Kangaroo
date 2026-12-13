@@ -151,7 +151,7 @@
 
   function render() {
     tabs();
-    var mine = state.entries.filter(function (e) { return e.profile === profile; });
+    var mine = state.entries.filter(function (e) { return e.profile === profile && !e.deleted; });
     var spots = N.blindSpots(state.entries, profile, today);
     $('spots').innerHTML = mine.length < 3
       ? '<p class="muted">Log at least three sessions in two weeks to see blind spots.</p>'
@@ -192,7 +192,7 @@
   $('list').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-del]'); if (!b) return;
     if (!confirm('Delete this entry?')) return;
-    state.entries = state.entries.filter(function (x) { return x.id !== b.dataset.del; }); save(); render();
+    var gone = state.entries.find(function (x) { return x.id === b.dataset.del; }); if (gone) { gone.deleted = true; gone.updatedAt = new Date().toISOString(); } save(); render();
   });
   $('export').addEventListener('click', function () {
     var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });

@@ -55,7 +55,11 @@
   const isPage = e => e.type === 'page';
 
   // Group everything by month, newest month first: { key: '2026-12', label: 'December 2026', pages, actions }.
+  // Deleted entries stay in storage (so the deletion syncs) but count for nothing.
+  const live = list => list.filter(e => !e.deleted);
+
   function months(entries) {
+    entries = live(entries);
     const by = {};
     for (const e of entries) {
       const key = (e.date || '').slice(0, 7);
@@ -82,6 +86,7 @@
 
   // Actions old enough to judge and not judged yet, oldest first.
   function revisitQueue(entries, profile, today) {
+    entries = live(entries);
     return entries
       .filter(e => isAction(e) && e.profile === profile && !e.verdict && days(e.date, today) >= REVISIT_AFTER)
       .sort((a, b) => a.date.localeCompare(b.date));
@@ -89,6 +94,7 @@
 
   // Blind spots: each rule names what is missing and why it matters.
   function blindSpots(entries, profile, today) {
+    entries = live(entries);
     const inWindow = e => days(e.date, today) >= 0 && days(e.date, today) < WINDOW;
     const recent = entries.filter(e => isAction(e) && e.profile === profile && inWindow(e));
     if (recent.length < MIN_ENTRIES) return [];
@@ -140,6 +146,7 @@
 
   // What the actions have done: counts by kind, verdicts, minutes, results.
   function summary(entries, profile) {
+    entries = live(entries);
     const mine = entries.filter(e => isAction(e) && e.profile === profile);
     const byKind = KINDS.map(k => {
       const list = mine.filter(e => e.kind === k.id);
@@ -154,6 +161,7 @@
 
   // Marks for the planner's log (schedule/progress.js): entries that have a topic and a result.
   function toProgress(entries, profile) {
+    entries = live(entries);
     return entries.filter(e => isAction(e) && e.profile === profile && e.topic && e.result)
       .map(e => ({ date: e.date, topic: e.topic, result: e.result, minutes: Number(e.minutes) || undefined, note: e.note || '' }));
   }
