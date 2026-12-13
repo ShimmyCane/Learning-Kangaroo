@@ -31,3 +31,5 @@ the extra items are listed as deferred in `plan.md` and the counts are tuned in 
 
 **Tuning weekly.** After each week, change a topic's counts or intervals in `topics.js` and rebuild.
 Mark a topic `mastered: true` to stop its reviews. Nothing is deleted: a mastered topic keeps its entry.
+
+**Progress and adapting.** `schedule/progress.js` is the log: one entry per mark (`got it`, `shaky`, `missed`) per skill, never per name. A shaky or missed mark adds three items two days later, so the plan follows the child. `plan.md` shows each topic's status: learned, marks, last result, next review. Prep: `node tools/make_review.js` builds the next four review worksheets from today. To redo a week after an edit: `--from N --count M`.

@@ -13,3 +13,5 @@
 6. **Evaluate.** Look at which kinds were wrong or skipped. Flag a worksheet (🚩 on its page) if a question was unclear or a picture misleading. Write the next worksheets around what's just out of reach.
 
 **Blurbs.** Each sheet's bottom-right line comes from the bank in `data/blurbs.js` (200 lines: 180 sayings and two ten-beat story arcs). When a worksheet is planned, the LLM may write its own line and pass it as the `blurb` option; otherwise the builder takes the next line from the bank. Story packages are built with `node tools/make_story.js`.
+
+**Bake and prep (review plan).** When asked to bake and prep, run `node tools/make_review.js`. It preps the next four review worksheets from today, rewrites `schedule/plan.md`, and shows each topic's status. To adapt a worksheet, change its counts in `schedule/topics.js` (or log a result in `schedule/progress.js`), then rebuild with `node tools/make_review.js --from N --count M`. Log every mark in `schedule/progress.js`: `got it`, `shaky` or `missed`. A shaky or missed mark adds a short extra review two days later.

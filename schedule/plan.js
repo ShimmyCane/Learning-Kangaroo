@@ -2,6 +2,7 @@
    the new topic and the review items each earlier topic adds. Plain Node; no browser needed.
    Usage (through the tool): node tools/make_review.js */
 const cfg = require('./topics.js');
+const progress = require('./progress.js');
 
 function addDays(iso, n) {
   const d = new Date(iso + 'T12:00:00Z');
@@ -25,6 +26,7 @@ function buildPlan() {
     w.reviews[topic.id].items += count;
     w.reviews[topic.id].from.push(`${from} +${days}d`);
   };
+  const log = progress.entries || [];
   for (const t of cfg.topics) {
     if (t.mastered) continue;
     const firstWeek = t.learned ? weekOf(t.learned) : t.week;
@@ -36,6 +38,11 @@ function buildPlan() {
       if (k < cfg.firstReviewWeek) k = cfg.firstReviewWeek;
       if (k > cfg.weeks) continue;
       bump(k, t, iv.count, weekStart(firstWeek), iv.days);
+    }
+    // Shaky or missed: a short extra review two days after the mark. The planner adapts to the log.
+    for (const e of log.filter(x => x.topic === t.id && (x.result === 'shaky' || x.result === 'missed'))) {
+      const k = Math.max(cfg.firstReviewWeek, weekOf(addDays(e.date, 2)));
+      if (k <= cfg.weeks) bump(k, t, 3, e.date, 2);
     }
   }
   return weeks;
@@ -63,4 +70,16 @@ function reviewCounts(week) {
   return out;
 }
 
-module.exports = { buildPlan, reviewCounts, weekStart, addDays, cfg, CAP };
+// Status per topic: when first learned, marks logged, the last result, and the next scheduled review.
+function status(today) {
+  const log = progress.entries || [];
+  return cfg.topics.map(t => {
+    const learned = t.learned || weekStart(t.week);
+    const marks = log.filter(x => x.topic === t.id).sort((a, b) => a.date.localeCompare(b.date));
+    const last = marks[marks.length - 1];
+    const dues = cfg.intervals.map(iv => addDays(learned, iv.days)).filter(d => d >= today).sort();
+    return { topic: t, learned, marks: marks.length, last: last ? last.result + ' (' + last.date + ')' : '-', next: t.mastered ? 'mastered' : (dues[0] || '-') };
+  });
+}
+
+module.exports = { buildPlan, reviewCounts, weekStart, weekOf, addDays, status, cfg, CAP };
