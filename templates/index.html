@@ -6,48 +6,120 @@
 <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/look.css">
 <title>Templates and rules · Learning Kangaroo</title>
+<style>
+  table.rules { width:100%; border-collapse: collapse; font-size: 15px; }
+  table.rules th, table.rules td { text-align:left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.rules th { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  select, input[type=text] { font: 15px system-ui; border:1px solid var(--line); border-radius:12px; padding:7px 10px; background:#fff; color: var(--ink); width: 100%; }
+  .sample { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .warn { border:1px dashed var(--warm); background: #fff6f0; border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr 2fr auto; gap:8px; align-items:end; }
+  @media (max-width: 680px) { .grid2 { grid-template-columns: 1fr; } }
+  .bad { color:#c0584a; font-weight:600; }
+</style>
 </head>
 <body>
 <main class="wrap">
-  <header class="top"><div><a href="../index.html" style="text-decoration:none"><h1>Learning Kangaroo</h1></a><p class="lead">Set how a sheet is made: the number range, the mix, the hidden rule, what a picture may show.</p></div></header>
+  <header class="top"><div><a href="../index.html" style="text-decoration:none"><h1>Learning Kangaroo</h1></a><p class="lead">Set how a sheet is made: the number range, the mix, the hidden rule.</p></div></header>
   <nav class="doors-nav">
     <a href="../index.html">Home</a>
-    <a href="../create/" class="">1 Create</a>
-    <a href="../templates/" class="on">2 Templates</a>
-    <a href="../review/" class="">3 Review</a>
-    <a href="../past/" class="">4 Past</a>
+    <a href="../create/">1 Create</a>
+    <a href="./" class="on">2 Templates</a>
+    <a href="../review/">3 Review</a>
+    <a href="../past/">4 Past</a>
     <a href="../library/">Library</a>
     <a href="../research/">Research</a>
   </nav>
-  <h2>What a template holds</h2>
-  <div class="panel">
-    <ul class="plain">
-      <li><b>Number range</b>: which numbers may appear, for each child's level.</li>
-      <li><b>The mix</b>: how many sums, and of which kind.</li>
-      <li><b>The hidden rule</b>: the pattern the sheet should make the child notice (for example, "ends in 5"), if there is one.</li>
-      <li><b>Picture kinds</b>: what a picture may show, and what it must not give away.</li>
-      <li><b>The answer rule</b>: how the correct letter is worked out, so the checker can prove it.</li>
-    </ul>
-  </div>
 
-  <h2>Templates in use</h2>
+  <h2>Hidden rules, sheet by sheet</h2>
+  <p class="muted">Each sheet has one hidden rule: every answer on it follows the rule, and the child is asked to find it. The examples are real answers from 1 to 99 that follow the rule.</p>
+  <div id="tpls"></div>
+
+  <h2>Rules</h2>
   <div class="panel">
-    <ul class="plain">
-      <li><b>Addition</b>: two-digit, with and without carrying; three- and four-digit on the backs.</li>
-      <li><b>Subtraction</b>: two-digit with and without borrowing, and the hidden rules.</li>
-      <li><b>Multi-step + and −</b>: two-digit, ten hidden rules (even, ends in 5, under 50, and so on).</li>
-      <li><b>Review</b>: the questions due, from the review plan (see <a href="../review/">Review</a>).</li>
-    </ul>
-    <div class="links">
-      <a class="btn quiet" href="../create/sheet-maker.html">Sheet maker</a>
-      <a class="btn quiet" href="format.html">How to add questions</a>
+    <table class="rules" id="rules"></table>
+    <div class="grid2" style="margin-top:14px">
+      <label>Id<input type="text" id="newId" placeholder="ends-in-2"></label>
+      <label>Name<input type="text" id="newLabel" placeholder="every answer ends in 2"></label>
+      <label>Test (on v, the answer)<input type="text" id="newTest" placeholder="v % 10 === 2"></label>
+      <button class="btn" id="addRule" type="button">Add rule</button>
     </div>
+    <p id="addMsg" class="muted"></p>
   </div>
 
-  <h2>Rules change, sheets follow</h2>
+  <h2>Save</h2>
   <div class="panel">
-    <p>Change a template, then rebuild the sheets that use it. A replaced sheet is retired, never deleted, and its id is never reused.</p>
+    <p>Changes are kept in this page until you reload. Download the file, then replace <code>data/templates.js</code> with it, and run <code>node tools/check_templates.js</code>.</p>
+    <div class="links"><button class="btn ok" id="download" type="button">Download templates.js</button></div>
+    <div class="warn"><b>Not yet wired in.</b> The sheets are still built by <code>js/drills.js</code>. Changing a rule here changes the data only, until the generators read this file. The checker tells you when the two disagree.</div>
   </div>
 </main>
+<script src="../data/templates.js"></script>
+<script>
+(function () {
+  const T = JSON.parse(JSON.stringify(window.LK_TEMPLATES));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fnOf = r => { try { return new Function("v", "return (" + r.test + ");"); } catch (e) { return null; } };
+  const ruleById = id => T.rules.find(r => r.id === id);
+  const samples = r => { const f = fnOf(r); if (!f) return "does not parse"; const out = []; for (let v = 1; v <= 99 && out.length < 6; v++) if (f(v)) out.push(v); return out.join(", ") || "none"; };
+
+  function renderTemplates() {
+    const box = document.getElementById("tpls"); box.innerHTML = "";
+    T.templates.forEach(t => {
+      const sec = document.createElement("div"); sec.className = "panel";
+      let html = `<h3>${esc(t.name)}</h3><p class="muted">${esc(t.numbers)}</p>`;
+      if (t.note) html += `<p class="muted">${esc(t.note)}</p>`;
+      if (t.hidden_rules) {
+        html += `<table class="rules"><tr><th>Sheet</th><th>Hidden rule</th><th>Answers that follow it</th></tr>`;
+        t.hidden_rules.forEach((rid, i) => {
+          const opts = T.rules.map(r => `<option value="${esc(r.id)}"${r.id === rid ? " selected" : ""}>${esc(r.label)}</option>`).join("");
+          const r = ruleById(rid);
+          html += `<tr><td>${i + 1}</td><td><select data-t="${esc(t.id)}" data-i="${i}">${opts}</select></td>` +
+                  `<td class="sample">${r ? esc(samples(r)) : '<span class="bad">unknown rule</span>'}</td></tr>`;
+        });
+        html += `</table>`;
+      } else {
+        html += `<p class="muted">No hidden rule for this template.</p>`;
+      }
+      sec.innerHTML = html; box.appendChild(sec);
+    });
+    box.querySelectorAll("select").forEach(s => s.addEventListener("change", () => {
+      const t = T.templates.find(x => x.id === s.dataset.t);
+      t.hidden_rules[+s.dataset.i] = s.value; renderTemplates();
+    }));
+  }
+
+  function renderRules() {
+    const tb = document.getElementById("rules");
+    tb.innerHTML = `<tr><th>Id</th><th>Name</th><th>Test</th><th>Examples</th></tr>` + T.rules.map(r => {
+      const ok = !!fnOf(r);
+      return `<tr><td>${esc(r.id)}</td><td>${esc(r.label)}</td><td><code>${esc(r.test)}</code></td>` +
+             `<td class="${ok ? "sample" : "bad"}">${ok ? esc(samples(r)) : "does not parse"}</td></tr>`;
+    }).join("");
+  }
+
+  document.getElementById("addRule").addEventListener("click", () => {
+    const id = document.getElementById("newId").value.trim(), label = document.getElementById("newLabel").value.trim(), test = document.getElementById("newTest").value.trim();
+    const msg = document.getElementById("addMsg");
+    if (!id || !label || !test) { msg.textContent = "Fill in all three fields."; return; }
+    if (ruleById(id)) { msg.textContent = "That id is already used. Ids are never reused."; return; }
+    const r = { id, label, test };
+    if (!fnOf(r)) { msg.textContent = "The test does not parse as JavaScript on v."; return; }
+    T.rules.push(r); msg.textContent = "Added. Download to keep it.";
+    renderRules(); renderTemplates();
+  });
+
+  document.getElementById("download").addEventListener("click", () => {
+    const text = "// Templates: the rules each sheet family follows, as data. The generators in js/drills.js use the same\n" +
+      "// rules; tools/check_templates.js fails if this file and the code disagree.\n" +
+      "window.LK_TEMPLATES = " + JSON.stringify(T, null, 2) + ";\n";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/javascript" }));
+    a.download = "templates.js"; a.click();
+  });
+
+  renderTemplates(); renderRules();
+})();
+</script>
 </body>
 </html>

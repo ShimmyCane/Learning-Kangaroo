@@ -574,7 +574,7 @@
     const back = frame(`Show your working · sheet ${n}`, '<div class="early-work">Use this space to show how you got each answer. Draw, count, or write it out.</div>', blurbFor('add', n + 1, {}), false, 'early-front');
     return { n, front, back, checks, sums };
   }
-  const api = { buildEarlySheet, EARLY_CSS, buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, blurbFor, titleCard, buildReviewSheet, frame, flagRow, extrasBlock, CSS, NAMES, RULES };
+  const api = { MULTI_RULES, SUB_RULES, buildEarlySheet, EARLY_CSS, buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, blurbFor, titleCard, buildReviewSheet, frame, flagRow, extrasBlock, CSS, NAMES, RULES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LKDrills = api;
 })(typeof self !== 'undefined' ? self : this);

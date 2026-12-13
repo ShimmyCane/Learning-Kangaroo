@@ -95,3 +95,7 @@ The tutor section (rooms, capstones) is not part of this repo.
 
 - Should the root move into `engine/`, `create/`, `templates/`, `review/` and `past/` in one step, or one door at a time?
 - Who uses door 2 (templates)? Only the parent, or the children too?
+
+## Build log
+
+- **Templates (door 2), first step:** `data/templates.js` holds the rules as data (11 rules, 4 templates). `tools/check_templates.js` fails if the data and the hidden rules in `js/drills.js` disagree. `templates/index.html` is an editor: change a sheet's rule (with examples of answers that follow it), add a rule, and download the updated file. The generators still read their rules from `js/drills.js`, so a downloaded change is not printed until the generators read `data/templates.js`. That step is next.
