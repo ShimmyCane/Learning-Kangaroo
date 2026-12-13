@@ -147,8 +147,8 @@
 .bar{margin-top:6px;display:block}
 .hz{justify-content:center}.text{font-size:19px;line-height:1.2}
 .sum.wide{width:1.45in}
-.page.roomy{padding:.55in .85in .45in}
-.head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;padding-bottom:8px;border-bottom:2.2px solid #2b2433;margin-bottom:14px}
+.page.roomy{padding:.55in .85in .3in}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;padding-bottom:6px;margin-bottom:14px}
 .title{font-size:30px;line-height:1.1}
 .sub{font-size:20px;margin-top:4px}
 .name{font-size:22px;white-space:nowrap}.name .line{display:inline-block;width:2.9in;border-bottom:2px solid #2b2433;margin-left:6px}
@@ -159,7 +159,7 @@
 .cardtitle{font-size:72px;line-height:1.05;margin:26px 0 12px}
 .cardsub{font-size:26px}
 .cardbody{font-size:26px;line-height:1.35;max-width:6.2in;margin:34px auto 0}
-.blurb{width:50%;text-align:right;font-size:19px;line-height:1.25;font-style:italic}
+.blurb{width:60%;text-align:right;font-size:15px;line-height:1.3;font-style:italic;opacity:.8}
 .two{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));column-gap:24px;row-gap:6px}
 .prob{font-size:30px;line-height:1.1}
 .ans{display:inline-block;width:1.2in;border-bottom:2px solid #2b2433;vertical-align:bottom}`;
@@ -310,7 +310,8 @@
   function flagRow(n) {
     const box = t => `<span class="flag">☐ ${t}</span>`;
     const awesome = BANK.flag[(n - 1) % BANK.flag.length];
-    return `<div class="flags">🚩 ${box('unclear')} ${box('too easy')} ${box('too hard')} ${box(esc(awesome))}</div>`;
+    // Digital only: feedback is given in the maker, so the printed sheet carries no flag row.
+    return '';
   }
   function frame(title, gridHtml, blurb, withName, gridClass, puzzle, flagHtml) {
     const name = withName ? '<div class="name">Name <span class="line"></span></div>' : '';
@@ -532,8 +533,7 @@
   // ---- Early-stage test sheet: 8 easy sums per side, a thick divider after each pair of rows, and room to work ----
   // Built to test the density proposal in research/worksheet-design.md. Numbers are two-digit, no carrying.
   const EARLY_CSS = `.early-front{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));column-gap:40px;row-gap:0}
-.early-cell{display:flex;flex-direction:column;justify-content:center;padding:14px 0;border-bottom:3px solid #2b2433}
-.early-cell:nth-child(4n+3),.early-cell:nth-child(4n+4){border-bottom:3px solid #2b2433}
+.early-cell{display:flex;flex-direction:column;justify-content:center;padding:14px 0}
 .early-sum{width:2.2in;font-size:46px;line-height:1.1;text-align:right}
 .early-sum .bot{position:relative}.early-sum .op{position:absolute;left:0}
 .early-sum .rule{border-bottom:2.5px solid #2b2433;margin-top:4px}
