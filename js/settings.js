@@ -101,13 +101,50 @@
         <div id="lkSettingsBody">${html(options)}</div>
         <h3>Database</h3>
         <p><small id="lkDbState">Checking the login…</small></p>
-        <p><small>One login for every page. To sign in, use the settings on the sheet, notebook or past pages.</small></p>
+        <p><small>One login for every page. Sign in once here and every page uses it.</small></p>
+        <form id="lkSignForm" class="lkSignForm" autocomplete="on">
+          <label><small>Email</small><br><input type="email" id="lkSignEmail" autocomplete="username" required style="width:100%"></label>
+          <label><small>Password</small><br><input type="password" id="lkSignPass" autocomplete="current-password" required style="width:100%"></label>
+          <p><button class="btn mint" type="submit" id="lkSignIn">Sign in</button></p>
+        </form>
+        <p><button class="btn" type="button" id="lkSignOut" hidden>Sign out</button></p>
+        <p><small id="lkSignMsg" role="status"></small></p>
       </div>`);
     const drawer = document.getElementById("drawer");
     document.getElementById("gear").addEventListener("click", () => { drawer.hidden = !drawer.hidden; });
     const dbState = document.getElementById("lkDbState");
-    const showState = () => { if (dbState) dbState.textContent = root.LKFamily && root.LKFamily.signedIn() ? "Signed in: the same login as the other pages." : "Not signed in. Notes stay on this device until you sign in."; };
+    const form = document.getElementById("lkSignForm");
+    const outBtn = document.getElementById("lkSignOut");
+    const msg = document.getElementById("lkSignMsg");
+    const signedIn = () => !!(root.LKFamily && root.LKFamily.signedIn && root.LKFamily.signedIn());
+    const showState = () => {
+      const on = signedIn();
+      if (dbState) dbState.textContent = on ? "Signed in: the same login as the other pages." : "Not signed in. Notes stay on this device until you sign in.";
+      if (form) form.hidden = on;
+      if (outBtn) outBtn.hidden = !on;
+    };
     if (root.LKFamily && root.LKFamily.connect) root.LKFamily.connect().then(showState, () => { if (dbState) dbState.textContent = "Database not reachable. Notes stay on this device."; }); else showState();
+    if (form) form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("lkSignEmail").value.trim();
+      const pass = document.getElementById("lkSignPass").value;
+      if (msg) msg.textContent = "Signing in…";
+      try {
+        await root.LKFamily.signIn(email, pass);
+        // Confirmation check: a real read and write of the notes table, so we know the database answers for this login.
+        await root.LKFamily.syncNotes(load());
+        document.getElementById("lkSignPass").value = "";
+        if (msg) msg.textContent = "Signed in and checked: the database answered and your notes are saved there.";
+      } catch (err) {
+        if (msg) msg.textContent = "Could not sign in or reach the database: " + err.message + ". Check the email and password, then try again.";
+      }
+      showState();
+    });
+    if (outBtn) outBtn.addEventListener("click", async () => {
+      try { await root.LKFamily.signOut(); if (msg) msg.textContent = "Signed out. Notes stay on this device."; }
+      catch (err) { if (msg) msg.textContent = "Could not sign out: " + err.message; }
+      showState();
+    });
     wire(drawer);
   }
 
