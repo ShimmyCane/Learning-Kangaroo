@@ -1,5 +1,6 @@
 // Version tracker: one entry per change, newest first. Shown in each page's settings.
 window.LK_VERSIONS = [
+  { version: "2.1.1", date: "2026-12-14", page: "whole site", summary: "Next set of changes. The site has five tabs: Joey and Roo (each child's page: Past, Present and Future, collapsed), Templates, Library and Research. The children's names come from the family database when signed in. The old Create, Planner and Review pages are archived; their tools remain linked from the child page. The library is rebuilt with an info button for each kind of sheet, and the research folder has a read-me on the planner and lesson planning." },
   { version: "2.0.27", date: "2026-12-14", page: "js/settings.js, js/app.js", summary: "The Settings notes show open and closed counts, a Closed list with Reopen, and refresh from the database each time the drawer opens (when signed in)." },
   { version: "2.0.26", date: "2026-12-14", page: "prototype/set-refined.html, convo/convo v0.6.md", summary: "Prototype only: two sketches for where the answer goes (typed boxes, or written on the line with the pen)." },
   { version: "2.0.25", date: "2026-12-14", page: "corner/write.html", summary: "The worksheet on screen fits the width of a phone or tablet (it was 816 pixels wide and ran off the screen)." },

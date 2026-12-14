@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/look.css">
+<title>Child · Learning Kangaroo</title>
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><div><a href="index.html" style="text-decoration:none"><h1>Learning Kangaroo</h1></a><p class="lead" id="who">Child</p></div></header>
+  <nav class="doors-nav">
+    <a href="index.html">Home</a>
+    <a href="child.html?track=younger" id="tabYounger"><span data-child="younger">Joey</span></a>
+    <a href="child.html?track=older" id="tabOlder"><span data-child="older">Roo</span></a>
+    <a href="templates/">Templates</a>
+    <a href="library/">Library</a>
+    <a href="research/">Research</a>
+  </nav>
+  <p class="muted" id="intro"></p>
+
+  <details class="panel" id="sPast"><summary><h2 style="display:inline">Past</h2></summary>
+    <p class="muted"><small>Everything done, newest first. Drag the slider to go back in time.</small></p>
+    <label style="display:block;margin:8px 0">Show up to: <b id="sliderDate"></b><input type="range" id="slider" min="0" max="0" value="0" style="width:100%"></label>
+    <div id="pastList"></div>
+  </details>
+
+  <details class="panel" id="sPresent"><summary><h2 style="display:inline">Present</h2></summary>
+    <div id="presentBody"></div>
+  </details>
+
+  <details class="panel" id="sFuture"><summary><h2 style="display:inline">Future</h2></summary>
+    <div id="futureBody"></div>
+  </details>
+  <p class="muted">More: <a href="past/notebook.html">notebook</a> · <a href="past/scrapbook.html">scrapbook</a> · <a href="past/answers.html">answers and results</a> · <a href="past/chest.html">skill chest</a></p>
+</main>
+<script src="data/versions.js"></script>
+<script src="schedule/topics.js"></script>
+<script src="data/plan-weeks.js"></script>
+<script src="data/log.js"></script>
+<script src="data/next-steps.js"></script>
+<script src="js/ink.js"></script>
+<script src="js/config.js"></script>
+<script src="js/family-sync.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/names.js"></script>
+<script>LKSettings.mount();</script>
+<script>
+(function () {
+  // One child's page: Past, Present, Future. ?track=younger or ?track=older. Nothing from the other track is shown here.
+  const q = new URLSearchParams(location.search).get("track");
+  const track = q === "older" ? "older" : "younger";
+  const id = track === "older" ? "roo" : "joey";
+  const label = track === "older" ? "Roo" : "Joey";
+  const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+  document.getElementById("who").innerHTML = '<span data-child="' + track + '">' + label + '</span>';
+  document.title = label + " · Learning Kangaroo";
+  document.getElementById("intro").textContent = track === "older" ? "The older track: plan, present work and what is coming." : "The younger track: plan, present work and what is coming.";
+  if (window.LKNames && LKNames[track]) document.querySelectorAll('[data-child="' + track + '"]').forEach(el => { el.textContent = LKNames[track]; });
+
+  // Past: the log, the notebook and what was submitted, by date.
+  const past = [];
+  (window.LK_LOG || []).forEach(e => { if (e.track === "both" || e.track === track) past.push({ date: e.date, text: e.text }); });
+  (read("lk.notebook.v1", { entries: [] }).entries || []).forEach(e => { if (e && !e.deleted && e.profile === id) past.push({ date: e.date || "", text: "Notebook · " + (e.kind || "") + (e.topic ? " · " + e.topic : "") }); });
+  read("lk.reviews", []).forEach(m => { if (m && m.who === track && m.code && m.kind === "result") past.push({ date: (m.updated_at || "").slice(0, 10), text: m.code + " · " + (m.score === 1 ? "right" : m.score === 0 ? "wrong" : "skipped") }); });
+  (read("lk.sheets." + track, []) || []).forEach(e => { if (e.status === "submitted") past.push({ date: e.date, text: "Submitted: S" + e.set + (Number(e.lesson) + 1) }); });
+  past.sort((a, b) => (a.date < b.date ? 1 : -1));
+  const dates = [...new Set(past.map(p => p.date).filter(Boolean))].sort();
+  const slider = document.getElementById("slider");
+  const showPast = () => {
+    const d = dates.length ? dates[Math.min(Number(slider.value), dates.length - 1)] : "";
+    document.getElementById("sliderDate").textContent = d || "no dates yet";
+    const rows = past.filter(p => !d || !p.date || p.date <= d).slice(0, 80);
+    document.getElementById("pastList").innerHTML = rows.length
+      ? "<ul class=\"plain\">" + rows.map(p => "<li><small>" + esc(p.date || "undated") + "</small> " + esc(p.text) + "</li>").join("") + "</ul>"
+      : "<p class=\"muted\">Nothing recorded up to this date.</p>";
+  };
+  slider.max = String(Math.max(0, dates.length - 1)); slider.value = slider.max;
+  slider.addEventListener("input", showPast);
+  showPast();
+
+  // Present: the week we are in, what to focus on, the review items, and the links to make and mark work.
+  const weeks = (window.LK_PLAN || {})[track] || [];
+  const today = new Date().toISOString().slice(0, 10);
+  let idx = weeks.findIndex(w => w.start > today) - 1;
+  if (idx < 0) idx = weeks.length ? (weeks[0].start > today ? 0 : weeks.length - 1) : -1;
+  const wk = idx >= 0 ? weeks[idx] : null;
+  const nx = (window.LK_NEXT || {})[track];
+  document.getElementById("presentBody").innerHTML = wk
+    ? `<p><b>Week ${esc(wk.week)}</b> · starts ${esc(wk.start)}</p>
+       <p><b>Focus this week:</b> ${esc(wk.fresh || "consolidation")}</p>
+       <p><b>Review items:</b> ${esc(wk.review || "none")}</p>
+       <p>${wk.pdf ? `<a class="btn go" href="${esc(wk.pdf)}" target="_blank" rel="noopener">Print this week's review</a> ` : ""}<a class="btn quiet" href="corner/write.html?track=${track}&set=B&lesson=0">Work on screen</a> <a class="btn quiet" href="review/maker.html">Log marks and homework</a> <a class="btn quiet" href="create/">Make a new worksheet</a></p>
+       ${nx ? `<h3>Next steps</h3><ul class="plain">${nx.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}`
+    : "<p class=\"muted\">Nothing planned yet.</p>";
+
+  // Future: the Saturdays and the weeks ahead, each with a scratchpad (kept on this device).
+  const sessions = (window.LK_SESSIONS || {})[track] || [];
+  const cur = idx < 0 ? -1 : idx;
+  const ahead = weeks.slice(cur + 1);
+  const fut = document.getElementById("futureBody");
+  fut.innerHTML = (sessions.length ? `<h3>Saturdays</h3><ul class="plain">${sessions.map(x => `<li><b>${esc(x.label)}</b> · ${x.prints.map(p => `<a class="btn go" href="${esc(p.pdf)}" target="_blank" rel="noopener">${esc(p.text)}</a>`).join(" ")}</li>`).join("")}</ul>` : "") +
+    ahead.map(w => `<div style="border-top:1px solid #e4dccb;padding:8px 0"><div><b>Week ${esc(w.week)}</b> · starts ${esc(w.start)}</div><div><small>New:</small> ${esc(w.fresh || "consolidation")}</div><div><small>Review:</small> ${esc(w.review || "—")}</div><div class="scratchWrap"><small class="muted">Scratchpad: jot ideas. Saved on this device.</small><div class="scratchpad" data-key="lk.scratch.${track}.${esc(w.start)}" style="height:180px;border:1px dashed #b8b0a0;border-radius:10px;background:#fff;margin:4px 0;position:relative"></div><button type="button" class="btn quiet" data-save="1">Save scratchpad</button> <button type="button" class="btn quiet" data-clear="1">Clear</button></div></div>`).join("") ||
+    "<p class=\"muted\">Nothing scheduled after this week.</p>";
+  document.querySelectorAll(".scratchpad").forEach(el => {
+    if (!window.LKInk) return;
+    const ink = LKInk.attach(el); ink.setActive(true);
+    try { ink.setStrokes(JSON.parse(localStorage.getItem(el.dataset.key)) || []); } catch (e) { /* nothing saved yet */ }
+    const wrap = el.parentElement;
+    wrap.querySelector("[data-save]").addEventListener("click", () => { try { localStorage.setItem(el.dataset.key, JSON.stringify(ink.getStrokes())); wrap.querySelector("small").textContent = "Saved on this device."; } catch (e) { wrap.querySelector("small").textContent = "Could not save on this device."; } });
+    wrap.querySelector("[data-clear]").addEventListener("click", () => { ink.clear(); try { localStorage.removeItem(el.dataset.key); } catch (e) {} });
+  });
+})();
+</script>
+</body>
+</html>
