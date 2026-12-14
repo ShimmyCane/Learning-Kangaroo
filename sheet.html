@@ -34,6 +34,12 @@
     <div><h3>Front</h3><div class="paper" id="p1"></div></div>
     <div><h3>Back</h3><div class="paper" id="p2"></div></div>
   </div>
+  <div class="panel noprint" id="onscreen">
+    <h3>✏️ Answer on screen</h3>
+    <p><small>Tap a letter for each question, then check. Right, wrong or skipped is kept for this child. The answers are not shown here.</small></p>
+    <div id="qs"></div>
+    <div class="row" style="margin-top:10px"><button class="btn ok" id="checkOn" type="button">Check my answers</button><span id="checkMsg"><small></small></span></div>
+  </div>
   <div class="panel noprint">
     <h3>🚩 Flag this worksheet</h3>
     <p id="flagState"><small>Flagged worksheets are left out of bulk printing until they are fixed.</small></p>
@@ -67,6 +73,32 @@
     document.getElementById("p2").innerHTML = LKG.page(s, 2);
     document.getElementById("prev").href = "./sheet.html?code=" + all[(i - 1 + all.length) % all.length].code;
     document.getElementById("next").href = "./sheet.html?code=" + all[(i + 1) % all.length].code;
+    // Answer on screen: the child taps a letter per question. The check records right, wrong or skipped (never the key).
+    const who = BANK.whoOf(s), chosen = {};
+    const qsBox = document.getElementById("qs");
+    qsBox.innerHTML = s.questions.map((q, i) => `<div class="onq" data-i="${i}"><b>Q${i + 1}</b> <small>${q.points} pts</small><div class="opts">` +
+      ["A", "B", "C", "D", "E"].map(l => `<button class="btn quiet" type="button" data-l="${l}" aria-label="Choice ${l}">${l}</button>`).join("") +
+      `</div><span class="onres"></span></div>`).join("");
+    qsBox.addEventListener("click", e => {
+      const b = e.target.closest("button[data-l]"); if (!b) return;
+      const row = b.closest(".onq"), i = +row.dataset.i;
+      chosen[i] = b.dataset.l;
+      row.querySelectorAll("button[data-l]").forEach(x => { x.classList.toggle("on", x === b); });
+      row.querySelector(".onres").textContent = "";
+    });
+    document.getElementById("checkOn").addEventListener("click", () => {
+      let right = 0, wrong = 0, skipped = 0;
+      s.questions.forEach((q, i) => {
+        const row = qsBox.querySelector(`.onq[data-i="${i}"]`), res = row.querySelector(".onres");
+        const pick = chosen[i];
+        let score;
+        if (!pick) { score = null; skipped++; res.textContent = "➖ skipped"; }
+        else if (pick === q.answer) { score = 1; right++; res.textContent = "✅ right"; }
+        else { score = 0; wrong++; res.textContent = "❌ not this time"; }
+        APP.addReview({ code: q.id, kind: "result", who, score });
+      });
+      document.getElementById("checkMsg").innerHTML = `<small>${right} right · ${wrong} wrong · ${skipped} skipped. Saved for this child.</small>`;
+    });
     document.getElementById("answers").href = "./past/answers.html" + (s.retired ? "?level=archive" : "") + "#LK-" + s.code;
     document.getElementById("print").addEventListener("click", () => { APP.addReview({ code: s.code, kind: "printed" }); APP.printPages(LKG.pages(s), { duplex: true, flip }); });
     function render() {
