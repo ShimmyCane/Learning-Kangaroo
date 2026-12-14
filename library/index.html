@@ -107,6 +107,8 @@
   .home .btn.go { background: #3b3248; }
   .home input { border: 1px solid #e4dccb; border-radius: 12px; box-shadow: none; font-weight: 400; }
   .home details.box summary { font-weight: 600; }
+  /* Not reviewed yet: greyed out, description and preview hidden, until it is moved to solid in data/library-status.js */
+  .card.locked { filter: grayscale(1); opacity: .5; cursor: not-allowed; box-shadow: none; pointer-events: none; }
 </style>
 </head>
 <body class="flat-home">
@@ -190,6 +192,7 @@
 <script src="../data/questions-japanese.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/app.js"></script>
+<script src="../data/library-status.js"></script>
 <script src="../js/bank.js"></script>
 <script>
   (function () {
@@ -228,7 +231,10 @@
             d.innerHTML = `<summary>🦘 ${esc(info.name)} <small>${esc(info.about)} · ${list.length} worksheets</small></summary><div class="cards"></div>`;
             const cards = d.querySelector(".cards");
             list.forEach(s => {
-              const a = document.createElement("a"); a.className = "card"; a.href = "../sheet.html?code=" + s.code;
+              const solid = (window.LK_STATUS && window.LK_STATUS.solid || []).includes(s.code);
+              const a = document.createElement("a"); a.className = "card";
+              if (solid) a.href = "../sheet.html?code=" + s.code; else { a.classList.add("locked"); a.setAttribute("aria-disabled", "true"); a.title = "Not reviewed yet"; }
+              if (!solid) { a.innerHTML = `<b>${esc(s.title)}</b><div class="meta"><span>#LK-${s.code}</span><span class="t">not reviewed yet</span></div>`; cards.append(a); return; }
               a.innerHTML = `${APP.isFlagged(s.code) ? '<span class="flag">🚩</span>' : ""}<img alt=""><b>${esc(s.title)}</b><div class="meta"><span>#LK-${s.code}</span><span class="t">4 questions</span></div>`;
               cards.append(a);
               APP.lazyThumb(a.querySelector("img"), s.code, () => LKG.page(s, 1), 360);
