@@ -109,6 +109,8 @@
   .home details.box summary { font-weight: 600; }
   /* Not reviewed yet: greyed out, description and preview hidden, until it is moved to solid in data/library-status.js */
   .card.locked { filter: grayscale(1); opacity: .5; cursor: not-allowed; box-shadow: none; pointer-events: none; }
+  .card.locked .pick input { pointer-events: auto; width: 20px; height: 20px; vertical-align: middle; }
+  .card .pick { display: block; font-size: 13px; color: var(--ink, #3b3248); margin-bottom: 6px; }
 </style>
 </head>
 <body class="flat-home">
@@ -163,6 +165,12 @@
     <button class="btn" id="openAll" type="button">Open all</button>
     <button class="btn" id="closeAll" type="button">Close all</button>
   </div>
+  <div class="tools noprint" id="reviewBar">
+    <button class="btn" id="reviewToggle" type="button">Review and approve</button>
+    <button class="btn ok" id="approveBtn" type="button" hidden>Approve selected</button>
+    <button class="btn quiet" id="downloadStatus" type="button" hidden>Download library-status.js</button>
+    <small id="reviewMsg"></small>
+  </div>
   <p class="note" id="levelNote"></p>
   <div id="tracks"></div>
 
@@ -208,6 +216,12 @@
     const remember = (k, v) => { folders[k] = v; APP.store.set(KEY, folders); };
     let term = "";
     const hit = s => !term || [s.code, s.title, BANK.trackName(s), BANK.subjectOf(s)].join(" ").toLowerCase().includes(term);
+    // Review and approve: the reviewer ticks worksheets, approves them in one go, and downloads the updated status file.
+    const APPROVED_KEY = "lk.approved.v1";
+    const approvedLocal = () => { try { return JSON.parse(localStorage.getItem(APPROVED_KEY)) || []; } catch (e) { return []; } };
+    const dataSolid = () => (window.LK_STATUS && window.LK_STATUS.solid) || [];
+    const isSolid = code => dataSolid().includes(code) || approvedLocal().includes(code);
+    let reviewMode = false; const picked = new Set();
     function render() {
       try {
         const view = BANK.viewOf(APP.param("level")), all = BANK.sheets(view), q = view === "current" ? "" : "?level=" + view;
@@ -234,10 +248,10 @@
             d.innerHTML = `<summary>🦘 ${esc(info.name)} <small>${esc(info.about)} · ${list.length} worksheets</small></summary><div class="cards"></div>`;
             const cards = d.querySelector(".cards");
             list.forEach(s => {
-              const solid = (window.LK_STATUS && window.LK_STATUS.solid || []).includes(s.code);
+              const solid = isSolid(s.code);
               const a = document.createElement("a"); a.className = "card";
               if (solid) a.href = "../sheet.html?code=" + s.code; else { a.classList.add("locked"); a.setAttribute("aria-disabled", "true"); a.title = "Not reviewed yet"; }
-              if (!solid) { a.innerHTML = `<b>${esc(s.title)}</b><div class="meta"><span>#LK-${s.code}</span><span class="t">not reviewed yet</span></div>`; cards.append(a); return; }
+              if (!solid) { a.innerHTML = (reviewMode ? `<label class="pick"><input type="checkbox" data-code="${s.code}"${picked.has(s.code) ? " checked" : ""}> approve</label>` : "") + `<b>${esc(s.title)}</b><div class="meta"><span>#LK-${s.code}</span><span class="t">not reviewed yet</span></div>`; cards.append(a); return; }
               a.innerHTML = `${APP.isFlagged(s.code) ? '<span class="flag">🚩</span>' : ""}<img alt=""><b>${esc(s.title)}</b><div class="meta"><span>#LK-${s.code}</span><span class="t">4 questions</span></div>`;
               cards.append(a);
               APP.lazyThumb(a.querySelector("img"), s.code, () => LKG.page(s, 1), 360);
@@ -250,6 +264,26 @@
         });
       } catch (e) { APP.logError("home: " + e.message); }
     }
+    // Review bar: tick worksheets, approve them together, and download the status file to keep them.
+    const bar = { t: document.getElementById("reviewToggle"), a: document.getElementById("approveBtn"), d: document.getElementById("downloadStatus"), m: document.getElementById("reviewMsg") };
+    const refreshBar = () => { bar.t.textContent = reviewMode ? "Stop reviewing" : "Review and approve"; bar.a.hidden = !reviewMode; bar.d.hidden = !reviewMode; bar.a.textContent = "Approve selected (" + picked.size + ")"; };
+    bar.t.addEventListener("click", () => { reviewMode = !reviewMode; picked.clear(); bar.m.textContent = ""; refreshBar(); render(); });
+    document.getElementById("tracks").addEventListener("change", e => {
+      const c = e.target; if (!c.matches || !c.matches("input[data-code]")) return;
+      if (c.checked) picked.add(c.dataset.code); else picked.delete(c.dataset.code);
+      refreshBar();
+    });
+    bar.a.addEventListener("click", () => {
+      const n = picked.size;
+      localStorage.setItem(APPROVED_KEY, JSON.stringify([...new Set([...approvedLocal(), ...picked])]));
+      picked.clear(); bar.m.textContent = n + " approved on this device. Download the file to keep them in the data.";
+      refreshBar(); render();
+    });
+    bar.d.addEventListener("click", () => {
+      const all = [...new Set([...dataSolid(), ...approvedLocal()])].sort();
+      const text = "// Library status. A worksheet shows in full only once it is reviewed and solid.\n// Anything in the curriculum that has not been reviewed yet is greyed out, with its description hidden,\n// until it is moved into \"solid\" below (after a review). Retire, don't delete: codes are never reused.\nwindow.LK_STATUS = {\n  solid: " + JSON.stringify(all) + ",\n  note: \"Reviewed and approved. Add a code here after it has been reviewed.\"\n};\n";
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/javascript" })); a.download = "library-status.js"; a.click();
+    });
     document.getElementById("find").addEventListener("input", e => { term = e.target.value.trim().toLowerCase(); render(); });
     const setAll = v => { document.querySelectorAll(".folder, .track").forEach(d => { d.open = v; }); };
     document.getElementById("openAll").addEventListener("click", () => setAll(true));

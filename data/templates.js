@@ -22,25 +22,25 @@ window.LK_TEMPLATES = {
   ],
   templates: [
     {
-      id: "addition", name: "Addition", sheets: 10, hidden_rules: null,
+      id: "addition", reviewed: false, name: "Addition", sheets: 10, hidden_rules: null,
       numbers: "Two-digit, with and without carrying (front); three- and four-digit (back).",
       note: "No hidden rule. The child works the sums and shows the working."
     },
     {
-      id: "subtraction", name: "Subtraction", sheets: 10,
+      id: "subtraction", reviewed: false, name: "Subtraction", sheets: 10,
       // one rule per sheet, in order: sheet 1 is the first id
       hidden_rules: ["even", "ends-in-5", "under-50", "ends-in-1", "ends-in-7", "over-50", "odd", "ends-in-9", "20-to-40", "ends-in-3"],
       numbers: "Two-digit (front): sheets 1–3 never borrow; sheets 4–10 borrow on 12 of 24. Three-digit (back).",
       note: "Sheet 4 asks for answers that end in 1: 'multiple of 10' cannot be met with borrowing."
     },
     {
-      id: "multi-step", name: "Multi-step + and −", sheets: 10,
+      id: "multi-step", reviewed: false, name: "Multi-step + and −", sheets: 10,
       hidden_rules: ["even", "ends-in-5", "under-50", "multiple-of-10", "ends-in-7", "over-50", "odd", "ends-in-9", "20-to-40", "ends-in-3"],
       numbers: "About one number in four is two-digit; the rest are one-digit. Answers run from 0 to 99.",
       note: "The rule is never printed. The child finds it."
     },
     {
-      id: "review", name: "Review (spaced)", sheets: null, hidden_rules: null,
+      id: "review", reviewed: false, name: "Review (spaced)", sheets: null, hidden_rules: null,
       numbers: "Questions due from the review plan, placed in the week they fall due.",
       note: "Intervals 3, 7, 14, 30 and 60 days; a shaky or missed mark adds a review two days later."
     }
