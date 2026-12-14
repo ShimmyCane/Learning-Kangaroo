@@ -1,10 +1,10 @@
 /* Learning Kangaroo: points and credits for a child's printed sets.
-   Basic questions: each right answer is 1 point, and the basics total is capped at 10 for a set.
+   Basic questions: each right answer is 1 point, and the basics total is capped at 15 for a set.
    Challenge questions: 5 points each, no cap. Bonus questions: none on these older sets.
    One credit for every 50 points, counted across all the sets entered. Works in Node and in the browser (window.LKPoints). */
 (function (root) {
   'use strict';
-  var RULES = { basicEach: 1, basicMax: 10, challengeEach: 5, pointsPerCredit: 50 };
+  var RULES = { basicEach: 1, basicMax: 15, challengeEach: 5, pointsPerCredit: 50 };
   function score(entry) {
     var basic = Math.min(Math.max(0, Number(entry.basic) || 0) * RULES.basicEach, RULES.basicMax);
     var challenge = Math.max(0, Number(entry.challenge) || 0) * RULES.challengeEach;

@@ -36,7 +36,7 @@ No child's name is written in the repo.
 
 ## Points and credits (older track's printed sets)
 
-- **Basic questions:** 1 point each, the basics for a set capped at 10 points.
+- **Basic questions:** 1 point each, the basics for a set capped at 15 points (changed from 10, as asked).
 - **Challenge questions:** 5 points each, no cap.
 - **Bonus questions:** none on these older sets (the older sets do not have the bonus questions).
 - **Credits:** 1 for every 50 points, counted across all the sets entered.
