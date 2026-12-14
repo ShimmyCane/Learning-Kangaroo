@@ -4,12 +4,12 @@
     "tk": "Starter (level 0) (archived)",
     "k": "Level A (Joey)",
     "g2": "Level B (Roo)",
-    "g3": "Level C (Wallaby)",
-    "g4": "Level D (Flyer)",
-    "g5": "Level E (Boomer)",
-    "g6": "Level F (Euro, English and Chinese only)"
+    "g3": "Level C",
+    "g4": "Level D",
+    "g5": "Level E",
+    "g6": "Level F (English and Chinese only)"
   },
-  "_codes": "Track letters then a number. Math: J = Joey, R = Roo, W = Wallaby (level C), F = Flyer (level D), B = Boomer (level E). English: EJ = Joey, ER = Roo, EW = Wallaby (level C), EF = Flyer (level D), EB = Boomer (level E), EU = Euro (level F). Chinese: CJ = Joey, CR = Roo, CW, CF, CB, CU for the same four higher tiers (simplified, with pinyin). English and Chinese sheets live in data/questions-english.js, data/questions-chinese.js and the higher tiers in data/questions-english-2.js and data/questions-chinese-2.js. Japanese: JJ, JR, JW, JF, JB, JU (same tiers), ten worksheets each, in data/questions-japanese.js. Never reuse a code or an id; retire a replaced question with retired: true.",
+  "_codes": "Track letters then a number. Math: J = Joey, R = Roo, W = level C, F = level D, B = level E. English: EJ = Joey, ER = Roo, EW = level C, EF = level D, EB = level E, EU = level F. Chinese: CJ = Joey, CR = Roo, CW, CF, CB, CU for the same four higher tiers (simplified, with pinyin). English and Chinese sheets live in data/questions-english.js, data/questions-chinese.js and the higher tiers in data/questions-english-2.js and data/questions-chinese-2.js. Japanese: JJ, JR, JW, JF, JB, JU (same tiers), ten worksheets each, in data/questions-japanese.js. Never reuse a code or an id; retire a replaced question with retired: true.",
   "_points": "3 = one step, 4 = two steps or a careful look, 5 = a trick or a pattern. A sheet has two 3s, one 4 and one 5, or one 3, two 4s and one 5.",
   "_choices": "Exactly 5 different choices. Each is a number, a word, or one of: {\"shape\": \"triangle\"}, {\"dots\": 6}, {\"see\": \"C\"} (for kangaroos or flowers labelled A–E in the picture).",
   "_answer": "The letter A–E of the correct choice. Spread the letters across a sheet.",

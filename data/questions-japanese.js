@@ -1,5 +1,5 @@
 /* Learning Kangaroo: Japanese through pirate adventures and manga sounds. Same format as data/questions.js.
-   JJ = Joey (level A), JR = Roo (level B), JW = Wallaby (level C), JF = Flyer (level D), JB = Boomer (level E), JU = Euro (level F): ten worksheets each.
+   JJ = Joey (level A), JR = Roo (level B), JW = level C, JF = level D, JB = level E, JU = level F: ten worksheets each.
    Each sheet has the easiest question first and the hardest (a reading or logic question) last.
    Our own sentences, Kangaroo format: pirate and manga themes only, no lines or art from any real manga. Characters: Kip, Bo and Pip.
    Written by Claude, not yet checked by a Japanese speaker. */

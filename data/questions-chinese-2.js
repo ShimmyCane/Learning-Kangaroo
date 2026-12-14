@@ -1,6 +1,6 @@
 /* Learning Kangaroo: Chinese and grammar, the four higher tiers (simplified characters). Same format as data/questions.js.
-   CW = Wallaby (level C), CF = Flyer (level D), CB = Boomer (level E), CU = Euro (level F): ten worksheets each.
-   Prompts mix English and Chinese; pinyin is given at Wallaby and Flyer and mostly dropped at Boomer and Euro.
+   CW = level C, CF = level D, CB = level E, CU = level F: ten worksheets each.
+   Prompts mix English and Chinese; pinyin is given at Level C and Level D and mostly dropped at Level E and Level F.
    Our own questions, Kangaroo format. calc states the answer for facts of language and computes it for counting. */
 window.LKG_SHEETS = (window.LKG_SHEETS || []).concat([
   { code: "CW1", level: "g3", title: "Mixed set 1", questions: [

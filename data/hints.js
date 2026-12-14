@@ -191,7 +191,7 @@ window.LKG_HINTS = {
   "CR3-2": ["Read the second line. What did I take with me?", "The last word in the second line is what I brought. It is for the rain."],
   "CR3-3": ["今天 is today. Think about the day after that.", "Tomorrow is the day after today. 今天 is today, and 昨天 is the day before."],
   "CR3-4": ["Look for the day in the sentence. It has 星期 and a number.", "星期 means week. The number after it counts the days from Monday."],
-  // English and Chinese: Wallaby, Flyer, Boomer, Euro
+  // English and Chinese: Level C, Level D, Level E, Level F
   "EW1-1": ["Look at the first letter of each word. Put the letters in ABC order.", "If two words start with the same letter, look at the second letter."],
   "EW1-2": ["Look at the first letter of each word. Put the letters in ABC order.", "If two words start with the same letter, look at the second letter."],
   "EW1-3": ["Look at how the word ends. The ending tells you which rule to use.", "Some words are odd and change in a special way. Say each choice out loud."],
