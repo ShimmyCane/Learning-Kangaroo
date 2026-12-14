@@ -3,7 +3,7 @@
 **Write → check → print → mark → evaluate → write more.**
 
 **Working order (from December 2026): prototype first, then script.** Every new lesson, worksheet or tracker starts as a picture.
-1. **Prototype.** Build the product visually first, as a page under `prototype/`: the objectives (as ticks), the lesson flow (as steps), a preview of the worksheet, and the tracker. See `prototype/lesson-numbers.html`.
+1. **Prototype.** Build the product visually first, as a page under `archive/prototype-2026-12-14/`: the objectives (as ticks), the lesson flow (as steps), a preview of the worksheet, and the tracker. See `archive/prototype-2026-12-14/lesson-numbers.html`.
 2. **Review the picture.** The person who will use it marks what is right and what is not, in the page itself. Change the prototype until it is right.
 3. **Rebuild by script.** Only once the picture is approved, write the generator and the baker, so the sheets can be made again quickly from a number.
 4. **Research first, in a survey.** For any subject, collect the curricula from across the web into a survey file under `research/` with the sources linked. Mark the gaps and any disagreement between sources. The survey guides the lesson; it does not replace checking the language with a native speaker.
@@ -28,7 +28,7 @@ The worksheet side of this repo is called Learning Kangaroo, with the tagline wo
 ## Two processes, written down
 
 **Building a worksheet (prototype → explore → rules → script).**
-1. **Prototype.** Draw the sheet as a page under `prototype/`, with a sample of the questions, so the layout and the purpose can be seen before any rules exist.
+1. **Prototype.** Draw the sheet as a page under `archive/prototype-2026-12-14/`, with a sample of the questions, so the layout and the purpose can be seen before any rules exist.
 2. **Explore how it works.** Try a few by hand in the page. Find what makes a question easy, hard, or ambiguous. Write those findings down next to the prototype, not in the head.
 3. **Set the rules.** Turn the findings into rules the generator can follow: number ranges, the mix, the hidden rule (if any), what a picture may show, and what the answer must be. Every rule is one line in the sheet's seed, with its purpose.
 4. **Script it.** Only then write the generator in `js/drills.js` plus a `tools/make_*.js` baker. The script makes every sheet from a number. The model does not write problems by hand.

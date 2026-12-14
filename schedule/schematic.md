@@ -70,7 +70,7 @@ Mark a topic `mastered: true` to stop its reviews. Nothing is deleted: a mastere
 4. **Tracker**: what gets recorded, and how it shows over time.
 5. **Purpose**: the reason for the skill, in one line, on the page.
 
-Start from `prototype/lesson-numbers.html` (a maths-free, picture-led lesson) or `prototype/chinese-letter-project.html` (a project). Copy the file, change the parts, and review it in the browser.
+Start from `archive/prototype-2026-12-14/lesson-numbers.html` (a maths-free, picture-led lesson) or `archive/prototype-2026-12-14/chinese-letter-project.html` (a project). Copy the file, change the parts, and review it in the browser.
 
 **Then build.** Once the picture is approved: write the generator, bake the sheets, add the tracker entry, and check the output (`node tools/check_sheets.js` for the question bank, the drill checks for generated sheets). Never write the problems by hand.
 
