@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/look.css">
+<title>My corner · Learning Kangaroo</title>
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><div><a href="../index.html" style="text-decoration:none"><h1>Learning Kangaroo</h1></a><p class="lead" id="who">My corner</p></div></header>
+  <div class="doors">
+    <a class="door" href="#today"><b>Today</b><span>What to do this week.</span></a>
+    <a class="door" href="#recent"><b>Recent</b><span>What you have done.</span></a>
+    <a class="door" href="#study"><b>Study</b><span>Notes for what you are learning.</span></a>
+  </div>
+  <section class="panel" id="today"><h2>Today</h2><div id="todayBody"></div></section>
+  <section class="panel" id="recent"><h2>Recent</h2><div id="recentBody"></div></section>
+  <section class="panel" id="study"><h2>Study</h2><div id="studyBody"></div></section>
+  <p class="muted">Ask a grown-up if a sheet is missing or a note does not make sense.</p>
+</main>
+<script src="../data/versions.js"></script>
+<script src="../schedule/topics.js"></script>
+<script src="../data/plan-weeks.js"></script>
+<script src="../data/log.js"></script>
+<script src="../data/study-notes.js"></script>
+<script>
+(function () {
+  // One corner per track: ?track=older or ?track=younger. Nothing from the other track is shown here.
+  const q = new URLSearchParams(location.search).get("track");
+  const track = q === "older" ? "older" : "younger";
+  const label = track === "older" ? "Roo's corner" : "Joey's corner";
+  const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+  document.getElementById("who").textContent = label;
+  document.title = label + " · Learning Kangaroo";
+
+  // Today: the plan week that has started, with its review sheet.
+  const weeks = (window.LK_PLAN || {})[track] || [];
+  const today = new Date().toISOString().slice(0, 10);
+  let idx = weeks.findIndex(w => w.start > today) - 1;
+  if (idx < 0) idx = weeks.length ? (weeks[0].start > today ? 0 : weeks.length - 1) : -1;
+  const wk = idx >= 0 ? weeks[idx] : null;
+  document.getElementById("todayBody").innerHTML = wk
+    ? `<p><b>This week</b> (starts ${esc(wk.start)}): ${esc(wk.fresh || "practice")}</p>` +
+      (wk.review ? `<p>Review: ${esc(wk.review)}</p>` : "") +
+      (wk.pdf ? `<p><a class="btn go" href="../${esc(wk.pdf)}" target="_blank" rel="noopener">Print this week's sheet</a></p>` : "<p class=\"muted\">No review sheet this week.</p>") +
+      `<p class="muted"><small>Work it on paper with a pencil. Write each answer on its line.</small></p>`
+    : "<p class=\"muted\">Nothing planned yet.</p>";
+
+  // Recent: the log for this track, newest first.
+  const recent = (window.LK_LOG || []).filter(e => e.track === "both" || e.track === track).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 6);
+  document.getElementById("recentBody").innerHTML = recent.length
+    ? "<ul class=\"plain\">" + recent.map(e => `<li><small>${esc(e.date)}</small> ${esc(e.text)}</li>`).join("") + "</ul>"
+    : "<p class=\"muted\">Nothing yet.</p>";
+
+  // Study: a note for each topic in this track's plan.
+  const topics = ((window.LKTopics && window.LKTopics.topics) || []).filter(t => !t.track || t.track === track);
+  const notes = window.LK_STUDY || {};
+  document.getElementById("studyBody").innerHTML = topics.map(t => {
+    const n = notes[t.id];
+    if (!n) return "";
+    return `<details class="ready" style="border:1px solid #e4dccb;border-radius:12px;padding:8px 14px;margin:8px 0;background:#fff"><summary style="cursor:pointer;font-weight:600">${esc(n.title)}</summary><p>${esc(n.note)}</p>${n.link ? `<p><a href="${esc(n.link)}" target="_blank" rel="noopener">A helpful link</a></p>` : ""}</details>`;
+  }).join("") || "<p class=\"muted\">No notes yet.</p>";
+})();
+</script>
+</body>
+</html>

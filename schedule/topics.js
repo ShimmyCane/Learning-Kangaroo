@@ -26,7 +26,7 @@ var TOPICS = {
     { id: 'multi_plain', label: 'Multi-step + and −, mostly one-digit', week: 6, kind: 'multi', worksheet: 'multi-step-01' },
     { id: 'multi_brackets', label: 'Multi-step with brackets', week: 7, kind: 'multi', worksheet: 'multi-step-01 (back)' },
     { id: 'sub3', label: 'Three-digit subtraction', week: 8, kind: 'vertical', worksheet: 'subtraction-sheet-01 (back)' },
-    { id: 'multi_four_step', label: 'Four-step + and − (older track)', week: 2, track: 'older', kind: 'multi', worksheet: 'multi-step (sheets 1–10)' },
+    { id: 'multi_four_step', label: 'Four-step + and −', week: 2, track: 'older', kind: 'multi', worksheet: 'multi-step (sheets 1–10)' },
   ],
   // Saturday sessions: one printed subtraction set in a plan week, with that week's reviews for the same track.
   // A session is only made for the tracks listed here. Sets B and C both cover two-digit subtraction.
