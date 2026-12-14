@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Kangaroo: open questions</title>
+<style>
+:root { --ink:#3b3248; --paper:#fffdf6; --line:#e4dccb; --muted:#7a7289; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { max-width:760px; margin:0 auto; padding:18px 16px 160px; }
+h1 { font-size:26px; margin:4px 0 4px; }
+h2 { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:28px 0 8px; }
+.lead { color:var(--muted); margin:0 0 12px; }
+.q { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin:10px 0; }
+.q .n { color:var(--muted); font-size:13px; }
+.q .t { font-weight:600; margin:2px 0 6px; }
+.q .body { margin:0 0 8px; color:#4a4256; }
+textarea { width:100%; min-height:52px; border:1px solid var(--line); border-radius:10px; padding:8px 10px; font:inherit; background:#fffefa; }
+.bar { position:fixed; left:0; right:0; bottom:0; background:var(--paper); border-top:1px solid var(--line); padding:10px 16px; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+.btn { border:0; background:var(--ink); color:#fff; border-radius:999px; padding:10px 18px; font:inherit; font-weight:600; cursor:pointer; min-height:44px; }
+.btn.quiet { background:#fff; color:var(--ink); border:1px solid var(--ink); }
+#msg { color:var(--muted); font-size:14px; width:100%; text-align:center; }
+#out { width:100%; min-height:200px; display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Open questions</h1>
+  <p class="lead">Answer in the box under each question, or by number ("C3: yes"). Your answers stay in this browser as you type. When you are done, press <b>Copy my answers</b> and paste them into the session.</p>
+
+  <h2>A. The Create tab (from creator-steps.md)</h2>
+<div class="q"><div class="n">C1 · Create tab</div><div class="t">Which kinds come first?</div><p class="body">(a) Addition and Multi-step, then Subtraction and Make tens; or (b) all four together. Make tens is in neither child&#x27;s plan, so it could come last. Suggestion: (a).</p><textarea data-key="C1" aria-label="Answer C1" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">C2 · Create tab</div><div class="t">Where does the lite creator live?</div><p class="body">(a) A sixth tab called Create, beside Templates, Library and Research (this changes the five-tab layout of version 2.1.1); or (b) no tab, opened only from each child&#x27;s Present section. Suggestion: (b) for now, as your note says it is referenced from the planner.</p><textarea data-key="C2" aria-label="Answer C2" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">C3 · Create tab</div><div class="t">Does a made sheet go straight into the child&#x27;s plan</div><p class="body">(for example into this week or a later week), or does it stay in its own &quot;Made sheets&quot; list?</p><textarea data-key="C3" aria-label="Answer C3" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">C4 · Create tab</div><div class="t">Should the creator suggest a kind from the plan (step 7)?</div><p class="body">And the &quot;Four-step + and −&quot; topic (older track, weeks 2, 3, 4 and 6) has no kind of its own: should it count as Multi-step?</p><textarea data-key="C4" aria-label="Answer C4" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">C5 · Create tab</div><div class="t">Do both children get the same rules,</div><p class="body">with only the label changed? Or should each child have their own rules? Your earlier answers say each child will get their own templates later.</p><textarea data-key="C5" aria-label="Answer C5" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">C6 · Create tab</div><div class="t">How many sheets per kind?</div><p class="body">The Templates page has ten. After ten, the builders reuse the rules (sheet 11 would use the rule of sheet 1). Keep ten; allow more with the rules repeating; or add &quot;New numbers&quot; (step 8)?</p><textarea data-key="C6" aria-label="Answer C6" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">C7 · Create tab</div><div class="t">When a sheet is kept (step 6),</div><p class="body">should the record keep a full copy of the sheet as it was made, or rebuild it from its kind and number? A rebuild changes if a rule is later changed on the Templates page.</p><textarea data-key="C7" aria-label="Answer C7" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">C8 · Create tab</div><div class="t">What should the quick detail show for each sheet?</div><p class="body">Proposal: kind, sheet number, child, date made, the rule (for the grown-up only), the check result, printed yes or no, kept yes or no. Add or remove anything?</p><textarea data-key="C8" aria-label="Answer C8" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">C9 · Create tab</div><div class="t">Should the answers panel (step 4) show the hidden rule,</div><p class="body">or only the answers? The child is meant to find the rule.</p><textarea data-key="C9" aria-label="Answer C9" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">C10 · Create tab</div><div class="t">Printing (step 5):</div><p class="body">print from the browser (quick, not an approved copy), or make a PDF in `drills/` like the printed sets (checked against an approved copy)?</p><textarea data-key="C10" aria-label="Answer C10" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">C11 · Create tab</div><div class="t">Drawing scenes (step 10):</div><p class="body">does the lite creator need a pen on made sheets? If yes: is a scene one drawing per sheet, or several stages with a short note each (as in the mark-up plan)? How should a scene be named (for example by child, sheet code and date), and where is it kept: on this device, or in the family database like submitted work? Today `js/ink.js` keeps only strokes. It has no scenes or names yet.</p><textarea data-key="C11" aria-label="Answer C11" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">C12 · Create tab</div><div class="t">Should made sheets go into the family database (step 9) now,</div><p class="body">or stay on the device until the full creator is built?</p><textarea data-key="C12" aria-label="Answer C12" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">C13 · Create tab</div><div class="t">Rule changes:</div><p class="body">when you change a rule on the Templates page, should the creator use it at once? Today that page only downloads `data/templates.js`, and the file must be put back in the repo before the builders use it.</p><textarea data-key="C13" aria-label="Answer C13" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">C14 · Create tab</div><div class="t">Codes:</div><p class="body">a sheet made twice has the same code today, because the code comes from the kind and number. Is that right for printed copies, or should each made sheet get its own code?</p><textarea data-key="C14" aria-label="Answer C14" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">C15 · Create tab</div><div class="t">Who sees the button?</div><p class="body">The &quot;Make a new worksheet&quot; button sits in each child&#x27;s Present section. Should it show only to the grown-up? ---</p><textarea data-key="C15" aria-label="Answer C15" placeholder="Your answer"></textarea></div>
+
+  <h2>B. Other decisions from this round</h2>
+<div class="q"><div class="n">D1 · Library</div><div class="t">The approve tool</div><p class="body">The library rebuild removed the tool that approves question sheets (you asked for batch review and approval earlier). Bring it back, and where? Or leave it out for now?</p><textarea data-key="D1" aria-label="Answer D1" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">D2 · Library</div><div class="t">Archived worksheets</div><p class="body">The Retired worksheets link now goes to the archive index, not to a list of retired sheets. Is that enough, or should retired sheets have a view of their own?</p><textarea data-key="D2" aria-label="Answer D2" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">D3 · Child page</div><div class="t">Scenes</div><p class="body">Drawing scenes (the option to draw out of a worksheet and save each scene to the family database): build now, or later with the creator?</p><textarea data-key="D3" aria-label="Answer D3" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">D4 · Create</div><div class="t">Make a new worksheet button</div><p class="body">The button on each child&#x27;s Present section says &#x27;coming later&#x27; until the creator is built. Keep that, or hide it until then?</p><textarea data-key="D4" aria-label="Answer D4" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">D5 · Versions</div><div class="t">Next version number</div><p class="body">This round is 2.1.1. Should the next round be 2.1.2 (small fixes) or 2.2.0 (a new section)?</p><textarea data-key="D5" aria-label="Answer D5" placeholder="Your answer"></textarea></div>
+
+  <h2>C. Still open from the conversation file</h2>
+<div class="q"><div class="n">S1 · Live check</div><div class="t">Submitted work</div><p class="body">Sign in on the live site and submit one sheet. Does it show in the child&#x27;s Past tab? (The sandbox cannot reach the database.)</p><textarea data-key="S1" aria-label="Answer S1" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">S2 · Prototype</div><div class="t">The look</div><p class="body">The prototype look is for launch. Anything you want changed before then?</p><textarea data-key="S2" aria-label="Answer S2" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">S3 · Younger track</div><div class="t">Sets and Saturdays</div><p class="body">Later, as you said. Each child to get their own approach.</p><textarea data-key="S3" aria-label="Answer S3" placeholder="Your answer"></textarea></div>
+<div class="q"><div class="n">S4 · Study links</div><div class="t">Links</div><p class="body">Later, as you said.</p><textarea data-key="S4" aria-label="Answer S4" placeholder="Your answer"></textarea></div>
+</main>
+<div class="bar">
+  <button class="btn" id="copy" type="button">Copy my answers</button>
+  <button class="btn quiet" id="clear" type="button">Clear all</button>
+  <div id="msg"></div>
+  <textarea id="out" readonly aria-label="Your answers as text"></textarea>
+</div>
+<script>
+(function () {
+  var KEY = "lk.openQuestions.round7";
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+  var boxes = document.querySelectorAll("textarea[data-key]");
+  boxes.forEach(function (t) {
+    var k = t.getAttribute("data-key");
+    if (saved[k]) t.value = saved[k];
+    t.addEventListener("input", function () { saved[k] = t.value; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} });
+  });
+  function text() {
+    var lines = [];
+    boxes.forEach(function (t) {
+      var k = t.getAttribute("data-key"), v = (t.value || "").trim();
+      lines.push(k + ". " + (v || "(no answer)"));
+    });
+    return "Answers to the open questions (round 7):\n" + lines.join("\n");
+  }
+  var msg = document.getElementById("msg"), out = document.getElementById("out");
+  document.getElementById("copy").addEventListener("click", function () {
+    var t = text(); out.value = t; out.style.display = "block";
+    var done = function () { msg.textContent = "Copied. Paste it into the session."; };
+    var fallback = function () { out.select(); msg.textContent = "Select the text below and copy it."; };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback);
+      else fallback();
+    } catch (e) { fallback(); }
+  });
+  document.getElementById("clear").addEventListener("click", function () {
+    saved = {}; try { localStorage.removeItem(KEY); } catch (e) {} location.reload();
+  });
+})();
+</script>
+</body>
+</html>
