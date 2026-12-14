@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Kangaroo: open questions (v0.5)</title>
+<meta name="claude:search" content="A form to answer the open questions for the Learning Kangaroo worksheets: bonus and challenge rules, points and credits, set layout, pattern lessons, curriculum planning and the pencil-work prototype. Choose an answer or type a note, then copy all answers as text to paste back.">
+<style>
+  :root { --ink:#3b3248; --paper:#fffdf6; --line:#e4dccb; --muted:#7a7289; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 18px 16px 120px; }
+  h1 { font-size: 26px; margin: 4px 0 2px; }
+  h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 26px 0 8px; }
+  .lead { color: var(--muted); margin: 0 0 14px; }
+  .q { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin: 10px 0; }
+  .q .n { color: var(--muted); font-size: 13px; }
+  .q .t { font-weight: 600; margin: 2px 0 8px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  .chip { border:1px solid var(--ink); background:#fff; color:var(--ink); border-radius:999px; padding:6px 12px; font: inherit; cursor:pointer; min-height:40px; }
+  .chip.on { background: var(--ink); color:#fff; }
+  textarea { width:100%; min-height:56px; border:1px solid var(--line); border-radius:10px; padding:8px 10px; font: inherit; background:#fffefa; }
+  .bar { position: fixed; left:0; right:0; bottom:0; background: var(--paper); border-top: 1px solid var(--line); padding: 10px 16px; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .btn { border:0; background: var(--ink); color:#fff; border-radius:999px; padding: 10px 18px; font: inherit; font-weight: 600; cursor:pointer; min-height: 44px; }
+  .btn.quiet { background:#fff; color:var(--ink); border:1px solid var(--ink); }
+  #out { width:100%; min-height: 220px; margin-top: 10px; display:none; }
+  #msg { color: var(--muted); font-size: 14px; text-align:center; width:100%; }
+  .count { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Open questions</h1>
+  <p class="lead">Tap a choice, or type a note, under each question. Your answers are kept on this device as you go. When you are done, press <b>Copy my answers</b> and paste them back to the session.</p>
+  <p class="count" id="count"></p>
+  <div id="form"></div>
+</main>
+<div class="bar">
+  <button class="btn" id="copy" type="button">Copy my answers</button>
+  <button class="btn quiet" id="clear" type="button">Clear all</button>
+  <div id="msg"></div>
+  <textarea id="out" readonly aria-label="Your answers as text"></textarea>
+</div>
+<script>
+(function () {
+  var SECTIONS = [
+    { title: "Bonus and challenge", items: [
+      { n: 1, t: "A quarter and up. Bonus and challenge together are at least a quarter of the questions, or exactly a quarter?", c: ["At least a quarter", "Exactly a quarter"] },
+      { n: 2, t: "Challenge items in the approved sets B and C: each lesson's challenge block has about 11 items, more than the 5% rule allows. What should happen?", c: ["Rework now", "Hold until the prototype is reviewed", "Leave as they are"] } ] },
+    { title: "Points and credits (older track)", items: [
+      { n: 3, t: "Which items count as challenge (5 points), and which count as bonus (no points)?", c: [] },
+      { n: 4, t: "Credits: across all sets entered, or per set?", c: ["Across all sets", "Per set"] },
+      { n: 5, t: "Where are points kept?", c: ["On this device only", "In the family database"] } ] },
+    { title: "The set page (prototype first)", items: [
+      { n: 6, t: "Density and working space: Joey 6 to 8 sums a side, Roo 12, the older track 16 to 24 with a clear third of the page for working?", c: ["Approve", "Change it"] },
+      { n: 7, t: "Headers on the approved sets (code, lesson name, page 1 of 2, date made). This changes approved printed pages.", c: ["Yes, after my check", "Yes, now", "No"] },
+      { n: 8, t: "The prototype (prototype/set-refined.html, lesson 1 of set B): does the look work? What should change?", c: [] },
+      { n: 9, t: "One instruction line per block, for example \"Find the missing number\" above the challenge block.", c: ["Yes", "No"] },
+      { n: 10, t: "Pictures on the back: keep them on the first four back sums only (the borrowing lessons)?", c: ["Keep the first four", "Change it"] },
+      { n: 11, t: "Set codes: SB1 for set B lesson 1, SC1 for set C lesson 1. Yes, or a different scheme?", c: ["Yes", "Different scheme"] } ] },
+    { title: "Patterns and curriculum", items: [
+      { n: 12, t: "Pattern lessons: which subject first?", c: ["Addition sums", "Number sequences", "Shapes"] },
+      { n: 13, t: "Future curriculum planning: how often should the next steps be updated?", c: ["Each merge", "Weekly", "Monthly"] },
+      { n: 14, t: "Study notes: links now (videos, diagrams, websites), or later?", c: ["Now", "Later"] },
+      { n: 15, t: "The younger track: sets and Saturdays too, or review sheets only for now?", c: ["Sets and Saturdays too", "Review sheets only"] },
+      { n: 16, t: "Review sheets: follow the template rules, or keep the current ones?", c: ["Follow the templates", "Keep the current ones"] },
+      { n: 17, t: "Digital timer on the worksheet screen: keep 10 minutes, or another length?", c: ["Keep 10 minutes", "Change it"] } ] },
+    { title: "Pencil work on screen", items: [
+      { n: 18, t: "iPad test: when can you try the pen on an iPad?", c: [] },
+      { n: 19, t: "Submitted work: keep it on the device, or in the family database so it can be reviewed from any device?", c: ["On this device", "In the family database"] },
+      { n: 20, t: "Tutor review view (where submitted work and progress are seen): next, or later?", c: ["Next", "Later"] } ] }
+  ];
+  var KEY = "lk.openQuestions.v05";
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }
+  var form = document.getElementById("form");
+  var total = 0;
+  SECTIONS.forEach(function (sec) {
+    var h = document.createElement("h2"); h.textContent = sec.title; form.appendChild(h);
+    sec.items.forEach(function (it) {
+      total++;
+      var box = document.createElement("div"); box.className = "q"; box.id = "q" + it.n;
+      var st = saved[it.n] || { choice: "", note: "" };
+      box.innerHTML = '<div class="n">Question ' + it.n + '</div><div class="t"></div><div class="chips"></div><textarea aria-label="Note for question ' + it.n + '" placeholder="Your note (optional)"></textarea>';
+      box.querySelector(".t").textContent = it.t;
+      var chips = box.querySelector(".chips");
+      it.c.forEach(function (label) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "chip" + (st.choice === label ? " on" : ""); b.textContent = label;
+        b.addEventListener("click", function () {
+          st.choice = (st.choice === label) ? "" : label; saved[it.n] = st; save();
+          Array.prototype.forEach.call(chips.children, function (c) { c.classList.toggle("on", c.textContent === st.choice); });
+        });
+        chips.appendChild(b);
+      });
+      var ta = box.querySelector("textarea"); ta.value = st.note || "";
+      ta.addEventListener("input", function () { st.note = ta.value; saved[it.n] = st; save(); });
+      form.appendChild(box);
+    });
+  });
+  document.getElementById("count").textContent = total + " questions";
+  function answersText() {
+    var lines = [];
+    SECTIONS.forEach(function (sec) {
+      sec.items.forEach(function (it) {
+        var st = saved[it.n] || {};
+        var a = [st.choice, st.note].filter(function (x) { return x && x.trim(); }).join(" — ");
+        lines.push(it.n + ". " + (a || "(no answer)"));
+      });
+    });
+    return "Answers to the open questions (convo v0.5):\n" + lines.join("\n");
+  }
+  var msg = document.getElementById("msg"), out = document.getElementById("out");
+  document.getElementById("copy").addEventListener("click", function () {
+    var text = answersText();
+    out.value = text; out.style.display = "block";
+    var done = function () { msg.textContent = "Copied. Paste it into the session."; };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { out.select(); msg.textContent = "Select the text below and copy it."; });
+      } else { out.select(); msg.textContent = "Select the text below and copy it."; }
+    } catch (e) { out.select(); msg.textContent = "Select the text below and copy it."; }
+  });
+  document.getElementById("clear").addEventListener("click", function () {
+    saved = {}; save(); location.reload();
+  });
+})();
+</script>
+</body>
+</html>
