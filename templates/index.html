@@ -49,9 +49,9 @@
 
   <h2>Save</h2>
   <div class="panel">
-    <p>Changes are kept in this page until you reload. Download the file and replace <code>data/templates.js</code> with it.</p>
+    <p>Changes stay on this page until you reload. Download the file to keep them.</p>
     <div class="links"><button class="btn quiet" id="approveAll" type="button">Approve all templates</button> <button class="btn ok" id="download" type="button">Download templates.js</button> <small id="reviewMsg" class="muted"></small></div>
-    <div class="warn"><b>How it is used.</b> The sheet makers read these rules from <code>data/templates.js</code>. After you replace the file, run <code>node tools/check_templates.js</code>, then rebuild the sheets that changed with their <code>tools/make_*.js</code> script.</div>
+    <div class="warn"><b>How it is used.</b> The sheets follow these rules the next time they are made. Some rule choices cannot make a sheet, and the page says so next to the rule.</div>
   </div>
 </main>
 <script src="../data/templates.js"></script>
