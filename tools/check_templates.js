@@ -57,6 +57,16 @@ for (let n = 1; n <= 10; n++) {
     for (const pr of x.prints) if (!fs.existsSync(path.join(root, pr.pdf))) problems.push(`missing file ${pr.pdf}`);
   }
 }
+// Subtraction sets B and C (as approved): 9 lessons, 423 problems each, and a challenge block on every lesson's back.
+{
+  for (const [name, seed] of [['B', 20261209], ['C', 20261212]]) {
+    const set = drills.buildSet(seed);
+    const challengeBlocks = set.lessons.filter(l => l.back.includes('Challenge')).length;
+    if (set.lessons.length !== 9) problems.push(`set ${name}: ${set.lessons.length} lessons (need 9)`);
+    if (set.problems !== 423) problems.push(`set ${name}: ${set.problems} problems (approved: 423)`);
+    if (challengeBlocks !== 9) problems.push(`set ${name}: ${challengeBlocks} challenge blocks (need 9)`);
+  }
+}
 // Pattern lessons: on at least half the sheets, with an integer answer for the grown-up.
 {
   let on = 0;

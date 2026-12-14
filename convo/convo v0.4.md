@@ -46,3 +46,11 @@ Status: the form is built on the older track's Planner section (version 2.0.14, 
 Rule as confirmed by the owner: basic 1 point each, cap 10 per set; challenge 5 points each; one credit per 50 points.
 
 Update (owner): the basic cap applies to each lesson, not to the whole set. Set B has nine lessons, and each can earn up to 10 basic points plus its challenge points. Sets B and C together (18 lessons) can earn 270 points, which is 5 credits at 50 points each.
+
+## Correction: the challenge items in sets B and C
+
+- I counted 9 challenge items per set. That was wrong: 9 is the number of challenge headings, one per lesson.
+- Each challenge block holds about ten items: four missing-number sums, three plain subtractions, and open questions. A set has 9 blocks, so about 90 challenge items.
+- The points rule has to say what counts as a challenge question before the totals can be worked out. Open question: which items are challenge (5 points) and which are bonus?
+- The rebuilt builder now matches the approved sets B and C (same characters, 4,304 each). The check in `tools/check_templates.js` keeps it that way.
+- Still open: the set headers. The approved sets have no code, name line or page footer. Adding them would change approved printed pages, so that needs your check first.

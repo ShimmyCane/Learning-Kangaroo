@@ -121,10 +121,14 @@
       }
       const rev = g.review(L, 13);
       for (const q of rev) if (q.a - q.b !== q.answer || !RULES[q.lesson](q.a, q.b)) checks.push(`lesson ${L} review`);
+      // The back: 13 review sums (the first four with a picture), then the challenge block (one heading and its items).
+      const bon = g.bonus();
       const backCells = [
         ...rev.map((q, i) => (i < 4 ? vsum(q).replace(/<\/div>$/, pic(q) + '</div>') : vsum(q))),
+        `<div class="cell hz"><div class="text"><b>🌶️ Challenge</b></div></div>`,
+        ...bon.map(t => `<div class="cell hz"><div class="text">${esc(t)}</div></div>`),
       ];
-      problems += fr.length + rev.length;
+      problems += fr.length + rev.length + bon.length;
       lessons.push({
         L, name: NAMES[L],
         front: `<div class="page"><div class="grid">${fr.map(vsum).join('')}</div></div>`,
