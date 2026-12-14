@@ -1,5 +1,6 @@
 // Version tracker: one entry per change, newest first. Shown in each page's settings.
 window.LK_VERSIONS = [
+  { version: "2.0.27", date: "2026-12-14", page: "js/settings.js, js/app.js", summary: "The Settings notes show open and closed counts, a Closed list with Reopen, and refresh from the database each time the drawer opens (when signed in)." },
   { version: "2.0.26", date: "2026-12-14", page: "prototype/set-refined.html, convo/convo v0.6.md", summary: "Prototype only: two sketches for where the answer goes (typed boxes, or written on the line with the pen)." },
   { version: "2.0.25", date: "2026-12-14", page: "corner/write.html", summary: "The worksheet on screen fits the width of a phone or tablet (it was 816 pixels wide and ran off the screen)." },
   { version: "2.0.24", date: "2026-12-14", page: "past/index.html", summary: "Each planned week under Ahead has a scratchpad (kept on this device). In-progress work shows in the Past tab." },
