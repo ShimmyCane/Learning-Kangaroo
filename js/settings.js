@@ -33,7 +33,7 @@
         <button class="btn" type="submit">Save note</button>
       </form>
       <div class="lk-filter">
-        <label>Show <select data-lk="filter"><option value="all">all</option>${STATUSES.map(([s, t]) => `<option value="${s}">${t}</option>`).join("")}</select></label>
+        <label>Show <select data-lk="filter"><option value="all">all</option>${STATUSES.map(([s, t]) => `<option value="${s}"${s === "open" ? " selected" : ""}>${t}</option>`).join("")}</select></label>
       </div>
       <div class="lk-sync"><button type="button" class="btn quiet" data-lk="sync">Sync notes</button> <small data-lk="sync-msg"></small></div>
       <ul class="plain lk-notes" data-lk="notes"></ul>
