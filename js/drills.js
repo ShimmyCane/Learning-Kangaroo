@@ -88,7 +88,8 @@
     function bonus() {
       const items = [];
       for (let i = 0; i < 4; i++) { const x = ri(30, 80), c = ri(10, x - 10); items.push(`□ − ${c} = ${x - c}`); }
-      for (let i = 0; i < 3; i++) { const a = ri(3, 30), b = a + ri(5, 30); items.push(`${a} − ${b} = ?`); }
+      // Plain subtractions with a positive answer only: negative numbers are a later idea, not for these sheets.
+      for (let i = 0; i < 3; i++) { const a = ri(20, 80), b = ri(3, a - 5); items.push(`${a} − ${b} = ?`); }
       const d = ri(15, 35) | 1, s = ri(40, 99), big = (s + d) % 2 === 0 ? s : s + 1;
       items.push(`Two numbers differ by ${d} and add to ${big}. What are they?`);
       const ds = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4);
@@ -109,35 +110,52 @@
   }
 
   // Build one whole set. Returns { seed, lessons: [{ L, name, front, back }], problems, checks }.
-  function buildSet(seed) {
+  // A printed set: nine lessons, each with a front (24 sums) and a back. The back has the 13 review sums (the first four
+  // with a picture), then one challenge item (an introductory idea, beyond synthesis), then the bonus items (broad
+  // synthesis). Challenge is one item a lesson; bonus and challenge together are about a quarter of the questions.
+  // Every page has a header (code, set, lesson) and a footer (page and the date the set was made).
+  const SET_MADE = '2026-12-14';
+  function buildSet(seed, letter) {
+    const set = letter || 'B';
     const g = makeGen(seed);
     const lessons = [];
     const checks = [];
     let problems = 0;
+    const head = (code, L, side) => `<div class="setHead"><div><b>${code}</b> · Subtraction set ${set} · Lesson ${L + 1}: ${esc(NAMES[L])}</div><div>${side}</div></div>`;
+    const foot = n => `<div class="setFoot"><span>Page ${n} of 2 · made ${SET_MADE}</span><span>Keep going. Mistakes help you learn.</span></div>`;
     for (let L = 0; L <= 8; L++) {
+      const code = `S${set}${L + 1}`;
       const fr = g.front(L);
       for (const q of fr) {
         if (!q || q.a - q.b !== q.answer || !RULES[L](q.a, q.b)) checks.push(`lesson ${L} front`);
       }
       const rev = g.review(L, 13);
       for (const q of rev) if (q.a - q.b !== q.answer || !RULES[q.lesson](q.a, q.b)) checks.push(`lesson ${L} review`);
+      const bon = g.bonus();
+      const challenge = bon[0];          // the missing-number item: an introductory idea
+      const bonusItems = bon.slice(4);   // the plain subtractions and the open questions: broad synthesis
       const backCells = [
         ...rev.map((q, i) => (i < 4 ? vsum(q).replace(/<\/div>$/, pic(q) + '</div>') : vsum(q))),
+        `<div class="cell hz"><div class="text"><b>🌶️ Challenge</b></div></div>`,
+        `<div class="cell hz"><div class="text">${esc(challenge)}</div></div>`,
+        `<div class="cell hz"><div class="text"><b>◆ Bonus</b></div></div>`,
+        ...bonusItems.map(t => `<div class="cell hz"><div class="text">${esc(t)}</div></div>`),
       ];
-      problems += fr.length + rev.length;
+      problems += fr.length + rev.length + bon.length;
       lessons.push({
-        L, name: NAMES[L],
-        front: `<div class="page"><div class="grid">${fr.map(vsum).join('')}</div></div>`,
-        back: `<div class="page"><div class="grid">${backCells.join('')}</div></div>`,
+        L, name: NAMES[L], code,
+        front: `<div class="page">${head(code, L, 'front')}<div class="grid">${fr.map(vsum).join('')}</div>${foot(1)}</div>`,
+        back: `<div class="page">${head(code, L, 'back')}<div class="grid">${backCells.join('')}</div>${foot(2)}</div>`,
       });
     }
-    return { seed, lessons, problems, checks };
+    return { seed, letter: set, lessons, problems, checks };
   }
 
   const CSS = `@page{size:letter portrait;margin:0}
 .page{width:8.5in;height:11in;padding:.5in .5in .45in;display:flex;flex-direction:column;break-after:page;background:#fff;color:#2b2433;font-family:"Playpen Sans",system-ui,sans-serif}
 .grid{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));column-gap:12px;row-gap:6px}
 .cell{display:flex;flex-direction:column;justify-content:center}
+.setHead{display:flex;justify-content:space-between;font:16px "Playpen Sans",system-ui,sans-serif;border-bottom:1.5px solid #2b2433;padding-bottom:6px;margin-bottom:8px}.setFoot{display:flex;justify-content:space-between;font:13px "Playpen Sans",system-ui,sans-serif;margin-top:auto;border-top:1px solid #2b2433;padding-top:4px}
 .sum{width:1.05in;font-size:34px;line-height:1.05;text-align:right}
 .bot{position:relative}.op{position:absolute;left:0}
 .rule{border-bottom:2.2px solid #2b2433;margin-top:2px}
@@ -355,14 +373,18 @@
 
   // The back of a sheet has space for bonus and challenge questions, which are supplied elsewhere.
   // Bonus: 25% of the sheet's 24 problems (6). Challenge: 5% (1). The space is blank; no text is printed here.
-  const BONUS_SLOTS = 6, CHALLENGE_SLOTS = 1;
+  // Bonus and challenge together are a quarter of the 24 questions (6); challenge is 5% (1); bonus is the rest (5).
+  const SHEET_QUESTIONS = 24;
+  const EXTRA_TOTAL = Math.round(SHEET_QUESTIONS * 0.25);
+  const CHALLENGE_SLOTS = Math.max(1, Math.round(SHEET_QUESTIONS * 0.05));
+  const BONUS_SLOTS = EXTRA_TOTAL - CHALLENGE_SLOTS;
   function extrasBlock(n) {
     const slot = (cls, i) => `<div class="slot ${cls}" aria-label="space ${i + 1}"></div>`;
     const bonus = Array.from({ length: BONUS_SLOTS }, (_, i) => slot('bonus', i)).join('');
     const challenge = Array.from({ length: CHALLENGE_SLOTS }, (_, i) => slot('challenge', i)).join('');
     const pat = buildPatternBlock(n);
-    return `<div class="extras"><div class="xbox bonus"><div class="xlabel">◆ Bonus <small>(${BONUS_SLOTS})</small></div><div class="slots">${bonus}</div></div>` +
-      `<div class="xbox challenge"><div class="xlabel">★ Challenge <small>(${CHALLENGE_SLOTS})</small></div><div class="slots">${challenge}</div></div>` +
+    return `<div class="extras"><div class="xbox bonus"><div class="xlabel">◆ Bonus: a mix of what you know <small>(${BONUS_SLOTS})</small></div><div class="slots">${bonus}</div></div>` +
+      `<div class="xbox challenge"><div class="xlabel">★ Challenge: a new idea <small>(${CHALLENGE_SLOTS})</small></div><div class="slots">${challenge}</div></div>` +
       (pat ? pat.html : '') + `</div>`;
   }
   const FAMILY = { add: 0, multi: 1, sub: 2 };

@@ -45,7 +45,7 @@ for (let n = 1; n <= 10; n++) {
 {
   for (const [name, sheet] of [['addition', drills.buildAddSheet(4, { framed: true, extras: true })], ['multi-step', drills.buildMultiSheet(4, { extras: true })], ['subtraction', drills.buildSubSheet(4, { extras: true })]]) {
     const b = (sheet.back.match(/slot bonus/g) || []).length, c = (sheet.back.match(/slot challenge/g) || []).length;
-    if (b !== 6 || c !== 1) problems.push(`${name} back: ${b} bonus and ${c} challenge slots (need 6 and 1)`);
+    if (b !== 5 || c !== 1) problems.push(`${name} back: ${b} bonus and ${c} challenge slots (need 5 and 1: bonus and challenge a quarter of 24, challenge 5%)`);
   }
 }
 // Saturday sessions: only for the older track; each is a Saturday, and its set and review files exist.
@@ -55,6 +55,20 @@ for (let n = 1; n <= 10; n++) {
   for (const x of plan.sessionsFor('older')) {
     if (new Date(x.date + 'T12:00:00Z').getUTCDay() !== 6) problems.push(`session ${x.label} is not a Saturday`);
     for (const pr of x.prints) if (!fs.existsSync(path.join(root, pr.pdf))) problems.push(`missing file ${pr.pdf}`);
+  }
+}
+// Subtraction sets B and C (as approved): 9 lessons, 423 problems each, and a challenge block on every lesson's back.
+{
+  for (const [name, seed] of [['B', 20261209], ['C', 20261212]]) {
+    const set = drills.buildSet(seed, name);
+    const challengeBlocks = set.lessons.filter(l => l.back.includes('Challenge')).length;
+    const challengeItems = set.lessons.filter(l => (l.back.match(/class="cell/g) || []).length === 22).length;
+    if (set.lessons.length !== 9) problems.push(`set ${name}: ${set.lessons.length} lessons (need 9)`);
+    if (set.problems !== 423) problems.push(`set ${name}: ${set.problems} problems (approved: 423)`);
+    if (challengeBlocks !== 9) problems.push(`set ${name}: ${challengeBlocks} challenge blocks (need 9)`);
+    const negatives = set.lessons.flatMap(l => (l.back.match(/\d+ − \d+ = \?/g) || []).filter(t => { const [a, , b] = t.split(' '); return Number(a) < Number(b); }));
+    if (negatives.length) problems.push(`set ${name}: ${negatives.length} plain subtraction(s) with a negative answer, e.g. ${negatives[0]}`);
+    if (challengeItems !== 9) problems.push(`set ${name}: ${challengeItems} lessons with 22 back cells (need 9: 13 review, challenge, bonus)`);
   }
 }
 // Pattern lessons: on at least half the sheets, with an integer answer for the grown-up.

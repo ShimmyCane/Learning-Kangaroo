@@ -3,6 +3,15 @@
 // A hidden rule is a test on the answer: every answer on the sheet (front and back) satisfies it.
 window.LK_TEMPLATES = {
   version: 1,
+  // Extra questions on a sheet. Bonus and challenge together are at least a quarter of the questions.
+  // Challenge is 5% of the total. Bonus is the rest of the quarter: broad synthesis of ideas already learned.
+  // Challenge is an introductory idea the child will meet later, beyond synthesis.
+  extras: {
+    together_share: 0.25,
+    challenge_share: 0.05,
+    bonus: "broad synthesis of ideas already learned",
+    challenge: "an introductory idea the child will meet later, beyond synthesis"
+  },
   rules: [
     { id: "even",             label: "every answer is even",          test: "v % 2 === 0" },
     { id: "ends-in-5",        label: "every answer ends in 5",        test: "v % 10 === 5" },

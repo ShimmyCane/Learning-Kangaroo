@@ -180,6 +180,9 @@
 
   <p class="foot">About the style: Math Kangaroo (Kangourou des Mathématiques) began in France in 1991, inspired by the Australian Mathematics Competition, and is now held in many countries. Its questions use pictures, a little story and five choices. The English and Chinese worksheets borrow that format only. Every question here is our own.</p>
   <p class="foot">Settings and the family sign-in are in the ⚙️ button on every page.</p>
+  <h2>Sheet cards</h2>
+  <p class="muted">What each kind of sheet is for, how it is built, and how it links to the plan.</p>
+  <div id="sheetCards"></div>
   <h2>Past worksheets to print</h2>
   <p class="muted">The printable PDFs of earlier worksheets, by set. Each opens to print.</p>
   <style>
@@ -263,6 +266,14 @@
 <li><span>Subtraction sheet 9</span> <a class="btn quiet" href="../drills/subtraction-sheet-09.pdf">🖨️ Open to print</a></li>
 <li><span>Subtraction sheet 10</span> <a class="btn quiet" href="../drills/subtraction-sheet-10.pdf">🖨️ Open to print</a></li>
   </ul></details>
+<script src="../data/sheet-cards.js"></script>
+<script>
+(function () {
+  const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+  const cards = window.LK_SHEET_CARDS || [];
+  document.getElementById("sheetCards").innerHTML = cards.map(c => `<details class="ready" style="border:1px solid #ddd;border-radius:12px;padding:8px 14px;margin:8px 0;background:#fff"><summary style="cursor:pointer;font-weight:600">${esc(c.name)} <small>· ${esc(c.kind)}</small></summary><dl style="margin:8px 0 0"><dt><b>Purpose</b></dt><dd>${esc(c.purpose)}</dd><dt><b>How it is built</b></dt><dd>${esc(c.rule)}</dd><dt><b>Bonus</b></dt><dd>${esc(c.bonus)}</dd><dt><b>Challenge</b></dt><dd>${esc(c.challenge)}</dd><dt><b>Plan</b></dt><dd>${esc(c.plan)}</dd></dl></details>`).join("");
+})();
+</script>
 </main>
 <script src="../js/kangaroo.js"></script>
 <script src="../data/questions.js"></script>

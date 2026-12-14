@@ -76,22 +76,22 @@ window.LK_PLAN = {
   {
    "week": 2,
    "start": "2026-12-14",
-   "fresh": "Two-digit addition, with carrying; Four-step + and − (older track)",
-   "review": "Two-digit addition, no carrying ×7; Two-digit addition, with carrying ×4; Two-digit subtraction, no borrowing ×7; Two-digit subtraction, borrowing ×6; Four-step + and − (older track) ×4",
+   "fresh": "Two-digit addition, with carrying; Four-step + and −",
+   "review": "Two-digit addition, no carrying ×7; Two-digit addition, with carrying ×4; Two-digit subtraction, no borrowing ×7; Two-digit subtraction, borrowing ×6; Four-step + and − ×4",
    "pdf": "drills/review-week-02-older.pdf"
   },
   {
    "week": 3,
    "start": "2026-12-21",
    "fresh": "Three- and four-digit addition",
-   "review": "Two-digit addition, no carrying ×2; Two-digit addition, with carrying ×3; Three- and four-digit addition ×4; Two-digit subtraction, no borrowing ×2; Two-digit subtraction, borrowing ×2; Four-step + and − (older track) ×3",
+   "review": "Two-digit addition, no carrying ×2; Two-digit addition, with carrying ×3; Three- and four-digit addition ×4; Two-digit subtraction, no borrowing ×2; Two-digit subtraction, borrowing ×2; Four-step + and − ×3",
    "pdf": "drills/review-week-03-older.pdf"
   },
   {
    "week": 4,
    "start": "2026-12-28",
    "fresh": "",
-   "review": "Two-digit addition, with carrying ×2; Three- and four-digit addition ×3; Four-step + and − (older track) ×2",
+   "review": "Two-digit addition, with carrying ×2; Three- and four-digit addition ×3; Four-step + and − ×2",
    "pdf": "drills/review-week-04-older.pdf"
   },
   {
@@ -105,7 +105,7 @@ window.LK_PLAN = {
    "week": 6,
    "start": "2027-01-11",
    "fresh": "Multi-step + and −, mostly one-digit",
-   "review": "Two-digit addition, with carrying ×2; Multi-step + and −, mostly one-digit ×4; Four-step + and − (older track) ×2",
+   "review": "Two-digit addition, with carrying ×2; Multi-step + and −, mostly one-digit ×4; Four-step + and − ×2",
    "pdf": "drills/review-week-06-older.pdf"
   },
   {

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/look.css">
+<title>Work on the sheet · Learning Kangaroo</title>
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><div><a href="index.html" style="text-decoration:none"><h1>Learning Kangaroo</h1></a><p class="lead" id="title">Work on the sheet</p></div></header>
+  <div class="row noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+    <button class="btn" id="penBtn" type="button">✏️ Pen on</button>
+    <button class="btn quiet" id="clearBtn" type="button">Clear the drawing</button>
+    <button class="btn quiet" id="saveBtn" type="button">Save for later</button>
+    <button class="btn go" id="submitBtn" type="button">Submit</button>
+  </div>
+  <p class="muted noprint" id="status"><small>Work on paper or with the pen. Write each answer on its line. When you are done, press Submit. Nothing is marked on the website: your grown-up will look at your work.</small></p>
+  <div id="sheet"></div>
+  <div id="answers" class="noprint" style="margin-top:12px"></div>
+</main>
+<script src="../data/versions.js"></script>
+<script src="../data/blurbs.js"></script>
+<script src="../data/extras.js"></script>
+<script src="../data/templates.js"></script>
+<script src="../js/drills.js"></script>
+<script src="../js/ink.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/family-sync.js"></script>
+<script src="../js/settings.js"></script>
+<script>
+(function () {
+  // Prototype: one lesson of a set, written on screen with a pen, answers on lines, then submitted.
+  // Nothing is scored here. A submission keeps the answers and a small picture of the page, for the grown-up to look at later.
+  const q = new URLSearchParams(location.search);
+  const track = q.get("track") === "older" ? "older" : "younger";
+  const setLetter = (q.get("set") || "B").toUpperCase();
+  const lessonNo = Math.max(0, Math.min(8, Number(q.get("lesson") || 0)));
+  const SEEDS = { B: 20261209, C: 20261212 };
+  const label = track === "older" ? "Roo" : "Joey";
+  document.getElementById("title").textContent = `${label}'s sheet: subtraction set ${setLetter}, lesson ${lessonNo + 1}`;
+
+  const set = LKDrills.buildSet(SEEDS[setLetter] || SEEDS.B);
+  const lesson = set.lessons[lessonNo];
+  const style = document.createElement("style"); style.textContent = LKDrills.CSS; document.head.appendChild(style);
+  const sheet = document.getElementById("sheet");
+  sheet.innerHTML = lesson.front;
+  const page = sheet.querySelector(".page");
+  page.classList.add("writable");
+  // The sheet is letter size (816 px wide). Shrink it to fit the screen, so a phone or tablet shows the whole width.
+  const PAGE_PX = 816;
+  function fit() {
+    const z = Math.min(1, (window.innerWidth - 24) / PAGE_PX);
+    page.style.zoom = z < 1 ? String(z) : "";
+  }
+  fit();
+  window.addEventListener("resize", fit);
+
+  // The answer lines: one per sum, in order, for the child to write on.
+  const sums = (page.querySelectorAll(".sum").length) || 12;
+  const rows = Array.from({ length: sums }, (_, i) => `<label style="display:inline-flex;gap:4px;align-items:center;margin:4px 8px 4px 0"><b>${i + 1}</b><input type="text" data-ans="${i}" inputmode="numeric" style="width:70px;border:none;border-bottom:2px solid #2b2433;font:18px system-ui;background:transparent"></label>`).join("");
+  document.getElementById("answers").innerHTML = `<h3>Your answers</h3><div>${rows}</div>`;
+
+  // The pen: a drawing layer on the page, off until the pen is on.
+  const ink = LKInk.attach(page);
+  let penOn = false;
+  document.getElementById("penBtn").addEventListener("click", function () {
+    penOn = !penOn; ink.setActive(penOn);
+    this.textContent = penOn ? "✏️ Pen off" : "✏️ Pen on";
+  });
+  document.getElementById("clearBtn").addEventListener("click", function () { ink.clear(); });
+
+  const KEY = "lk.sheets." + track;
+  const readAll = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
+  const answersNow = () => Array.from(document.querySelectorAll("[data-ans]")).map(i => i.value.trim());
+  const restore = (entry) => {
+    entry.answers.forEach((v, i) => { const el = document.querySelector(`[data-ans="${i}"]`); if (el) el.value = v; });
+  };
+  // Keep the last draft for this sheet, so it can be picked up again.
+  const draftKey = `draft:${setLetter}:${lessonNo}`;
+  const drafts = readAll().filter(e => e.key === draftKey && e.status === "draft");
+  if (drafts.length) restore(drafts[drafts.length - 1]);
+
+  const status = document.getElementById("status");
+  document.getElementById("saveBtn").addEventListener("click", function () {
+    const entries = readAll().filter(e => e.key !== draftKey);
+    entries.push({ key: draftKey, status: "draft", set: setLetter, lesson: lessonNo, date: new Date().toISOString().slice(0, 10), answers: answersNow() });
+    localStorage.setItem(KEY, JSON.stringify(entries));
+    status.textContent = "Saved. You can come back to it.";
+  });
+  document.getElementById("submitBtn").addEventListener("click", function () {
+    const answers = answersNow();
+    if (answers.every(a => a === "")) { status.textContent = "Write at least one answer before you submit."; return; }
+    const strokes = ink.getStrokes();
+    const row = { who: track, set_code: "S" + setLetter + (lessonNo + 1), lesson_no: lessonNo + 1, answers: answers, strokes: strokes };
+    const keepDevice = () => {
+      const entries = readAll().filter(e => e.key !== draftKey);
+      entries.push({ key: draftKey, status: "submitted", set: setLetter, lesson: lessonNo, date: new Date().toISOString().slice(0, 10), answers: answers, strokes: strokes });
+      localStorage.setItem(KEY, JSON.stringify(entries));
+    };
+    if (window.LKFamily && LKFamily.signedIn && LKFamily.signedIn()) {
+      LKFamily.saveSubmission(row).then(function () {
+        status.textContent = "Submitted. Well done. Your grown-up will look at your work.";
+      }, function () {
+        keepDevice();
+        status.textContent = "Saved on this device for now (the database could not be reached). It will be sent later.";
+      });
+    } else {
+      keepDevice();
+      status.textContent = "Submitted on this device. Your grown-up will look at your work.";
+    }
+  });
+})();
+</script>
+</body>
+</html>

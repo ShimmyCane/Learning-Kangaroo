@@ -28,7 +28,8 @@
 <script src="../data/versions.js"></script>
 <script src="../data/plan-weeks.js"></script>
 <script src="../data/next-steps.js"></script>
-<script src="../js/points.js"></script>
+<script src="../data/log.js"></script>
+<script src="../js/ink.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/family-sync.js"></script>
 <script src="../js/settings.js"></script>
@@ -60,17 +61,21 @@
   document.getElementById("btnJoey").textContent = TRACKS[0].name;
   document.getElementById("btnRoo").textContent = TRACKS[1].name;
 
+  // Each child's page: Past (what was done), This week (what to print now), Ahead (what is scheduled).
+  const TODAY = new Date().toISOString().slice(0, 10);
+  const weekRow = w => {
+    const print = w.pdf ? `<a class="btn go" href="../${esc(w.pdf)}" target="_blank" rel="noopener">🖨️ Print review</a>` : "<span class=\"muted\">no review yet</span>";
+    return `<div class="wk" style="border-top:1px solid #e4dccb;padding:10px 0"><div><b>Week ${esc(w.week)}</b> · starts ${esc(w.start)}</div><div><small>New:</small> ${esc(w.fresh || "consolidation")}</div><div><small>Review this week:</small> ${esc(w.review || "—")}</div><div style="margin-top:6px">${print}</div></div>`;
+  };
   const html = TRACKS.map(t => {
-    // The plan: one row per week, with the review sheet to print.
-    const rows = (plans[t.who] || []).map(w => {
-      const print = w.pdf ? `<a class="btn go" href="../${esc(w.pdf)}" target="_blank" rel="noopener">🖨️ Print review</a>` : "<span class=\"muted\">no review yet</span>";
-      return `<div class="wk" style="border-top:1px solid #e4dccb;padding:10px 0"><div><b>Week ${esc(w.week)}</b> · starts ${esc(w.start)}</div><div><small>New:</small> ${esc(w.fresh || "consolidation")}</div><div><small>Review this week:</small> ${esc(w.review || "—")}</div><div style="margin-top:6px">${print}</div></div>`;
-    }).join("");
-    const plan = rows
-      ? `<div class="weeks">${rows}</div>`
-      : "<p class=\"muted\">No plan yet.</p>";
+    const weeksAll = plans[t.who] || [];
+    // The current week is the last plan week that has started; before the plan starts, the first week.
+    let cur = weeksAll.findIndex(w => w.start > TODAY) - 1;
+    if (cur < 0) cur = weeksAll.length && weeksAll[0].start > TODAY ? 0 : Math.max(0, weeksAll.length - 1);
+    const thisWeek = weeksAll[cur];
+    const ahead = weeksAll.slice(cur + 1);
 
-    // What was done: notebook entries and marks.
+    // Past: notebook entries and marks for this child.
     const items = [];
     notebook.forEach(e => { if (e && !e.deleted && e.profile === t.id) items.push({ date: e.date || "", text: "Notebook · " + (e.kind || "") + (e.topic ? " · " + e.topic : "") + (e.result ? " · " + e.result : "") }); });
     marks.forEach(m => {
@@ -79,11 +84,12 @@
       if (m.kind === "printed") items.push({ date: day, text: "Printed " + m.code });
       else if (m.kind === "result") items.push({ date: day, text: m.code + " · " + (m.score === 1 ? "right" : m.score === 0 ? "wrong" : "skipped") });
     });
+    // The log (data/log.js) for this child, plus anything marked on this device.
+    (window.LK_LOG || []).forEach(e => { if (e.track === "both" || e.track === t.who) items.push({ date: e.date, text: e.text }); });
     items.sort((x, y) => (x.date < y.date ? 1 : -1));
     const done = items.length
       ? "<ul class=\"plain\">" + items.slice(0, 40).map(i => "<li><small>" + esc(i.date || "undated") + "</small> " + esc(i.text) + "</li>").join("") + "</ul>"
       : "<p class=\"muted\">Nothing recorded yet on this device.</p>";
-
     const p = kids[t.id];
     const weeks = [];
     if (p && p.weeks) Object.keys(p.weeks).sort((a, b) => a - b).forEach(k => {
@@ -91,40 +97,56 @@
       const right = ans.filter(x => x.correct === true).length, marked = ans.filter(x => x.correct !== null && x.correct !== undefined).length;
       weeks.push("<li>Week " + esc(k) + (w.printed ? " · printed" : "") + (marked ? " · " + right + " of " + marked + " right on screen" : "") + (w.feedback ? " · feeling: " + esc(w.feedback) : "") + "</li>");
     });
+    const points = "";
+
+    const sessions = (window.LK_SESSIONS || {})[t.who] || [];
+    const aheadSessions = sessions.length ? `<h4>Saturdays</h4><ul class="plain">${sessions.map(x => `<li><b>${esc(x.label)}</b><div>${x.prints.map(p => `<a class="btn go" href="../${esc(p.pdf)}" target="_blank" rel="noopener">🖨️ ${esc(p.text)}</a>`).join(" ")}</div></li>`).join("")}</ul>` : "";
+    const nx = (window.LK_NEXT || {})[t.who];
+    const next = nx ? `<h4>Next steps</h4><p class="muted"><small>Updated ${esc(nx.updated)} · ${esc(nx.source)}</small></p><ul class="plain">${nx.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : "";
 
     return `<section class="panel child" id="${t.id}"><h2>${esc(t.name)}</h2>` +
-      (t.who === "older" ? `<h3>Points and credits</h3><p class="muted"><small>Basic questions: 1 point each, up to 10 a set. Challenge: 5 points each, no limit. One credit for every 50 points.</small></p><form id="pointsForm" class="points"><label>Lesson <input id="ptSet" value="B1" size="4"></label> <label>Basic right <input id="ptBasic" type="number" min="0" value="0" size="4"></label> <label>Challenge right <input id="ptChallenge" type="number" min="0" value="0" size="4"></label> <button class="btn" type="submit">Add</button></form><div id="ptOut"></div><ul class="plain" id="ptList"></ul>` : "") +
-      (() => { const list = (window.LK_SESSIONS || {})[t.who] || []; if (!list.length) return ""; return `<h3>Saturdays</h3><ul class="plain">${list.map(x => `<li><b>${esc(x.label)}</b><div>${x.prints.map(p => `<a class="btn go" href="../${esc(p.pdf)}" target="_blank" rel="noopener">🖨️ ${esc(p.text)}</a>`).join(" ")}</div></li>`).join("")}</ul>`; })() +
-      (() => { const n = (window.LK_NEXT || {})[t.who]; if (!n) return ""; return `<h3>Next steps</h3><p class="muted"><small>Updated ${esc(n.updated)} · ${esc(n.source)}</small></p><ul class="plain">${n.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`; })() +
-      `<h3>Plan and print</h3>${plan}` +
-      `<h3>Done</h3>${done}` +
-      (weeks.length ? `<h3>Weeks on screen</h3><ul class="plain">${weeks.join("")}</ul>` : "") +
+      `<h3>Past</h3>${done}<h4>In progress</h4><div class="drafts"></div><h4>Submitted work</h4><div class="subs"><p class="muted"><small>Loading…</small></p></div>` +
+      (weeks.length ? `<h4>Weeks on screen</h4><ul class="plain">${weeks.join("")}</ul>` : "") + points +
+      `<h3>This week</h3>${thisWeek ? weekRow(thisWeek) : "<p class=\"muted\">No plan yet.</p>"}` +
+      `<h3>Ahead</h3>${aheadSessions}${ahead.map(w => weekRow(w) + `<div class="scratchWrap" style="margin:6px 0 12px"><small class="muted">Scratchpad for ${esc(w.start)}: jot ideas, layouts, questions. Saved on this device.</small><div class="scratchpad" data-key="lk.scratch.${t.who}.${esc(w.start)}" style="height:200px;border:1px dashed #b8b0a0;border-radius:10px;background:#fff;margin:4px 0;position:relative"></div><button type="button" class="btn quiet" data-save="1">Save scratchpad</button> <button type="button" class="btn quiet" data-clear="1">Clear</button></div>`).join("") || "<p class=\"muted\">Nothing scheduled after this week.</p>"}${next}` +
       "</section>";
   }).join("");
   document.getElementById("children").innerHTML = html;
-  // Points for the older track: entries are kept on this device.
-  const PT_KEY = "lk.points.older";
-  const readPts = () => { try { return JSON.parse(localStorage.getItem(PT_KEY)) || []; } catch (e) { return []; } };
-  const drawPts = () => {
-    const entries = readPts(), pts = LKPoints.total(entries);
-    const out = document.getElementById("ptOut"), list = document.getElementById("ptList");
-    if (!out) return;
-    out.innerHTML = `<p><b>${pts}</b> points · <b>${LKPoints.credits(pts)}</b> credit${LKPoints.credits(pts) === 1 ? "" : "s"} (${pts % LKPoints.RULES.pointsPerCredit} of the next ${LKPoints.RULES.pointsPerCredit})</p>`;
-    list.innerHTML = entries.map((e, i) => `<li>Set ${esc(e.set)}: ${e.basic} basic, ${e.challenge} challenge → ${LKPoints.score(e)} points <button type="button" class="btn quiet" data-del="${i}">Remove</button></li>`).join("");
+  // Scratchpads on the Ahead weeks: drawn on this device, kept as vector strokes.
+  document.querySelectorAll(".scratchpad").forEach(el => {
+    if (!window.LKInk) return;
+    const ink = LKInk.attach(el);
+    ink.setActive(true);
+    try { ink.setStrokes(JSON.parse(localStorage.getItem(el.dataset.key)) || []); } catch (e) { /* nothing saved yet */ }
+    const wrap = el.parentElement;
+    wrap.querySelector("[data-save]").addEventListener("click", () => { try { localStorage.setItem(el.dataset.key, JSON.stringify(ink.getStrokes())); wrap.querySelector("small").textContent = "Saved on this device."; } catch (e) { wrap.querySelector("small").textContent = "Could not save on this device."; } });
+    wrap.querySelector("[data-clear]").addEventListener("click", () => { ink.clear(); try { localStorage.removeItem(el.dataset.key); } catch (e) {} });
+  });
+  // In progress: drafts kept on this device (work started, not yet submitted).
+  for (const t of TRACKS) {
+    const box = document.querySelector(`section#${t.id} .drafts`);
+    if (!box) continue;
+    let drafts = [];
+    try { drafts = (JSON.parse(localStorage.getItem("lk.sheets." + t.who)) || []).filter(e => e.status === "draft"); } catch (e) { drafts = []; }
+    box.innerHTML = drafts.length
+      ? "<ul class=\"plain\">" + drafts.map(d => `<li><b>S${esc(d.set)}${esc(Number(d.lesson) + 1)}</b> · <small>started ${esc(d.date)}</small> · answers so far: ${esc((d.answers || []).filter(a => a !== "").join(", ") || "none")}</li>`).join("") + "</ul>"
+      : "<p class=\"muted\">Nothing in progress.</p>";
+  }
+  // Submitted work: from the family database when signed in, plus any kept on this device. Each has a picture of the pen strokes.
+  const subsFor = async (t) => {
+    let rows = [];
+    try { if (window.LKFamily) { await LKFamily.connect(); if (LKFamily.signedIn()) rows = (await LKFamily.getSubmissions(t.who)).map(r => ({ set: r.set_code, lesson: r.lesson_no, date: r.submitted_on, answers: r.answers || [], strokes: r.strokes || [] })); } } catch (e) { /* offline: device only */ }
+    let device = [];
+    try { device = (JSON.parse(localStorage.getItem("lk.sheets." + t.who)) || []).filter(e => e.status === "submitted").map(e => ({ set: "S" + e.set + (Number(e.lesson) + 1), lesson: Number(e.lesson) + 1, date: e.date, answers: e.answers || [], strokes: e.strokes || [] })); } catch (e) { device = []; }
+    return rows.concat(device).sort((a, b) => (String(a.date) < String(b.date) ? 1 : -1));
   };
-  const ptForm = document.getElementById("pointsForm");
-  if (ptForm) {
-    ptForm.addEventListener("submit", e => {
-      e.preventDefault();
-      const entry = { set: document.getElementById("ptSet").value.trim() || "?", basic: Number(document.getElementById("ptBasic").value) || 0, challenge: Number(document.getElementById("ptChallenge").value) || 0 };
-      const entries = readPts(); entries.push(entry); localStorage.setItem(PT_KEY, JSON.stringify(entries));
-      document.getElementById("ptBasic").value = 0; document.getElementById("ptChallenge").value = 0; drawPts();
-    });
-    document.getElementById("ptList").addEventListener("click", e => {
-      const i = e.target.getAttribute && e.target.getAttribute("data-del"); if (i === null || i === undefined) return;
-      const entries = readPts(); entries.splice(Number(i), 1); localStorage.setItem(PT_KEY, JSON.stringify(entries)); drawPts();
-    });
-    drawPts();
+  for (const t of TRACKS) {
+    const box = document.querySelector(`section#${t.id} .subs`);
+    if (!box) continue;
+    const list = await subsFor(t);
+    if (!list.length) { box.innerHTML = "<p class=\"muted\">Nothing submitted yet.</p>"; continue; }
+    box.innerHTML = list.map((x, i) => `<div class="sub" style="border-top:1px solid #e4dccb;padding:8px 0;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><canvas width="260" height="170" data-i="${i}" style="background:#fff;border:1px solid #ddd;border-radius:8px;max-width:100%"></canvas><div><b>${esc(x.set)}</b> · <small>${esc(x.date)}</small><br><small>Answers: ${esc((x.answers || []).filter(a => a !== "").join(", ") || "none")}</small></div></div>`).join("");
+    box.querySelectorAll("canvas").forEach(cv => { const x = list[Number(cv.dataset.i)]; if (window.LKInk) LKInk.replay(cv, x.strokes); });
   }
   // One child at a time. The choice is in the address (#joey, #roo); #all shows both.
   const show = which => document.querySelectorAll("section.child").forEach(sec => { sec.hidden = !(which === "all" || sec.id === which); });
