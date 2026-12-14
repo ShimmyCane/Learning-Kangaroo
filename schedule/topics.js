@@ -28,6 +28,15 @@ var TOPICS = {
     { id: 'sub3', label: 'Three-digit subtraction', week: 8, kind: 'vertical', worksheet: 'subtraction-sheet-01 (back)' },
     { id: 'multi_four_step', label: 'Four-step + and − (older track)', week: 2, track: 'older', kind: 'multi', worksheet: 'multi-step (sheets 1–10)' },
   ],
+  // Saturday sessions: one printed subtraction set in a plan week, with that week's reviews for the same track.
+  // A session is only made for the tracks listed here. Sets B and C both cover two-digit subtraction.
+  sessions: {
+    older: [
+      { week: 2, set: 'B', covers: ['sub2_noborrow', 'sub2_borrow'] },
+      { week: 3, set: 'C', covers: ['sub2_noborrow', 'sub2_borrow'] },
+    ],
+    younger: [],
+  },
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = TOPICS;
 else root.LKTopics = TOPICS;

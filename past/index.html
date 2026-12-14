@@ -28,6 +28,7 @@
 <script src="../data/versions.js"></script>
 <script src="../data/plan-weeks.js"></script>
 <script src="../data/next-steps.js"></script>
+<script src="../js/points.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/family-sync.js"></script>
 <script src="../js/settings.js"></script>
@@ -92,6 +93,8 @@
     });
 
     return `<section class="panel child" id="${t.id}"><h2>${esc(t.name)}</h2>` +
+      (t.who === "older" ? `<h3>Points and credits</h3><p class="muted"><small>Basic questions: 1 point each, up to 10 a set. Challenge: 5 points each, no limit. One credit for every 50 points.</small></p><form id="pointsForm" class="points"><label>Lesson <input id="ptSet" value="B1" size="4"></label> <label>Basic right <input id="ptBasic" type="number" min="0" value="0" size="4"></label> <label>Challenge right <input id="ptChallenge" type="number" min="0" value="0" size="4"></label> <button class="btn" type="submit">Add</button></form><div id="ptOut"></div><ul class="plain" id="ptList"></ul>` : "") +
+      (() => { const list = (window.LK_SESSIONS || {})[t.who] || []; if (!list.length) return ""; return `<h3>Saturdays</h3><ul class="plain">${list.map(x => `<li><b>${esc(x.label)}</b><div>${x.prints.map(p => `<a class="btn go" href="../${esc(p.pdf)}" target="_blank" rel="noopener">🖨️ ${esc(p.text)}</a>`).join(" ")}</div></li>`).join("")}</ul>`; })() +
       (() => { const n = (window.LK_NEXT || {})[t.who]; if (!n) return ""; return `<h3>Next steps</h3><p class="muted"><small>Updated ${esc(n.updated)} · ${esc(n.source)}</small></p><ul class="plain">${n.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`; })() +
       `<h3>Plan and print</h3>${plan}` +
       `<h3>Done</h3>${done}` +
@@ -99,6 +102,30 @@
       "</section>";
   }).join("");
   document.getElementById("children").innerHTML = html;
+  // Points for the older track: entries are kept on this device.
+  const PT_KEY = "lk.points.older";
+  const readPts = () => { try { return JSON.parse(localStorage.getItem(PT_KEY)) || []; } catch (e) { return []; } };
+  const drawPts = () => {
+    const entries = readPts(), pts = LKPoints.total(entries);
+    const out = document.getElementById("ptOut"), list = document.getElementById("ptList");
+    if (!out) return;
+    out.innerHTML = `<p><b>${pts}</b> points · <b>${LKPoints.credits(pts)}</b> credit${LKPoints.credits(pts) === 1 ? "" : "s"} (${pts % LKPoints.RULES.pointsPerCredit} of the next ${LKPoints.RULES.pointsPerCredit})</p>`;
+    list.innerHTML = entries.map((e, i) => `<li>Set ${esc(e.set)}: ${e.basic} basic, ${e.challenge} challenge → ${LKPoints.score(e)} points <button type="button" class="btn quiet" data-del="${i}">Remove</button></li>`).join("");
+  };
+  const ptForm = document.getElementById("pointsForm");
+  if (ptForm) {
+    ptForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const entry = { set: document.getElementById("ptSet").value.trim() || "?", basic: Number(document.getElementById("ptBasic").value) || 0, challenge: Number(document.getElementById("ptChallenge").value) || 0 };
+      const entries = readPts(); entries.push(entry); localStorage.setItem(PT_KEY, JSON.stringify(entries));
+      document.getElementById("ptBasic").value = 0; document.getElementById("ptChallenge").value = 0; drawPts();
+    });
+    document.getElementById("ptList").addEventListener("click", e => {
+      const i = e.target.getAttribute && e.target.getAttribute("data-del"); if (i === null || i === undefined) return;
+      const entries = readPts(); entries.splice(Number(i), 1); localStorage.setItem(PT_KEY, JSON.stringify(entries)); drawPts();
+    });
+    drawPts();
+  }
   // One child at a time. The choice is in the address (#joey, #roo); #all shows both.
   const show = which => document.querySelectorAll("section.child").forEach(sec => { sec.hidden = !(which === "all" || sec.id === which); });
   const pick = () => { const h = location.hash.slice(1); show(h === "roo" || h === "all" ? h : "joey"); };

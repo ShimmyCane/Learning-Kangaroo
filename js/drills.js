@@ -164,6 +164,7 @@
 .xbox{border:1.6px solid #2b2433;border-radius:6px;padding:5px 8px;font-size:14px;line-height:1.22}
 .xbox.bonus{flex:1}.xbox.challenge{flex:1.5}
 .xlabel{font-size:16px;margin-bottom:2px}
+.slots{display:flex;flex-wrap:wrap;gap:5px}.slot{border:1.2px dashed #2b2433;border-radius:4px;width:34px;height:34px}.slot.challenge{width:90px;height:60px}
 .xnote{font-style:italic;margin-top:3px}
 .xsrc{font-size:11px;margin-top:3px;word-break:break-all}`;
 
@@ -352,12 +353,16 @@
     return { id: p.id, kind: p.kind, text: r.text, answer: r.answer, html: `<div class="xbox pattern"><div class="xlabel">✦ Pattern</div>${esc(r.text)}</div>` };
   }
 
+  // The back of a sheet has space for bonus and challenge questions, which are supplied elsewhere.
+  // Bonus: 25% of the sheet's 24 problems (6). Challenge: 5% (1). The space is blank; no text is printed here.
+  const BONUS_SLOTS = 6, CHALLENGE_SLOTS = 1;
   function extrasBlock(n) {
-    const b = EXTRAS.bonusFor(n), c = EXTRAS.challengeFor(n);
+    const slot = (cls, i) => `<div class="slot ${cls}" aria-label="space ${i + 1}"></div>`;
+    const bonus = Array.from({ length: BONUS_SLOTS }, (_, i) => slot('bonus', i)).join('');
+    const challenge = Array.from({ length: CHALLENGE_SLOTS }, (_, i) => slot('challenge', i)).join('');
     const pat = buildPatternBlock(n);
-    return `<div class="extras"><div class="xbox bonus"><div class="xlabel">◆ Bonus</div>${esc(b.text)}</div>` +
-      `<div class="xbox challenge"><div class="xlabel">★ Challenge: ${esc(c.intro)}</div>${esc(c.text)}` +
-      `<div class="xnote">${esc(c.note)}</div><div class="xsrc">${esc(c.source)}</div></div>` +
+    return `<div class="extras"><div class="xbox bonus"><div class="xlabel">◆ Bonus <small>(${BONUS_SLOTS})</small></div><div class="slots">${bonus}</div></div>` +
+      `<div class="xbox challenge"><div class="xlabel">★ Challenge <small>(${CHALLENGE_SLOTS})</small></div><div class="slots">${challenge}</div></div>` +
       (pat ? pat.html : '') + `</div>`;
   }
   const FAMILY = { add: 0, multi: 1, sub: 2 };
@@ -433,23 +438,28 @@
     const checks = [];
 
     const ruleOk = MULTI_RULES[(n - 1) % MULTI_RULES.length];
-    function make(list) {
+    // One problem in four has brackets: each side has 9 plain and 3 with brackets (6 of the 24), in a mixed order.
+    const PLAIN_PER_SIDE = 9, BRACKET_PER_SIDE = 3;
+    function make(list, count) {
       const out = [];
-      for (let guard = 0; out.length < 12 && guard < 20000; guard++) {
+      for (let guard = 0; out.length < count && guard < 20000; guard++) {
         const q = list[ri(0, list.length - 1)](num(), num(), num(), num());
         if (q.steps.some(s => s < 0 || s > 99) || out.some(x => x.t === q.t)) continue;
         q.v = q.steps[q.steps.length - 1];
         if (!ruleOk(q.v)) continue;
         out.push(q);
       }
-      if (out.length < 12) checks.push('count');
+      if (out.length < count) checks.push('count');
       return out;
     }
-    const plain = make(MULTI_PLAIN);
-    const brackets = make(MULTI_BRACKETS);
+    const shuffleMulti = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+    const frontQs = shuffleMulti(make(MULTI_PLAIN, PLAIN_PER_SIDE).concat(make(MULTI_BRACKETS, BRACKET_PER_SIDE)));
+    const backQs = shuffleMulti(make(MULTI_PLAIN, PLAIN_PER_SIDE).concat(make(MULTI_BRACKETS, BRACKET_PER_SIDE)));
 
-    // Checks: each problem evaluates to its last step, and every number is two-digit.
-    for (const q of plain.concat(brackets)) {
+    // Checks: each problem evaluates to its last step, every number is two-digit, and one in four has brackets.
+    const bracketCount = frontQs.concat(backQs).filter(q => /[()]/.test(q.t)).length;
+    if (bracketCount !== 6) checks.push(`brackets ${bracketCount} of 24`);
+    for (const q of frontQs.concat(backQs)) {
       const v = Function('return ' + q.t.replace(/−/g, '-'))();
       if (v !== q.v) checks.push(`multi ${q.t}`);
       if (q.v < 0 || q.v > 99) checks.push(`range ${q.t}`);
@@ -458,8 +468,8 @@
     const cell = q => `<div class="cell hz"><div class="prob">${esc(q.t)} = <span class="ans"></span></div></div>`;
     const blurb = blurbFor('multi', n, opts);
     const puzzle = 'Puzzle: what do all the answers share?';
-    const frontHtml = frame(`LK-DM${n} · Multi-step + and − · sheet ${n}`, plain.map(cell).join(''), blurb, true, 'two', puzzle, flagRow(n));
-    const backHtml = frame(`LK-DM${n} · Multi-step with brackets · sheet ${n}`, brackets.map(cell).join(''), blurb, false, 'two', puzzle, undefined, opts.extras ? extrasBlock(n) : undefined);
+    const frontHtml = frame(`LK-DM${n} · Multi-step + and − · sheet ${n}`, frontQs.map(cell).join(''), blurb, true, 'two', puzzle, flagRow(n));
+    const backHtml = frame(`LK-DM${n} · Multi-step + and − · sheet ${n}, back`, backQs.map(cell).join(''), blurb, false, 'two', puzzle, undefined, opts.extras ? extrasBlock(n) : undefined);
     return { n, front: frontHtml, back: backHtml, checks };
   }
 
