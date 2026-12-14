@@ -36,7 +36,7 @@ window.LK_TEMPLATES = {
     {
       id: "multi-step", reviewed: false, name: "Multi-step + and −", sheets: 10,
       hidden_rules: ["even", "ends-in-5", "under-50", "multiple-of-10", "ends-in-7", "over-50", "odd", "ends-in-9", "20-to-40", "ends-in-3"],
-      numbers: "About one number in four is two-digit; the rest are one-digit. Answers run from 0 to 99.",
+      numbers: "About one number in four is two-digit; the rest are one-digit. Answers run from 0 to 99. One problem in four has brackets (6 of the 24 on each sheet).",
       note: "The rule is never printed. The child finds it."
     },
     {

@@ -34,6 +34,13 @@ for (let n = 1; n <= 10; n++) {
   build('addition', 'buildAddSheet', n);
   build('make-tens', 'buildTensSheet', n);
 }
+// Multi-step: one problem in four has brackets (6 of the 24 on each sheet).
+for (let n = 1; n <= 10; n++) {
+  const sheet = drills.buildMultiSheet(n, { extras: true });
+  const probs = ((sheet.front + sheet.back).match(/class="prob">[^<]*=/g) || []);
+  const br = probs.filter(x => /[()]/.test(x)).length;
+  if (probs.length !== 24 || br !== 6) problems.push(`multi-step sheet ${n}: ${br} of ${probs.length} with brackets (need 6 of 24)`);
+}
 // Pattern lessons: on at least half the sheets, with an integer answer for the grown-up.
 {
   let on = 0;

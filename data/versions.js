@@ -1,5 +1,6 @@
 // Version tracker: one entry per change, newest first. Shown in each page's settings.
 window.LK_VERSIONS = [
+  { version: "2.0.10", date: "2026-12-14", page: "js/drills.js, templates", summary: "Multi-step sheets: one problem in four has brackets (6 of the 24 on each sheet), mixed with the plain ones on both sides." },
   { version: "2.0.9", date: "2026-12-14", page: "js/drills.js, templates/index.html", summary: "Pattern lessons on the back of about two sheets in three: fun, obvious or obscure patterns, no hint. Checked by the template checker." },
   { version: "2.0.8", date: "2026-12-14", page: "library/index.html, sheet.html, past/index.html", summary: "The Library's weekly print block is removed. The digital worksheet has a 10-minute timer (on screen only). The Planner shows next steps for each child, a first draft to be updated periodically." },
   { version: "2.0.7", date: "2026-12-14", page: "whole site", summary: "Review is part of the Planner, one child at a time; the review page now redirects there. Home has three doors: Create, Templates, Planner. Create keeps the steps; the printable sets moved to the Library under Past worksheets to print. Sheets carry a code (LK-DA4 and so on) and a footer with the page and the date made. Templates shows the make-tens kind and the layout and bonus rules. Planning text is archived." },

@@ -433,23 +433,28 @@
     const checks = [];
 
     const ruleOk = MULTI_RULES[(n - 1) % MULTI_RULES.length];
-    function make(list) {
+    // One problem in four has brackets: each side has 9 plain and 3 with brackets (6 of the 24), in a mixed order.
+    const PLAIN_PER_SIDE = 9, BRACKET_PER_SIDE = 3;
+    function make(list, count) {
       const out = [];
-      for (let guard = 0; out.length < 12 && guard < 20000; guard++) {
+      for (let guard = 0; out.length < count && guard < 20000; guard++) {
         const q = list[ri(0, list.length - 1)](num(), num(), num(), num());
         if (q.steps.some(s => s < 0 || s > 99) || out.some(x => x.t === q.t)) continue;
         q.v = q.steps[q.steps.length - 1];
         if (!ruleOk(q.v)) continue;
         out.push(q);
       }
-      if (out.length < 12) checks.push('count');
+      if (out.length < count) checks.push('count');
       return out;
     }
-    const plain = make(MULTI_PLAIN);
-    const brackets = make(MULTI_BRACKETS);
+    const shuffleMulti = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+    const frontQs = shuffleMulti(make(MULTI_PLAIN, PLAIN_PER_SIDE).concat(make(MULTI_BRACKETS, BRACKET_PER_SIDE)));
+    const backQs = shuffleMulti(make(MULTI_PLAIN, PLAIN_PER_SIDE).concat(make(MULTI_BRACKETS, BRACKET_PER_SIDE)));
 
-    // Checks: each problem evaluates to its last step, and every number is two-digit.
-    for (const q of plain.concat(brackets)) {
+    // Checks: each problem evaluates to its last step, every number is two-digit, and one in four has brackets.
+    const bracketCount = frontQs.concat(backQs).filter(q => /[()]/.test(q.t)).length;
+    if (bracketCount !== 6) checks.push(`brackets ${bracketCount} of 24`);
+    for (const q of frontQs.concat(backQs)) {
       const v = Function('return ' + q.t.replace(/−/g, '-'))();
       if (v !== q.v) checks.push(`multi ${q.t}`);
       if (q.v < 0 || q.v > 99) checks.push(`range ${q.t}`);
@@ -458,8 +463,8 @@
     const cell = q => `<div class="cell hz"><div class="prob">${esc(q.t)} = <span class="ans"></span></div></div>`;
     const blurb = blurbFor('multi', n, opts);
     const puzzle = 'Puzzle: what do all the answers share?';
-    const frontHtml = frame(`LK-DM${n} · Multi-step + and − · sheet ${n}`, plain.map(cell).join(''), blurb, true, 'two', puzzle, flagRow(n));
-    const backHtml = frame(`LK-DM${n} · Multi-step with brackets · sheet ${n}`, brackets.map(cell).join(''), blurb, false, 'two', puzzle, undefined, opts.extras ? extrasBlock(n) : undefined);
+    const frontHtml = frame(`LK-DM${n} · Multi-step + and − · sheet ${n}`, frontQs.map(cell).join(''), blurb, true, 'two', puzzle, flagRow(n));
+    const backHtml = frame(`LK-DM${n} · Multi-step + and − · sheet ${n}, back`, backQs.map(cell).join(''), blurb, false, 'two', puzzle, undefined, opts.extras ? extrasBlock(n) : undefined);
     return { n, front: frontHtml, back: backHtml, checks };
   }
 
