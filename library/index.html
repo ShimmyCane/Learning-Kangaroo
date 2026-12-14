@@ -140,6 +140,7 @@
     w.querySelector(".info").setAttribute("aria-expanded", "false");
   });
   list.addEventListener("click", e => {
+    if (e.target.closest(".pop")) { closeAll(null); return; }   // a tap on an open note closes it
     const b = e.target.closest(".info");
     if (!b) return;
     const w = b.parentElement, open = !w.classList.contains("on");
