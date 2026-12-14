@@ -2,12 +2,337 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=../index.html">
-<link rel="canonical" href="../index.html">
-<title>Learning Kangaroo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/look.css">
+<title>Review · Learning Kangaroo</title>
+<style>
+  /* Review page only. Each sheet is drawn inside its own shadow root, so the sheet's styles stay inside it. */
+  [hidden] { display: none !important; }
+  .rv-home { text-decoration: none; }
+  .rv-help { font-size: 18px; margin: 4px 0 8px; }
+  .rv-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .rv-msg { margin: 8px 0 0; min-height: 1.2em; }
+  .rv-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px 14px; margin: 6px 0 4px; }
+  .rv-thumb { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .rv-thumb:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
+  .rv-box { position: relative; display: block; overflow: hidden; aspect-ratio: 816 / 1056; background: #fff; border: 1.5px solid var(--line); border-radius: 8px; box-shadow: 0 2px 6px rgba(59, 50, 72, .08); }
+  .rv-thumb:hover .rv-box { border-color: var(--accent); }
+  .rv-thumb.is-approved .rv-box { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .rv-scale { position: absolute; left: 0; top: 0; display: block; width: 816px; height: 1056px; transform-origin: 0 0; transform: scale(var(--s, 0.2)); pointer-events: none; }
+  .rv-tag { margin-left: auto; padding: 2px 9px; border-radius: 999px; background: var(--accent); color: #fff; font: 700 12px/1.4 system-ui, sans-serif; }
+  .rv-cap { display: flex; align-items: center; gap: 6px; margin-top: 5px; font: 600 14px/1.3 system-ui, sans-serif; }
+  .rv-cap em { font-style: normal; font-size: 12px; color: #a4531f; }
+  .rv-dialog { width: min(1120px, 96vw); max-width: 96vw; max-height: 94vh; margin: auto; padding: 0; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); color: var(--ink); box-shadow: 0 18px 50px rgba(59, 50, 72, .28); }
+  .rv-dialog::backdrop { background: rgba(59, 50, 72, .5); }
+  .rv-dialog[open] { display: flex; flex-direction: column; }
+  .rv-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; background: #fff; border-bottom: 1px solid var(--line); border-radius: 18px 18px 0 0; }
+  .rv-title { flex: 1 1 200px; min-width: 0; }
+  .rv-title b { display: block; font: 500 22px/1.2 "Playpen Sans", system-ui, sans-serif; }
+  .rv-title small { color: var(--muted); font-size: 14px; }
+  .rv-top .btn { margin: 0; }
+  .rv-warn { margin: 0; padding: 8px 14px; background: #fff3e8; color: #8a4a1f; font-size: 15px; border-bottom: 1px solid var(--line); }
+  .rv-pair { flex: 1 1 auto; min-height: 0; overflow: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px; align-content: start; }
+  .rv-pair figure { margin: 0; min-width: 0; }
+  .rv-pair figcaption { margin-bottom: 6px; color: var(--muted); font: 600 13px/1.2 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+  .rv-big { position: relative; overflow: hidden; aspect-ratio: 816 / 1056; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 14px rgba(59, 50, 72, .12); }
+  @media (max-width: 699px) {
+    .rv-dialog { width: 100vw; max-width: 100vw; max-height: 100vh; max-height: 100dvh; height: 100vh; height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+    .rv-top { border-radius: 0; }
+    .rv-pair { grid-template-columns: 1fr; }
+    .rv-pair figure { width: 100%; max-width: 560px; margin: 0 auto; }
+  }
+</style>
 </head>
 <body>
-<p>This page has moved. Go to the <a href="../index.html">home page</a>.</p>
-<script>location.replace("../index.html");</script>
+<main class="wrap">
+  <header class="top"><div><a href="../index.html" class="rv-home"><h1>Learning Kangaroo</h1></a><p class="lead">Review: check each sheet, then approve it.</p></div></header>
+  <nav class="doors-nav">
+    <a href="../index.html">Home</a>
+    <a href="../child.html?track=younger"><span data-child="younger">Joey</span></a>
+    <a href="../child.html?track=older"><span data-child="older">Roo</span></a>
+    <a href="../templates/">Templates</a>
+    <a href="../library/">Library</a>
+    <a href="../research/">Research</a>
+  </nav>
+
+  <div class="panel">
+    <p class="rv-help"><b>Tap a sheet to see it large. Press Approve when it is right.</b></p>
+    <div class="rv-bar">
+      <span id="count" class="muted">Counting sheets</span>
+      <button class="btn" id="download" type="button">Download library-status.js</button>
+    </div>
+    <p class="muted">Approvals are kept on this device. Download the file and save it as data/library-status.js in the project to keep them with the sheets. Nothing downloads on its own.</p>
+    <p id="msg" class="rv-msg muted" role="status"></p>
+  </div>
+
+  <h2>Addition, sheets 1 to 10</h2>
+  <div class="rv-strip" id="strip-add"></div>
+  <h2>Subtraction, sheets 1 to 10</h2>
+  <div class="rv-strip" id="strip-sub"></div>
+  <h2>Multi-step, sheets 1 to 10</h2>
+  <div class="rv-strip" id="strip-multi"></div>
+  <h2>Make tens, sheets 1 to 10</h2>
+  <div class="rv-strip" id="strip-tens"></div>
+  <h2>Review for <span data-child="younger">Joey</span> (younger), weeks 2 to 9</h2>
+  <div class="rv-strip" id="strip-younger"></div>
+  <h2>Review for <span data-child="older">Roo</span> (older), weeks 2 to 9</h2>
+  <div class="rv-strip" id="strip-older"></div>
+</main>
+
+<dialog class="rv-dialog" id="viewer" aria-labelledby="viewTitle">
+  <div class="rv-top">
+    <button class="btn quiet" id="prev" type="button">Previous</button>
+    <button class="btn quiet" id="next" type="button">Next</button>
+    <div class="rv-title"><b id="viewTitle"></b><small id="viewSub"></small></div>
+    <button class="btn ok" id="approveOne" type="button">Approve</button>
+    <button class="btn quiet" id="closeView" type="button">Close</button>
+  </div>
+  <p class="rv-warn" id="viewWarn" hidden></p>
+  <div class="rv-pair">
+    <figure><figcaption>Front</figcaption><div class="rv-big" id="bigFront"></div></figure>
+    <figure><figcaption>Back</figcaption><div class="rv-big" id="bigBack"></div></figure>
+  </div>
+</dialog>
+
+<script src="../data/blurbs.js"></script>
+<script src="../data/extras.js"></script>
+<script src="../data/templates.js"></script>
+<script src="../schedule/topics.js"></script>
+<script src="../data/plan-weeks.js"></script>
+<script src="../js/drills.js"></script>
+<script src="../data/library-status.js"></script>
+<script src="../data/versions.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/family-sync.js"></script>
+<script src="../js/settings.js"></script>
+<script src="../js/names.js"></script>
+<script>LKSettings.mount();</script>
+<script>
+(function () {
+  'use strict';
+  var PAGE_W = 816;                 // one letter page in CSS pixels, 8.5 in wide
+  var PAGE_H = 1056;                // and 11 in tall
+  var KEY = 'lk.approved.v1';       // approvals kept on this device
+  var WEEKS = [2, 3, 4, 5, 6, 7, 8, 9];
+  var TRACKS = [
+    { id: 'younger', long: 'Joey (younger)' },
+    { id: 'older', long: 'Roo (older)' }
+  ];
+  var FAMILIES = [
+    { id: 'add', prefix: 'LK-DA', title: 'Addition', draw: function (n) { return window.LKDrills.buildAddSheet(n, { framed: true, extras: true }); } },
+    { id: 'sub', prefix: 'LK-DS', title: 'Subtraction', draw: function (n) { return window.LKDrills.buildSubSheet(n, { extras: true }); } },
+    { id: 'multi', prefix: 'LK-DM', title: 'Multi-step', draw: function (n) { return window.LKDrills.buildMultiSheet(n, { extras: true }); } },
+    { id: 'tens', prefix: 'LK-DT', title: 'Make tens', draw: function (n) { return window.LKDrills.buildTensSheet(n, { extras: true }); } }
+  ];
+
+  function $(id) { return document.getElementById(id); }
+
+  // ---- The sheets, in page order ----
+  var items = [];
+  FAMILIES.forEach(function (f) {
+    for (var n = 1; n <= 10; n++) {
+      items.push({ key: f.prefix + n, code: f.prefix + n, strip: f.id, label: f.title + ', sheet ' + n, draw: f.draw.bind(null, n) });
+    }
+  });
+  TRACKS.forEach(function (t) {
+    WEEKS.forEach(function (w) {
+      items.push({ key: 'LK-DR' + w + '-' + t.id, code: 'LK-DR' + w, strip: t.id, label: 'Review, week ' + w + ', ' + t.long,
+        draw: function () { return drawReview(t.id, w); } });
+    });
+  });
+
+  // ---- Review sheets: the counts per topic are the ones the printed review sheets use (data/plan-weeks.js) ----
+  function reviewCounts(trackId, week) {
+    var out = { vertical: [], multi: [] }, problems = [];
+    var plan = window.LK_PLAN && window.LK_PLAN[trackId];
+    var row = plan && plan.find(function (r) { return r.week === week; });
+    var topics = (window.LKTopics && window.LKTopics.topics) || [];
+    if (!row) { problems.push('no plan for this week'); return { counts: out, problems: problems }; }
+    String(row.review || '').split('; ').forEach(function (part) {
+      if (!part.trim()) return;
+      var m = part.match(/^(.*) ×(\d+)$/);
+      var topic = m && topics.find(function (t) { return t.label === m[1]; });
+      if (!topic) { problems.push('topic not found: ' + part); return; }
+      (topic.kind === 'multi' ? out.multi : out.vertical).push({ topic: topic.id, count: Number(m[2]) });
+    });
+    return { counts: out, problems: problems };
+  }
+  function drawReview(trackId, week) {
+    var rc = reviewCounts(trackId, week);
+    var s = window.LKDrills.buildReviewSheet(week, rc.counts, {});
+    return { front: s.front, back: s.back, checks: (s.checks || []).concat(rc.problems) };
+  }
+
+  // Draw a sheet once and keep it. Checks are the builder's own list; a sheet that fails one is flagged, not hidden.
+  var cache = {};
+  function sheetFor(item) {
+    if (cache[item.key]) return cache[item.key];
+    var sheet;
+    try {
+      var s = item.draw();
+      sheet = { front: s.front, back: s.back || '', checks: (s.checks || []).slice() };
+      if (String(s.front).indexOf(item.code + ' ·') < 0) sheet.checks.push('the code on the front does not match');
+    } catch (e) {
+      sheet = { front: '<div class="page"><div class="title">This sheet could not be drawn</div></div>', back: '', checks: ['could not be drawn: ' + e.message] };
+    }
+    cache[item.key] = sheet;
+    return sheet;
+  }
+
+  // ---- Drawing: each sheet goes in a shadow root, scaled with one CSS variable ----
+  var SHEET_CSS = '*{box-sizing:border-box}' + (window.LKDrills ? window.LKDrills.CSS.replace(/@page\{[^}]*\}/, '') : '');
+  function mount(host, html) {
+    var root = host.shadowRoot || host.attachShadow({ mode: 'open' });
+    root.innerHTML = '<style>' + SHEET_CSS + '</style>' + html;
+  }
+  function fit(box) {
+    var host = box.querySelector('.rv-scale');
+    if (host && box.clientWidth) host.style.setProperty('--s', String(box.clientWidth / PAGE_W));
+  }
+  function fitAll() { document.querySelectorAll('.rv-box, .rv-big').forEach(fit); }
+  window.addEventListener('resize', fitAll);
+
+  // ---- Thumbnails: the code and the front page, drawn when they come near the screen ----
+  var thumbEls = [];
+  function makeThumb(item, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'rv-thumb';
+    b.dataset.i = String(i);
+    b.setAttribute('aria-label', 'Open ' + item.label);
+    b.innerHTML = '<span class="rv-box"></span>' +
+      '<span class="rv-cap"><span>' + item.code + '</span><span class="rv-tag" hidden>Approved</span><em hidden>Needs a look</em></span>';
+    return b;
+  }
+  function renderThumb(btn) {
+    if (btn.dataset.drawn) return;
+    btn.dataset.drawn = '1';
+    var sheet = sheetFor(items[Number(btn.dataset.i)]);
+    var box = btn.querySelector('.rv-box');
+    var host = document.createElement('span');
+    host.className = 'rv-scale';
+    box.insertBefore(host, box.firstChild);
+    mount(host, sheet.front);
+    fit(box);
+    btn.querySelector('.rv-cap em').hidden = sheet.checks.length === 0;
+  }
+  var lazy = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      lazy.unobserve(e.target);
+      renderThumb(e.target);
+    });
+  }, { rootMargin: '400px 0px' }) : null;
+  items.forEach(function (item, i) {
+    var btn = makeThumb(item, i);
+    thumbEls[i] = btn;
+    $('strip-' + item.strip).appendChild(btn);
+    if (lazy) lazy.observe(btn); else renderThumb(btn);
+  });
+
+  // ---- Approvals: kept in this device's browser, and written to data/library-status.js by the download button ----
+  function loadApproved() {
+    try { var v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  var approved = loadApproved();
+  function savedInFile() { return (window.LK_STATUS && Array.isArray(window.LK_STATUS.solid)) ? window.LK_STATUS.solid : []; }
+  function isApproved(key) { return savedInFile().indexOf(key) >= 0 || approved.indexOf(key) >= 0; }
+  function say(text) { $('msg').textContent = text; }
+  function toggleApproved(key) {
+    if (savedInFile().indexOf(key) >= 0) return;            // already in the saved file: nothing to undo here
+    var at = approved.indexOf(key);
+    if (at >= 0) approved.splice(at, 1); else approved.push(key);
+    try { localStorage.setItem(KEY, JSON.stringify(approved)); } catch (e) { say('This device would not keep the approval. Download the file to keep it.'); }
+    refreshMarks();
+  }
+  function refreshMarks() {
+    var count = 0;
+    items.forEach(function (item, i) {
+      var ok = isApproved(item.key);
+      if (ok) count++;
+      thumbEls[i].classList.toggle('is-approved', ok);
+      thumbEls[i].querySelector('.rv-tag').hidden = !ok;
+    });
+    $('count').textContent = count + ' of ' + items.length + ' approved on this device.';
+    if (viewer.open) refreshDialogButton();
+  }
+  function downloadStatus() {
+    var all = savedInFile().concat(approved).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
+    var text = '// Library status: the sheets a reviewer has approved. Written by review/index.html (Download library-status.js).\n' +
+      "// Retire, don't delete: codes are never reused.\n" +
+      'window.LK_STATUS = {\n  solid: ' + JSON.stringify(all) + ',\n  note: "Approved in review. A code here means the sheet has been checked and is solid."\n};\n';
+    var url = URL.createObjectURL(new Blob([text], { type: 'text/javascript' }));
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'library-status.js';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say('Downloaded. Put the file in the data folder of the project, in place of the old one.');
+  }
+  $('download').addEventListener('click', downloadStatus);
+
+  // ---- The large view: front and back side by side (stacked on a phone) ----
+  var viewer = $('viewer');
+  var current = 0, returnTo = null;
+  function drawBig(box, html) {
+    box.textContent = '';
+    var host = document.createElement('span');
+    host.className = 'rv-scale';
+    box.appendChild(host);
+    mount(host, html);
+    fit(box);
+  }
+  function showCurrent() {
+    var item = items[current], sheet = sheetFor(item);
+    $('viewTitle').textContent = item.label;
+    $('viewSub').textContent = item.code + ' · sheet ' + (current + 1) + ' of ' + items.length;
+    var warn = $('viewWarn');
+    warn.hidden = sheet.checks.length === 0;
+    warn.textContent = sheet.checks.length ? 'A check failed on this sheet (' + sheet.checks.length + '). Look again before you approve.' : '';
+    drawBig($('bigFront'), sheet.front);
+    drawBig($('bigBack'), sheet.back || '<div class="page"></div>');
+    refreshDialogButton();
+  }
+  function refreshDialogButton() {
+    var key = items[current].key, btn = $('approveOne');
+    var fromFile = savedInFile().indexOf(key) >= 0, ok = isApproved(key);
+    btn.disabled = fromFile;
+    btn.className = ok ? 'btn quiet' : 'btn ok';
+    btn.textContent = fromFile ? 'Approved (in the saved file)' : ok ? 'Approved. Tap to undo' : 'Approve';
+  }
+  function openSheet(i, from) {
+    current = (i + items.length) % items.length;
+    returnTo = from || null;
+    showCurrent();
+    if (!viewer.open) viewer.showModal();
+    fitAll();
+  }
+  function step(d) {
+    current = (current + d + items.length) % items.length;
+    showCurrent();
+  }
+  document.querySelector('main').addEventListener('click', function (e) {
+    var b = e.target.closest('.rv-thumb');
+    if (b) openSheet(Number(b.dataset.i), b);
+  });
+  $('prev').addEventListener('click', function () { step(-1); });
+  $('next').addEventListener('click', function () { step(1); });
+  $('approveOne').addEventListener('click', function () { toggleApproved(items[current].key); });
+  $('closeView').addEventListener('click', function () { viewer.close(); });
+  viewer.addEventListener('click', function (e) { if (e.target === viewer) viewer.close(); });   // a tap on the grey outside closes it
+  viewer.addEventListener('close', function () { if (returnTo) returnTo.focus(); returnTo = null; });
+  document.addEventListener('keydown', function (e) {
+    if (!viewer.open) return;
+    if (e.key === 'ArrowRight') { step(1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); }
+  });
+
+  refreshMarks();
+})();
+</script>
 </body>
 </html>
