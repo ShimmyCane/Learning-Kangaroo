@@ -159,7 +159,7 @@
     if (window.LKSettings) window.LKSettings.wire(document.getElementById("drawer"));
     const drawer = document.getElementById("drawer"), form = document.getElementById("signForm");
     const refreshForm = () => { form.hidden = !!sync.session || !ok(); document.getElementById("signOut").hidden = !sync.session; };
-    document.getElementById("gear").addEventListener("click", () => { drawer.hidden = !drawer.hidden; if (!drawer.hidden) refreshForm(); });
+    document.getElementById("gear").addEventListener("click", () => { drawer.hidden = !drawer.hidden; if (!drawer.hidden) { refreshForm(); if (window.LKSettings && window.LKSettings.refresh) window.LKSettings.refresh(drawer); } });
     document.getElementById("showErrors").addEventListener("change", e => { document.getElementById("errors").hidden = !e.target.checked; });
     document.getElementById("errors").textContent = errors.join("\n");
     form.addEventListener("submit", async e => {

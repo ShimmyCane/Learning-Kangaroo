@@ -21,6 +21,7 @@
     const v = current();
     const notes = load();
     const open = notes.filter(n => n.status === "open").length;
+    const closed = notes.filter(n => n.status === "done").length;
     return `
       <h3>Basic info</h3>
       <ul class="plain">
@@ -29,7 +30,7 @@
         <li><b>Stored</b> on this device</li>
       </ul>
       ${options ? `<h3>Options</h3><div class="lk-options">${options}</div>` : ""}
-      <h3>Notes for improvement <small>${open} open</small></h3>
+      <h3>Notes for improvement <small data-lk="counts">${open} open · ${closed} closed</small></h3>
       <form class="lk-note" data-lk="note-form">
         <textarea id="lkNoteText" rows="3" placeholder="What would make this page better?" aria-label="Note"></textarea>
         <button class="btn" type="submit">Save note</button>
@@ -39,6 +40,7 @@
       </div>
       <div class="lk-sync"><button type="button" class="btn quiet" data-lk="sync">Sync notes</button> <small data-lk="sync-msg"></small></div>
       <ul class="plain lk-notes" data-lk="notes"></ul>
+      <details class="lk-closed"><summary>Closed notes <small data-lk="closed-count">${closed}</small></summary><ul class="plain" data-lk="closed"></ul></details>
       <h3>Version tracker</h3>
       <ul class="plain">${versions().slice(0, 8).map(x => `<li><b>${esc(x.version)}</b> · ${esc(x.date)} · ${esc(x.page)}<br><small>${esc(x.summary)}</small></li>`).join("")}</ul>
       <h3>Earlier versions and retired worksheets</h3>
@@ -65,9 +67,18 @@
     if (!scope) return;
     const list = scope.querySelector('[data-lk="notes"]');
     const filter = scope.querySelector('[data-lk="filter"]');
+    const counts = scope.querySelector('[data-lk="counts"]');
+    const closedList = scope.querySelector('[data-lk="closed"]');
+    const closedCount = scope.querySelector('[data-lk="closed-count"]');
     const draw = () => {
       const want = filter ? filter.value : "all";
-      const notes = load().filter(n => want === "all" || n.status === want);
+      const all = load();
+      const openN = all.filter(n => n.status === "open").length, doneN = all.filter(n => n.status === "done").length;
+      if (counts) counts.textContent = openN + " open · " + doneN + " closed";
+      if (closedCount) closedCount.textContent = String(doneN);
+      if (closedList) closedList.innerHTML = all.filter(n => n.status === "done").map(n => `
+        <li class="lk-note-item" data-id="${esc(n.id)}"><div><b>${esc(n.page)}</b> <small>closed · ${esc(n.date)}</small></div><div>${esc(n.text)}</div><div class="links"><button type="button" class="btn quiet" data-status="open" data-id="${esc(n.id)}">Reopen</button></div></li>`).join("") || "<li><small>No closed notes yet.</small></li>";
+      const notes = all.filter(n => want === "all" || n.status === want);
       list.innerHTML = notes.length ? notes.map(n => `
         <li class="lk-note-item" data-id="${esc(n.id)}">
           <div><b>${esc(n.page)}</b> <small>${esc(n.date)} · v${esc(n.version)}</small></div>
@@ -98,6 +109,12 @@
     });
     draw();
     scope._lkDraw = draw;
+    if (closedList) closedList.addEventListener("click", e => {
+      const b = e.target.closest("button[data-status]"); if (!b) return;
+      const now = new Date().toISOString();
+      const notes = load().map(n => n.id === b.dataset.id ? Object.assign({}, n, { status: b.dataset.status, updated_at: now }) : n);
+      save(notes); draw(); syncIfSigned(scope);
+    });
   }
 
   // For pages with no settings drawer yet: a gear and a drawer with the same sections.
@@ -120,7 +137,7 @@
         <p><small id="lkSignMsg" role="status"></small></p>
       </div>`);
     const drawer = document.getElementById("drawer");
-    document.getElementById("gear").addEventListener("click", () => { drawer.hidden = !drawer.hidden; });
+    document.getElementById("gear").addEventListener("click", () => { drawer.hidden = !drawer.hidden; if (!drawer.hidden) refresh(drawer); });
     const dbState = document.getElementById("lkDbState");
     const form = document.getElementById("lkSignForm");
     const outBtn = document.getElementById("lkSignOut");
@@ -172,5 +189,7 @@
     wire(drawer);
   }
 
-  root.LKSettings = { html, wire, mount, load, save, STATUSES };
+  // Called when a drawer opens: when signed in, pull the notes (and their closed status) from the database. Silent otherwise.
+  function refresh(scope) { if (scope) syncIfSigned(scope, false); }
+  root.LKSettings = { html, wire, mount, load, save, STATUSES, refresh };
 })(typeof self !== "undefined" ? self : this);
