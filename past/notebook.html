@@ -6,40 +6,9 @@
 <title>Learning Kangaroo · Teaching notebook</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/app.css">
-<style>
-  .nb { max-width: 1040px; margin: 0 auto; padding: 0 6px 48px; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  .nb h2 { font: 28px/1.1 var(--hand); margin: 0 0 8px; }
-  .sec { background: #fff; border: var(--line); border-radius: 20px 20px 20px 8px; box-shadow: var(--pop); padding: 16px 18px; margin: 18px 0; }
-  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 0 18px; }
-  .tabs { display: inline-flex; border: var(--line); border-radius: 999px; overflow: hidden; box-shadow: var(--pop); background: #fff; }
-  .tabs button { font: 700 16px var(--ui); border: 0; background: none; padding: 8px 18px; cursor: pointer; color: var(--ink); min-height: 44px; }
-  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
-  form.log { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 14px; align-items: end; }
-  form.log label { display: flex; flex-direction: column; font-weight: 700; font-size: 14px; gap: 4px; }
-  form.log input, form.log select, form.log textarea, .rv input { font: 16px system-ui, sans-serif; border: 2px solid var(--ink); border-radius: 10px; padding: 8px 10px; background: #fff; min-height: 40px; }
-  form.log .wide { grid-column: 1 / -1; }
-  fieldset { border: 2px dashed #d9cdb0; border-radius: 12px; padding: 8px 12px 12px; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 14px; }
-  legend { font-weight: 700; padding: 0 6px; }
-  .spot { border-left: 6px solid var(--coral-dark); background: var(--paper); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
-  .spot b { display: block; }
-  .spot small { opacity: .85; }
-  .ok { border-left-color: var(--mint-dark); }
-  .rv { border: 2px solid var(--ink); border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
-  .rv .vb { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .rv .vb button, .mini { font: 700 14px var(--ui); border: 2px solid var(--ink); border-radius: 999px; background: #fff; padding: 4px 12px; cursor: pointer; min-height: 34px; }
-  .rv input { width: 100%; margin-top: 8px; }
-  table.t { border-collapse: collapse; width: 100%; font-size: 15px; }
-  table.t th, table.t td { border-bottom: 1px solid #e2d8bf; padding: 6px 8px; text-align: left; vertical-align: top; }
-  table.t th { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; opacity: .8; }
-  .pill { display: inline-block; border: 2px solid var(--ink); border-radius: 999px; padding: 0 8px; font-size: 13px; font-weight: 700; background: var(--paper); white-space: nowrap; }
-  .pill.over { background: var(--peach); } .pill.under { background: var(--sky); } .pill.missed { background: var(--coral); } .pill.enough { background: var(--mint); }
-  .muted { opacity: .75; }
-  textarea.out { width: 100%; min-height: 110px; font: 13px ui-monospace, monospace; border: 2px solid var(--ink); border-radius: 10px; padding: 8px; }
-  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
-</style>
+<link rel="stylesheet" href="../css/look.css">
 </head>
-<body>
+<body class="pg-past-notebook">
 <header class="top">
   <a class="btn" href="../index.html">← Home</a>
   <a class="btn" href="./scrapbook.html">📔 Family scrapbook</a>
@@ -217,6 +186,7 @@
 </script>
 <script src="../data/versions.js"></script>
 <script src="../js/settings.js"></script>
+<script src="../js/names.js"></script>
 <script src="../js/app.js"></script>
 <script>APP.init();</script>
 </body>

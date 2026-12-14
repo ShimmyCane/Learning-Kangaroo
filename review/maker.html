@@ -6,98 +6,9 @@
 <title>Learning Kangaroo · worksheet maker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-  :root { --ink:#3b3248; --paper:#fffdf6; --line:#e4dccb; --accent:#3fae84; --warm:#ffb38a; --muted:#7a7289; --soft:#f6f2e8; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  .wrap { max-width: 920px; margin: 0 auto; padding: 22px 18px 60px; }
-  header.top { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:8px; }
-  h1 { font: 38px/1.1 "Playpen Sans", system-ui, sans-serif; font-weight:500; margin:0; }
-  .tag { color: var(--muted); margin: 2px 0 0; }
-  nav.tabs { display:flex; flex-wrap:wrap; gap:6px; margin: 18px 0 6px; }
-  nav.tabs a { color: var(--ink); text-decoration:none; font-size:15px; padding: 7px 14px; border:1px solid var(--line); border-radius:999px; background:#fff; }
-  nav.tabs a.on { background: var(--ink); color:#fff; border-color: var(--ink); }
-  section.view { display:none; }
-  section.view.on { display:block; }
-  h2 { font: 14px/1 system-ui; letter-spacing:.08em; text-transform:uppercase; color: var(--muted); margin: 24px 0 10px; font-weight:600; }
-  h3 { font: 26px/1.2 "Playpen Sans", system-ui, sans-serif; font-weight:500; margin: 0 0 4px; }
-  .muted { color: var(--muted); font-size: 14px; }
-  .cards { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 680px) { .cards { grid-template-columns: 1fr; } }
-  .hw-items { display:grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap:10px; margin-top:8px; }
-  .hw-item { border:1px solid var(--line); border-radius:14px; padding:10px 12px; background:#fff; }
-  .hw-q { margin-bottom:6px; font-weight:600; }
-  canvas.pad { display:block; width:100%; max-width:260px; height:70px; border:1px dashed var(--line); border-radius:10px; background:#fff; touch-action:none; }
-  .judge { gap:6px; margin-top:6px; }
-  .judge .btn.on { background: var(--ink); color:#fff; border-color: var(--ink); }
-  .help { font-size:14px; }
-  .printzone { user-select: none; -webkit-user-select: none; }
-  .printzone .jq { position: relative; cursor: pointer; }
-  .jb { position: absolute; right: -8px; top: -10px; min-width: 30px; height: 30px; line-height: 28px; text-align: center; font: 700 18px system-ui; background: #fff; border: 2px solid var(--ink); border-radius: 999px; }
-  .jkey { position: absolute; left: 4px; bottom: 2px; font-size: 11px; color: var(--muted); }
-  @media print { .jb, .jkey { display: none; } }
-  .kid:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .kid { border:1px solid var(--line); border-radius:18px; background:#fff; padding:16px 18px; cursor:pointer; text-align:left; font:inherit; color:inherit; width:100%; }
-  .kid:hover { border-color: var(--accent); }
-  .kid b { font: 24px "Playpen Sans", system-ui, sans-serif; font-weight:500; display:block; }
-  .bar { display:flex; gap:4px; margin:10px 0 6px; }
-  .bar i { flex:1; height:8px; border-radius:99px; background: var(--line); }
-  .bar i.done { background: var(--accent); } .bar i.now { background: var(--warm); }
-  .panel { border:1px solid var(--line); border-radius:18px; background:#fff; padding:16px 18px; margin-top: 14px; }
-  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
-  .btn { border:0; border-radius:999px; background: var(--ink); color:#fff; padding: 9px 16px; min-height:44px; font: 600 15px system-ui; cursor:pointer; text-decoration:none; display:inline-block; }
-  .btn.quiet { background:#fff; color: var(--ink); border:1px solid var(--line); }
-  .btn.ok { background: var(--accent); }
-  .btn:disabled { opacity:.5; cursor:default; }
-  .timeline { display:flex; gap:6px; overflow-x:auto; padding: 6px 0 2px; }
-  .timeline button { min-width: 84px; border:1px solid var(--line); border-radius:12px; background:#fff; padding:8px; font:inherit; cursor:pointer; text-align:center; font-size:13px; }
-  .timeline button.done { border-color: var(--accent); }
-  .timeline button.now { border-color: var(--warm); background: #fff6f0; }
-  .timeline button.sel { outline: 2px solid var(--ink); }
-  .week { border:1px dashed #cfc6b3; border-radius:14px; padding: 12px 14px; margin-top: 12px; background: var(--soft); }
-  textarea, input[type=text], input[type=number] { width:100%; font: 15px system-ui; border:1px solid var(--line); border-radius:12px; padding:9px 11px; background:#fff; color:var(--ink); }
-  textarea { min-height: 60px; }
-  .pill { display:inline-block; font-size:13px; border:1px solid var(--line); border-radius:999px; padding:2px 10px; margin:2px 4px 2px 0; background:#fff; }
-  .meter { height:8px; border-radius:99px; background: var(--line); overflow:hidden; margin-top:6px; }
-  .meter i { display:block; height:100%; background: var(--accent); }
-  .lib { display:grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap:10px; }
-  .lib a { display:block; border:1px solid var(--line); border-radius:14px; padding:12px 14px; text-decoration:none; color:var(--ink); background:#fff; }
-  .lib a b { display:block; font-weight:600; }
-  .lib a small { color: var(--muted); }
-  .doc { max-width: 740px; }
-  .doc p, .doc li { font-size: 16px; }
-  .doc h3 { margin-top: 22px; }
-  .doc blockquote { border-left: 6px solid var(--warm); margin: 14px 0; padding: 6px 14px; background: var(--soft); font: 22px/1.35 "Playpen Sans", system-ui, sans-serif; }
-  .answers { display:grid; grid-template-columns: repeat(2, 1fr); gap: 8px 14px; margin-top: 10px; }
-  @media (max-width: 680px) { .answers { grid-template-columns: 1fr; } }
-  .answers label { display:flex; gap:10px; align-items:center; border:1px solid var(--line); border-radius:12px; padding:8px 10px; background:#fff; }
-  .answers label span { flex:1; font-variant-numeric: tabular-nums; }
-  .answers input { width: 90px; }
-  .ok-ans { color: var(--accent); font-weight:700; } .no-ans { color: #c0584a; font-weight:700; }
-  .extra { border:2px solid var(--ink); border-radius:16px; padding:12px 14px; margin-top:12px; background:#fff; }
-  .extra.bonus { border-style: dashed; }
-  .extra b { font-weight:700; }
-  .extra .why { margin-top:6px; font-size: 14px; color: var(--muted); }
-  .extra details { margin-top: 8px; font-size: 14px; }
-  .printzone { background:#fff; }
-  .stages { display:grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap:10px; }
-  .stage { border:1px solid var(--line); border-radius:14px; padding:12px 14px; background:#fff; }
-  .stage p { margin:6px 0 0; font-size:14px; }
-  .stage p.ov { color: var(--muted); }
-  .fb { border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-top:14px; background:#fff; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-  .fb .btn { padding:6px 12px; min-height:44px; font-size:14px; }
-  .mlist { display:grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin: 4px 0 14px; font-size: 19px; }
-  .mline { border-bottom: 2px solid var(--ink); padding: 6px 0; }
-  /* printed sheets reuse the sheet styles from the drills builder */
-  @media print {
-    @page { size: letter portrait; margin: 0; }
-    body { background:#fff; }
-    .noprint { display:none !important; }
-    .printzone .page { box-shadow:none; }
-  }
-</style>
+<link rel="stylesheet" href="../css/look.css">
 </head>
-<body>
+<body class="pg-review-maker">
 <main class="wrap">
   <header class="top noprint">
     <div>
@@ -184,7 +95,7 @@
       <a href="../drills/story-arc1.pdf"><b>Story 1 · The Lost Paddock</b><small>Ten sheets, one story beat each</small></a>
       <a href="../drills/story-arc2.pdf"><b>Story 2 · The Great Hop-Off</b><small>Ten sheets, one story beat each</small></a>
       <a href="../drills/subtraction-set-A.pdf"><b>Drill set A</b><small>Older subtraction set</small></a>
-      <a href="../create/"><b>Create: the sheet maker and the ready-made sets</b><small>Make a sheet from any number</small></a>
+      <a href="../library/"><b>Library: the worksheet types and the printable sets</b><small>What each kind of sheet is for</small></a>
       <a href="../pack.html"><b>Question bank (contest style)</b><small>Maths, English, Chinese, Japanese, with answers</small></a>
       <a href="../past/chest.html"><b>Skill chest</b><small>Each skill as a picture</small></a>
     </div>
@@ -563,6 +474,7 @@
 </script>
 <script src="../data/versions.js"></script>
 <script src="../js/settings.js"></script>
+<script src="../js/names.js"></script>
 <script>LKSettings.mount();</script>
 </body>
 </html>

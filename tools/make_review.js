@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Learning Kangaroo: the spaced-review plan. Reads schedule/topics.js (through schedule/plan.js), writes
-   schedule/plan.md, and bakes one two-sided review worksheet per week into drills/review-week-NN.pdf.
+   schedule/plan.md, and bakes one two-sided review worksheet per week into archive/printed-2026-12-14/review-week-NN.pdf.
    Weeks with no multi-step items get a scratch page on the back.
    Usage:
      node tools/make_review.js                  prep the next four weeks from today
@@ -13,7 +13,7 @@ const drills = require('../js/drills.js');
 const plan = require('../schedule/plan.js');
 
 const ROOT = path.join(__dirname, '..');
-const OUT = path.join(ROOT, 'drills');
+const OUT = path.join(ROOT, 'archive', 'printed-2026-12-14');
 const label = Object.fromEntries(plan.cfg.topics.map(t => [t.id, t.label]));
 const TODAY = process.env.PLAN_TODAY || new Date().toISOString().slice(0, 10);
 

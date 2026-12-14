@@ -102,8 +102,8 @@ function sessionsFor(track) {
     return {
       week: x.week, date, label, set: x.set, covers: x.covers || [],
       prints: [
-        { text: `Subtraction set ${x.set}`, pdf: `drills/subtraction-set-${x.set}.pdf` },
-        { text: `Reviews (week ${x.week})`, pdf: `drills/review-week-${nn}-${track}.pdf` },
+        { text: `Subtraction set ${x.set}`, pdf: `archive/printed-2026-12-14/subtraction-set-${x.set}.pdf` },
+        { text: `Reviews (week ${x.week})`, pdf: `archive/printed-2026-12-14/review-week-${nn}-${track}.pdf` },
       ],
     };
   });

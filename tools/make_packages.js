@@ -9,7 +9,7 @@ const drills = require('../js/drills.js');
 const plan = require('../schedule/plan.js');
 
 const ROOT = path.join(__dirname, '..');
-const OUT = path.join(ROOT, 'drills');
+const OUT = path.join(ROOT, 'archive', 'printed-2026-12-14');
 
 const PACKAGES = {
   'package-addition.pdf': n => { const s = drills.buildAddSheet(n, { framed: true, extras: true }); return [s.front, s.back, s.checks]; },

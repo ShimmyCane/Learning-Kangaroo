@@ -5,32 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="../css/look.css">
 <title>Learning Kangaroo: Roman numerals</title>
-<style>
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
-  .two h3, .sec h2 { font: 28px var(--hand); margin: 0 0 4px; font-weight: 400; }
-  .sec { margin-top: 26px; }
-  .sec > p { margin: 0 0 10px; font-weight: 600; opacity: .85; }
-  .cards { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
-  .card .eq { font: 700 15px/1.25 var(--ui); overflow-wrap: anywhere; }
-  .card .meta span.m { background: var(--sun); }
-  details { background: #fff; border: var(--line); border-radius: 14px; box-shadow: var(--pop); margin: 0 0 12px; padding: 8px 14px; }
-  summary { cursor: pointer; font-weight: 700; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
-  summary .id { font-size: 13px; opacity: .7; }
-  summary .star { background: var(--sun); border: 2px solid var(--ink); border-radius: 999px; padding: 0 8px; font-size: 13px; }
-  summary .tag { font-size: 13px; background: var(--mint); border: 2px solid var(--ink); border-radius: 8px; padding: 0 7px; }
-  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; margin-top: 8px; }
-  @media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
-  .steps h4 { margin: 4px 0; font: 22px var(--hand); font-weight: 400; }
-  .steps ol { margin: 0; padding-left: 24px; font-size: 15px; }
-  .steps li.sum { list-style: none; margin-left: -24px; font-weight: 700; margin-top: 6px; }
-  .why { grid-column: 1 / -1; font-size: 15px; }
-  .tips li { margin: 4px 0; }
-</style>
 </head>
-<body>
+<body class="pg-library-roman">
 <header class="top">
   <h1 class="title"><a href="../index.html">Learning Kangaroo</a> <small id="sub">Roman numerals: practise presenting</small></h1>
   <span class="chip sun" id="count">…</span>
@@ -76,6 +54,7 @@
 <script src="../data/versions.js"></script>
 <script src="../js/family-sync.js"></script>
 <script src="../js/settings.js"></script>
+<script src="../js/names.js"></script>
 <script src="../js/app.js"></script>
 <script>
   (function () {

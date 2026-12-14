@@ -47,6 +47,8 @@
     return {
       setActive: function (on) { active = !!on; c.style.pointerEvents = active ? "auto" : "none"; },
       clear: function () { strokes.length = 0; redraw(); },
+      // Undo takes back the last stroke only. There is no eraser: a child crosses things out instead.
+      undo: function () { strokes.pop(); redraw(); },
       getStrokes: getStrokes,
       setStrokes: setStrokes
     };

@@ -194,13 +194,32 @@
   function getSubmissions(who) {
     return loadClient().then(function (c) { return c.from('lkg_submissions').select('*').eq('who', who).order('created_at', { ascending: false }); }).then(function (r) { if (r.error) throw new Error(r.error.message); return r.data || []; });
   }
+  // A made sheet's version (the creator page): one row per version, in lkg_sheet_versions (supabase/010). Family accounts only (RLS).
+  // Resolves false when not signed in, so the page keeps its device copy.
+  function saveSheetVersion(row) {
+    if (!session) return Promise.resolve(false);
+    return loadClient().then(function (c) { return c.from('lkg_sheet_versions').insert(row); }).then(function (r) { if (r.error) throw new Error(r.error.message); return true; });
+  }
+  // Feedback on a made sheet, kept against its code and version, in lkg_feedback (supabase/010). Family accounts only (RLS).
+  function saveFeedback(row) {
+    if (!session) return Promise.resolve(false);
+    return loadClient().then(function (c) { return c.from('lkg_feedback').insert(row); }).then(function (r) { if (r.error) throw new Error(r.error.message); return true; });
+  }
+  // Drawn scenes (pen strokes with a title). Family accounts only (RLS).
+  function saveScene(row) {
+    return loadClient().then(function (c) { return c.from('lkg_scenes').insert(row); }).then(function (r) { if (r.error) throw new Error(r.error.message); return true; });
+  }
+  function getScenes(who) {
+    return loadClient().then(function (c) { return c.from('lkg_scenes').select('*').eq('who', who).order('created_at', { ascending: false }); }).then(function (r) { if (r.error) throw new Error(r.error.message); return r.data || []; });
+  }
   function signOut() {
     return loadClient().then(function (c) { return c.auth.signOut(); }).then(function () { session = null; setState('device', 'Only on this device.'); });
   }
 
-  var api = { onState: onState, connect: connect, signIn: signIn, signOut: signOut, resetPassword: resetPassword, getChildren: getChildren, saveSubmission: saveSubmission, getSubmissions: getSubmissions, signedIn: function () { return !!session; },
+  var api = { onState: onState, connect: connect, signIn: signIn, signOut: signOut, resetPassword: resetPassword, getChildren: getChildren, saveSubmission: saveSubmission, getSubmissions: getSubmissions, saveScene: saveScene, getScenes: getScenes, signedIn: function () { return !!session; },
     syncAll: syncAll, saveProfile: saveProfile, getProfiles: getProfiles, saveCheckin: saveCheckin,
     syncNotes: syncNotes, saveHomeworkAnswers: saveHomeworkAnswers, getHomeworkAnswers: getHomeworkAnswers,
+    saveSheetVersion: saveSheetVersion, saveFeedback: saveFeedback,
     actionToRow: actionToRow, rowToAction: rowToAction, pageToRow: pageToRow, rowToPage: rowToPage, WHO: WHO, PROFILE: PROFILE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LKFamily = api;

@@ -46,7 +46,7 @@
       <h3>Earlier versions and retired worksheets</h3>
       <ul class="plain">
         <li><a href="${BASE}archive/v1-2026-12-13/index.html">Version 1 · the site before the reimagining (13 Dec)</a></li>
-        <li><a href="${BASE}library/index.html?level=archive">Retired worksheets</a></li>
+        <li><a href="${BASE}archive/README.md">Retired worksheets and earlier versions</a></li>
         <li><a href="${BASE}archive/prototype-2026-12-14/">Prototypes (14 Dec)</a></li>
         <li><a href="${BASE}archive/notes-2026-12-14/">Older design notes (14 Dec)</a></li>
       </ul>`;

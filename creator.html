@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/look.css">
+<title>Make a worksheet · Learning Kangaroo</title>
+</head>
+<body class="pg-creator">
+<main class="wrap">
+  <header class="top"><div><a href="index.html" style="text-decoration:none"><h1>Learning Kangaroo</h1></a><p class="lead" id="who">Make a worksheet</p></div></header>
+  <nav class="doors-nav" aria-label="Pages">
+    <a href="index.html">Home</a>
+    <a href="child.html?track=younger" id="tabYounger">Joey</a>
+    <a href="child.html?track=older" id="tabOlder">Roo</a>
+    <a href="templates/">Templates</a>
+    <a href="library/">Library</a>
+    <a href="research/">Research</a>
+  </nav>
+
+  <div class="box">
+    <p id="intro"></p>
+    <p class="muted"><b>Printing.</b> One worksheet is one sheet of letter paper, two-sided: the front is the first page and the back is the second. In the print box, choose Letter, Portrait, two-sided and Scale 100%. Then choose which edge the printer turns over on:</p>
+    <div class="flip" role="radiogroup" aria-label="Which edge the printer turns over on">
+      <label><input type="radio" name="flip" value="long"> long edge <small class="muted">(like a book; right for most portrait prints)</small></label>
+      <label><input type="radio" name="flip" value="short"> short edge <small class="muted">(the backs are turned upside down for you)</small></label>
+    </div>
+    <p class="msg bad" id="topMsg" aria-live="polite"></p>
+  </div>
+
+  <h2>1. Try one sheet</h2>
+  <div class="box">
+    <p class="muted">Pick a kind and a number. You see the front and the back at the width they will print at. The sheet code is shown above the front.</p>
+    <div class="ctl">
+      <label>Kind <select id="pKind"></select></label>
+      <label>Sheet number <select id="pNo"></select></label>
+      <button class="btn" id="pShow" type="button">Show this sheet</button>
+    </div>
+    <div id="pOut"></div>
+    <div id="pCommit"></div>
+  </div>
+
+  <h2>2. Make the set of 10</h2>
+  <div class="box">
+    <p class="muted">Makes sheets 1 to 10 of the kind chosen in part 1. Each one gets its code and version 1. If a sheet was made before and its rules have changed since, it gets the next version. Otherwise it stays as it is.</p>
+    <div class="row2">
+      <button class="btn" id="genBtn" type="button">Generate 10 sheets</button>
+      <span class="muted" id="genNote"></span>
+    </div>
+    <p class="msg" id="genMsg" aria-live="polite"></p>
+    <ul class="lst" id="genList"></ul>
+    <div class="row2">
+      <button class="btn ok" id="printAll" type="button">Print all</button>
+      <button class="btn ok" id="printTicked" type="button">Print the ones ticked</button>
+    </div>
+  </div>
+
+  <h2>3. Review work: one sheet, double-sided</h2>
+  <div class="box">
+    <p class="muted">For one sheet of review work. It prints the front and the back on one double-sided sheet. It is kept in the versions list (part 4), like any other sheet.</p>
+    <div class="ctl">
+      <label>Kind <select id="rKind"></select></label>
+      <label>Sheet number <select id="rNo"></select></label>
+      <button class="btn ok" id="rPrint" type="button">Print this one sheet</button>
+    </div>
+    <p class="msg" id="rMsg" aria-live="polite"></p>
+  </div>
+
+  <h2>4. Versions</h2>
+  <div class="box">
+    <p class="muted">Every sheet made for <span class="who-name">Joey</span>, with its code and version. The code never changes. A new version goes up when a rule changes, or when you press Make a new version.</p>
+    <ul class="lst" id="verList"></ul>
+    <p class="msg" id="verMsg" aria-live="polite"></p>
+  </div>
+
+  <h2>5. Feedback</h2>
+  <div class="box">
+    <p class="muted">Press Feedback on a sheet in the versions list to write a note. Each note is kept with the sheet's code and version.</p>
+    <ul class="lst" id="fbList"></ul>
+  </div>
+
+  <p class="muted">Sign in with the gear button to share what you make with the family. Until then it is kept on this device.</p>
+</main>
+
+<div id="printArea"></div>
+
+<script src="js/config.js"></script>
+<script src="js/family-sync.js"></script>
+<script src="js/settings.js"></script>
+<script>LKSettings.mount();</script>
+<script src="data/blurbs.js"></script>
+<script src="data/extras.js"></script>
+<script src="data/templates.js"></script>
+<script src="js/drills.js"></script>
+<script>
+(function () {
+  "use strict";
+  // One page per child. ?track=younger (Joey) or ?track=older (Roo). Nothing from the other track is read or shown here.
+  var q = new URLSearchParams(location.search).get("track");
+  var track = q === "older" ? "older" : "younger";
+  var name = track === "older" ? "Roo" : "Joey";
+  var LIST_KEY = "lk.made." + track, SET_KEY = "lk.creator." + track;
+  var NUMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); };
+  var today = function () { return new Date().toISOString().slice(0, 10); };
+
+  document.title = "Make a worksheet · " + name + " · Learning Kangaroo";
+  $("who").textContent = "Make a worksheet for " + name;
+  $(track === "older" ? "tabOlder" : "tabYounger").classList.add("on");
+  $("intro").innerHTML = "Make worksheets for <b>" + name + "</b> (the " + (track === "older" ? "older" : "younger") + " track). " +
+    "Each sheet has a code, such as LK-DA4. A sheet comes out the same every time from its kind and its number. " +
+    "When a rule changes, the sheet keeps its code and gets the next version. Nothing made here goes into the child's plan.";
+  document.querySelectorAll(".who-name").forEach(function (el) { el.textContent = name; });
+
+  // The four kinds. Each one uses the builder in js/drills.js with the same options as the printed sets (tools/make_packages.js).
+  var KINDS = [
+    { id: "addition", name: "Addition", code: "DA", build: function (n) { return LKDrills.buildAddSheet(n, { framed: true, extras: true }); } },
+    { id: "multi-step", name: "Multi-step + and −", code: "DM", build: function (n) { return LKDrills.buildMultiSheet(n, { extras: true }); } },
+    { id: "subtraction", name: "Subtraction", code: "DS", build: function (n) { return LKDrills.buildSubSheet(n, { extras: true }); } },
+    { id: "make-tens", name: "Make tens", code: "DT", build: function (n) { return LKDrills.buildTensSheet(n, {}); } }
+  ];
+  function kindOf(id) { return KINDS.filter(function (k) { return k.id === id; })[0] || KINDS[0]; }
+  function kindIndex(id) { for (var i = 0; i < KINDS.length; i++) if (KINDS[i].id === id) return i; return 99; }
+  function codeOf(k, n) { return "LK-" + k.code + n; }
+
+  // The hidden rule for sheet n, from data/templates.js. Shown to the grown-up only; never printed.
+  function templateOf(k) { var T = window.LK_TEMPLATES; return T ? T.templates.filter(function (t) { return t.id === k.id; })[0] : null; }
+  function ruleFor(k, n) {
+    var t = templateOf(k), T = window.LK_TEMPLATES;
+    if (!t || !t.hidden_rules || !t.hidden_rules.length) return "";
+    var rid = t.hidden_rules[(n - 1) % t.hidden_rules.length];
+    var r = T.rules.filter(function (x) { return x.id === rid; })[0];
+    return r ? r.label : rid;
+  }
+  function hash(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return ("00000000" + (h >>> 0).toString(16)).slice(-8);
+  }
+  // Builds sheet n of a kind. sig is a fingerprint of what prints (the date on the footer is left out), so a change
+  // to the rules or the builder shows as a new sig.
+  function build(k, n) {
+    var s = k.build(n), rule = ruleFor(k, n);
+    var text = (s.front + s.back).replace(/made \d{4}-\d{2}-\d{2}/g, "");
+    return { code: codeOf(k, n), kind: k.id, n: n, front: s.front, back: s.back, problems: s.checks || [], rule: rule, sig: hash(text + "|" + rule) };
+  }
+  function checkText(problems) {
+    if (!problems.length) return "Checked: no problems found.";
+    return "Check failed: " + problems.length + " problem(s). This sheet cannot be printed. " + problems.slice(0, 3).map(esc).join("; ");
+  }
+
+  // ---- Device copy: the sheets made for this track, kept in this browser (localStorage) ----
+  function readList() { try { var v = JSON.parse(localStorage.getItem(LIST_KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function writeList(list) { try { localStorage.setItem(LIST_KEY, JSON.stringify(list)); return true; } catch (e) { return false; } }
+  function readSettings() {
+    try { var v = JSON.parse(localStorage.getItem(SET_KEY)) || {}; return { flip: v.flip === "short" ? "short" : "long", committed: v.committed || {} }; }
+    catch (e) { return { flip: "long", committed: {} }; }
+  }
+  var settings = readSettings();
+  function writeSettings() { try { localStorage.setItem(SET_KEY, JSON.stringify(settings)); } catch (e) { say("topMsg", "Could not keep the settings on this device."); } }
+  function recFor(list, code) { return list.filter(function (r) { return r.code === code; })[0]; }
+  function say(id, text, isBad) { var el = $(id); el.textContent = text; el.className = "msg " + (isBad ? "bad" : "ok"); }
+
+  // Makes or updates the record of one sheet. A new code gets version 1. A sheet whose printed content changed (the
+  // rules changed) gets the next version. force = the grown-up pressed Make a new version. The code never changes.
+  function stamp(k, n, force) {
+    var b = build(k, n), list = readList(), rec = recFor(list, b.code), status, why = "";
+    if (!rec) {
+      rec = { code: b.code, kind: k.id, n: n, version: 1, made: today(), sig: b.sig, rule: b.rule, problems: b.problems.length, printed: 0, lastPrinted: "", history: [], feedback: [] };
+      list.push(rec); status = "new"; why = "first made";
+    } else if (force || rec.sig !== b.sig) {
+      rec.version += 1; rec.made = today(); rec.sig = b.sig; rec.rule = b.rule;
+      status = force ? "forced" : "changed"; why = force ? "new version pressed" : "rules changed";
+    } else {
+      status = "same";
+    }
+    rec.problems = b.problems.length;
+    if (status !== "same") rec.history.push({ v: rec.version, made: rec.made, rule: b.rule, why: why });
+    var saved = writeList(list);
+    return { rec: rec, status: status, built: b, saved: saved };
+  }
+  function markPrinted(codes) {
+    var list = readList();
+    list.forEach(function (r) { if (codes.indexOf(r.code) !== -1) { r.printed = (r.printed || 0) + 1; r.lastPrinted = today(); } });
+    writeList(list);
+  }
+
+  // ---- The family database (optional): one row per new version, one row per feedback note ----
+  // Resolves "family" when the row went in, "device" when it did not (not signed in, or the table is not there yet).
+  function sendVersion(rec) {
+    if (!window.LKFamily || !LKFamily.saveSheetVersion) return Promise.resolve("device");
+    return Promise.resolve().then(function () {
+      return LKFamily.saveSheetVersion({ code: rec.code, track: track, kind: rec.kind, number: rec.n, version: rec.version, rule: rec.rule || "",
+        record: { sig: rec.sig, made: rec.made, problems: rec.problems } });
+    }).then(function (ok) { return ok ? "family" : "device"; }, function () { return "device"; });
+  }
+  function sendFeedback(rec, text) {
+    if (!window.LKFamily || !LKFamily.saveFeedback) return Promise.resolve("device");
+    return Promise.resolve().then(function () {
+      return LKFamily.saveFeedback({ code: rec.code, version: rec.version, text: text });
+    }).then(function (ok) { return ok ? "family" : "device"; }, function () { return "device"; });
+  }
+  var DEVICE_ONLY = "Kept on this device only. Sign in with the gear button to share it with the family.";
+  function dbNote(results) {
+    var fam = results.filter(function (r) { return r === "family"; }).length;
+    if (!results.length) return "";
+    if (fam === results.length) return " Also saved to the family database.";
+    if (fam === 0) return " " + DEVICE_ONLY;
+    return " Saved to the family database: " + fam + " of " + results.length + ". The rest are kept on this device.";
+  }
+
+  // ---- Print: the method of the old version (archive/v1-2026-12-13/js/app.js printPages). Each side is one letter
+  // page (8.5 x 11 in). Pages come in pairs, front then back. On a short-edge printer the backs turn upside down. ----
+  function printNow(builds) {
+    var pages = [];
+    builds.forEach(function (b) {
+      pages.push('<div class="print-sheet">' + b.front + '</div>');
+      pages.push('<div class="print-sheet' + (settings.flip === "short" ? " rot180" : "") + '">' + b.back + '</div>');
+    });
+    $("printArea").innerHTML = pages.join("");
+    setTimeout(function () { window.print(); }, 50);
+  }
+  window.addEventListener("afterprint", function () { $("printArea").innerHTML = ""; });
+
+  // Prints the sheets of one kind that are ready: made, the same as the made version, and with no problems.
+  function printChosen(k, numbers, msgId) {
+    var list = readList(), ready = [], left = [];
+    numbers.forEach(function (n) {
+      var b = build(k, n), rec = recFor(list, b.code);
+      if (!rec) left.push(b.code + " is not made yet");
+      else if (rec.sig !== b.sig) left.push(b.code + " changed since version " + rec.version + ": press Make a new version first");
+      else if (b.problems.length) left.push(b.code + " has a problem");
+      else ready.push(b);
+    });
+    if (!ready.length) { say(msgId, "Nothing to print. " + left.join("; ") + ".", true); return; }
+    markPrinted(ready.map(function (b) { return b.code; }));
+    printNow(ready);
+    say(msgId, "Printing " + ready.length + " sheet(s), front and back." + (left.length ? " Left out: " + left.join("; ") + "." : ""), false);
+  }
+
+  // ---- Section 1: one prototype sheet on the screen ----
+  function fitAll() {
+    document.querySelectorAll(".fit").forEach(function (box) {
+      var inner = box.firstElementChild; if (!inner) return;
+      var s = box.clientWidth / 816;           // 8.5 in at 96 px to the inch
+      inner.style.transform = "scale(" + s + ")";
+      box.style.height = (1056 * s) + "px";    // 11 in
+    });
+  }
+  function showPreview(k, n) {
+    var out = $("pOut");
+    if (!window.LKDrills) { out.innerHTML = '<p class="bad">The sheet builder did not load. Reload the page.</p>'; return; }
+    var b;
+    try { b = build(k, n); }
+    catch (e) { out.innerHTML = '<p class="bad">Could not build this sheet: ' + esc(e.message) + '</p>'; return; }
+    var rec = recFor(readList(), b.code), tpl = templateOf(k);
+    var made = !rec ? "not made yet" : rec.sig === b.sig ? "made as version " + rec.version : "made as version " + rec.version + ", but the rules have changed since: make a new version";
+    var rule = b.rule ? "Hidden rule: " + b.rule + ". The child has to find it. It is never printed on the sheet." : "No hidden rule for this kind.";
+    out.innerHTML = '<p class="sheetline"><b>' + esc(b.code) + '</b> · ' + esc(k.name) + ' · sheet ' + n + ' · <span class="muted">' + esc(made) + '</span></p>' +
+      '<div class="fit"><div class="fitin">' + b.front + '</div></div><p class="muted">Front</p>' +
+      '<div class="fit"><div class="fitin">' + b.back + '</div></div><p class="muted">Back</p>' +
+      '<div class="rulebox"><b>For the grown-up only.</b> ' + esc(rule) + (tpl && tpl.note ? '<br><small>' + esc(tpl.note) + '</small>' : '') + '</div>' +
+      '<p class="' + (b.problems.length ? "bad" : "ok") + '">' + checkText(b.problems) + '</p>';
+    fitAll();
+  }
+  function renderCommit() {
+    var k = kindOf($("pKind").value), on = !!settings.committed[k.id];
+    $("pCommit").innerHTML = on
+      ? '<p class="ok">' + esc(k.name) + ' is committed for ' + name + '. Generate can make the set of 10.</p><button class="btn quiet" type="button" data-commit="off">Take back the commit</button>'
+      : '<p class="muted">Happy with this sheet? Commit ' + esc(k.name) + ' and Generate can make the set of 10. Committing prints nothing.</p><button class="btn" type="button" data-commit="on">Commit ' + esc(k.name) + ' for ' + name + '</button>';
+    $("genBtn").disabled = !on;
+    $("genNote").textContent = on ? "Kind: " + k.name + "." : "Commit this kind in part 1 first.";
+  }
+
+  // ---- Section 2: the set of 10 ----
+  function madeNumbers(k) { var list = readList(); return NUMS.filter(function (n) { return !!recFor(list, codeOf(k, n)); }); }
+  var ticked = {};  // code -> false when the grown-up unticks it. All sheets start ticked.
+  function renderGenerate() {
+    var k = kindOf($("pKind").value), list = readList();
+    $("genList").innerHTML = NUMS.map(function (n) {
+      var code = codeOf(k, n), rec = recFor(list, code);
+      if (!rec) return '<li><span class="muted">' + esc(code) + ' · not made yet</span></li>';
+      var b = build(k, n), current = rec.sig === b.sig;
+      return '<li><label><input type="checkbox" data-tick="' + esc(code) + '"' + (ticked[code] === false ? '' : ' checked') + '> <b>' + esc(code) + '</b> · version ' + rec.version + '</label>' +
+        '<span class="' + (b.problems.length ? "bad" : "ok") + '">' + (b.problems.length ? "has a problem" : "checked") + (current ? "" : " · rules changed") + '</span>' +
+        '<button class="btn quiet" type="button" data-look="' + n + '">Look</button></li>';
+    }).join("");
+  }
+  function generate() {
+    var k = kindOf($("pKind").value);
+    if (!settings.committed[k.id]) return;
+    var counts = { "new": 0, changed: 0, same: 0, bad: 0 }, toSend = [], failed = [];
+    NUMS.forEach(function (n) {
+      try {
+        var r = stamp(k, n, false);
+        counts[r.status === "same" ? "same" : r.status === "new" ? "new" : "changed"] += 1;
+        if (r.built.problems.length) counts.bad += 1;
+        if (r.status === "new" || r.status === "changed") toSend.push(r.rec);
+        if (!r.saved) failed.push(r.built.code);
+      } catch (e) { failed.push("sheet " + n + " (" + e.message + ")"); }
+    });
+    ticked = {};
+    renderGenerate(); renderVersions();
+    var text = "Sheets 1 to 10 for " + k.name + ": " + counts["new"] + " new, " + counts.changed + " with a new version, " + counts.same + " unchanged." +
+      (counts.bad ? " " + counts.bad + " with a problem: those cannot be printed." : "") +
+      (failed.length ? " Could not keep on this device: " + failed.join(", ") + "." : "");
+    say("genMsg", text, failed.length > 0 || counts.bad > 0);
+    Promise.all(toSend.map(sendVersion)).then(function (res) {
+      if (toSend.length) say("genMsg", text + dbNote(res), failed.length > 0 || counts.bad > 0);
+    });
+  }
+
+  // ---- Section 3: one review sheet ----
+  function reviewPrint() {
+    var k = kindOf($("rKind").value), n = Number($("rNo").value);
+    var r = stamp(k, n, false);
+    if (!r.saved) { say("rMsg", "Could not keep this on the device (browser storage is full or off).", true); return; }
+    if (r.built.problems.length) { say("rMsg", r.built.code + " has a problem, so it cannot be printed. " + checkText(r.built.problems), true); renderVersions(); return; }
+    markPrinted([r.built.code]);
+    printNow([r.built]);
+    renderVersions(); renderGenerate();
+    var msg = "Printing " + r.built.code + ", front and back.";
+    if (r.status === "changed" || r.status === "new") sendVersion(r.rec).then(function (res) { say("rMsg", msg + dbNote([res]), false); });
+    else say("rMsg", msg, false);
+  }
+
+  // ---- Section 4: versions ----
+  function renderVersions() {
+    var list = readList().slice().sort(function (a, b) { return (kindIndex(a.kind) - kindIndex(b.kind)) || (a.n - b.n); });
+    if (!list.length) { $("verList").innerHTML = '<li><span class="muted">No sheets made yet. Make the set in part 2, or print one sheet in part 3.</span></li>'; return; }
+    $("verList").innerHTML = list.map(function (r) {
+      var k = kindOf(r.kind);
+      var printed = r.printed ? "printed " + r.printed + " time" + (r.printed > 1 ? "s" : "") + ", last " + esc(r.lastPrinted) : "not printed yet";
+      var hist = (r.history || []).map(function (h) { return "v" + h.v + " on " + esc(h.made) + " (" + esc(h.why) + ")"; }).join(" · ");
+      return '<li data-code="' + esc(r.code) + '">' +
+        '<div><b>' + esc(r.code) + '</b> · ' + esc(k.name) + ' · sheet ' + r.n + ' · <b>version ' + r.version + '</b><br>' +
+        '<small>Made ' + esc(r.made) + ' · ' + printed + (r.problems ? ' · has a problem, cannot print' : '') + (r.rule ? ' · hidden rule (grown-up only): ' + esc(r.rule) : '') + '</small>' +
+        (hist ? '<div class="hist">' + hist + '</div>' : '') + '</div>' +
+        '<div class="acts"><button class="btn quiet" type="button" data-act="print">Print front and back</button>' +
+        ' <button class="btn quiet" type="button" data-act="newver">Make a new version</button>' +
+        ' <button class="btn quiet" type="button" data-act="fb">Feedback</button></div>' +
+        '<div class="fbbox" hidden><textarea aria-label="Feedback for ' + esc(r.code) + '" placeholder="What did you notice? For example: a sum was too hard for the age."></textarea>' +
+        '<div class="acts"><button class="btn ok" type="button" data-act="fbsave">Save feedback</button> <button class="btn quiet" type="button" data-act="fbcancel">Cancel</button></div></div>' +
+        '</li>';
+    }).join("");
+  }
+  function versionAction(code, act) {
+    var list = readList(), rec = recFor(list, code), k = rec && kindOf(rec.kind);
+    if (!rec) return;
+    if (act === "print") {
+      var b = build(k, rec.n);
+      if (rec.sig !== b.sig) { say("verMsg", code + " changed since version " + rec.version + ". Press Make a new version first.", true); return; }
+      if (b.problems.length) { say("verMsg", code + " has a problem, so it cannot be printed.", true); return; }
+      markPrinted([code]); printNow([b]); renderVersions(); renderGenerate();
+      say("verMsg", "Printing " + code + ", front and back.", false);
+    } else if (act === "newver") {
+      var r = stamp(k, rec.n, true);
+      renderVersions(); renderGenerate();
+      if (!r.saved) { say("verMsg", "Could not keep this on the device (browser storage is full or off).", true); return; }
+      var text = code + " is now version " + r.rec.version + ". The code is the same." + (r.built.problems.length ? " It has a problem, so it cannot be printed." : "");
+      say("verMsg", text, r.built.problems.length > 0);
+      sendVersion(r.rec).then(function (res) { say("verMsg", text + dbNote([res]), r.built.problems.length > 0); });
+    }
+  }
+  function openFeedback(code, open) {
+    var li = document.querySelector('#verList li[data-code="' + code + '"]');
+    if (!li) return;
+    var box = li.querySelector(".fbbox");
+    box.hidden = !open;
+    if (open) li.querySelector("textarea").focus();
+  }
+  function saveFeedback(code) {
+    var li = document.querySelector('#verList li[data-code="' + code + '"]');
+    var text = li.querySelector("textarea").value.trim();
+    if (!text) { say("verMsg", "Write a note first, or press Cancel.", true); return; }
+    var list = readList(), rec = recFor(list, code);
+    rec.feedback = rec.feedback || [];
+    rec.feedback.push({ v: rec.version, at: today(), text: text });
+    var saved = writeList(list);
+    li.querySelector("textarea").value = "";
+    openFeedback(code, false);
+    renderFeedback();
+    if (!saved) { say("verMsg", "Could not keep the note on this device.", true); return; }
+    say("verMsg", "Feedback saved for " + code + " version " + rec.version + ".", false);
+    sendFeedback(rec, text).then(function (res) { say("verMsg", "Feedback saved for " + code + " version " + rec.version + "." + dbNote([res]), false); });
+  }
+
+  // ---- Section 5: feedback, newest first ----
+  function renderFeedback() {
+    var items = [];
+    readList().forEach(function (r) { (r.feedback || []).forEach(function (f) { items.push({ code: r.code, v: f.v, at: f.at, text: f.text }); }); });
+    items.reverse();
+    items.sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; });
+    $("fbList").innerHTML = items.length
+      ? items.map(function (i) { return '<li><div><b>' + esc(i.code) + '</b> · version ' + i.v + ' · <small>' + esc(i.at) + '</small><br>' + esc(i.text).replace(/\n/g, "<br>") + '</div></li>'; }).join("")
+      : '<li><span class="muted">No feedback yet.</span></li>';
+  }
+
+  // ---- Wiring ----
+  function fillSelects() {
+    var kinds = KINDS.map(function (k) { return '<option value="' + k.id + '">' + esc(k.name) + '</option>'; }).join("");
+    var nums = NUMS.map(function (n) { return '<option value="' + n + '">' + n + '</option>'; }).join("");
+    $("pKind").innerHTML = kinds; $("rKind").innerHTML = kinds;
+    $("pNo").innerHTML = nums; $("rNo").innerHTML = nums;
+  }
+  function guard(fn) { return function (e) { try { fn(e); } catch (err) { say("topMsg", "Something went wrong: " + err.message, true); } }; }
+
+  fillSelects();
+  document.querySelectorAll('input[name=flip]').forEach(function (x) {
+    x.checked = x.value === settings.flip;
+    x.addEventListener("change", function () { settings.flip = x.value; writeSettings(); });
+  });
+  if (window.LKDrills) {
+    // The sheet's own look, the same CSS the printed sets use. Added once: it draws the preview and the print.
+    var sheetStyle = document.createElement("style");
+    sheetStyle.textContent = LKDrills.CSS;
+    document.head.appendChild(sheetStyle);
+  } else {
+    say("topMsg", "The sheet builder (js/drills.js) did not load. Reload the page.", true);
+  }
+
+  $("pKind").addEventListener("change", guard(function () { renderCommit(); renderGenerate(); showPreview(kindOf($("pKind").value), Number($("pNo").value)); }));
+  $("pShow").addEventListener("click", guard(function () { showPreview(kindOf($("pKind").value), Number($("pNo").value)); }));
+  $("pNo").addEventListener("change", guard(function () { showPreview(kindOf($("pKind").value), Number($("pNo").value)); }));
+  $("pCommit").addEventListener("click", guard(function (e) {
+    var b = e.target.closest("[data-commit]"); if (!b) return;
+    var k = kindOf($("pKind").value);
+    if (b.dataset.commit === "on") settings.committed[k.id] = true; else delete settings.committed[k.id];
+    writeSettings(); renderCommit();
+  }));
+  $("genBtn").addEventListener("click", guard(generate));
+  $("genList").addEventListener("click", guard(function (e) {
+    var b = e.target.closest("[data-look]"); if (!b) return;
+    $("pNo").value = b.dataset.look; showPreview(kindOf($("pKind").value), Number(b.dataset.look));
+    $("pOut").scrollIntoView({ block: "start" });
+  }));
+  $("genList").addEventListener("change", guard(function (e) {
+    var t = e.target.closest("[data-tick]"); if (!t) return;
+    if (t.checked) delete ticked[t.dataset.tick]; else ticked[t.dataset.tick] = false;
+  }));
+  $("printAll").addEventListener("click", guard(function () {
+    var k = kindOf($("pKind").value), nums = madeNumbers(k);
+    if (!nums.length) { say("genMsg", "Make the set first with Generate 10 sheets.", true); return; }
+    printChosen(k, nums, "genMsg");
+  }));
+  $("printTicked").addEventListener("click", guard(function () {
+    var k = kindOf($("pKind").value);
+    var nums = madeNumbers(k).filter(function (n) { return ticked[codeOf(k, n)] !== false; });
+    if (!nums.length) { say("genMsg", "No sheets are ticked.", true); return; }
+    printChosen(k, nums, "genMsg");
+  }));
+  $("rPrint").addEventListener("click", guard(reviewPrint));
+  $("verList").addEventListener("click", guard(function (e) {
+    var b = e.target.closest("[data-act]"); if (!b) return;
+    var li = b.closest("li[data-code]"), code = li.dataset.code, act = b.dataset.act;
+    if (act === "print" || act === "newver") versionAction(code, act);
+    else if (act === "fb") openFeedback(code, true);
+    else if (act === "fbcancel") openFeedback(code, false);
+    else if (act === "fbsave") saveFeedback(code);
+  }));
+
+  renderCommit(); renderGenerate(); renderVersions(); renderFeedback();
+  showPreview(kindOf($("pKind").value), Number($("pNo").value));
+  window.addEventListener("resize", fitAll);
+})();
+</script>
+</body>
+</html>

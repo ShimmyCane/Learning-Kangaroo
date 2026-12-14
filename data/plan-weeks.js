@@ -146,11 +146,11 @@ window.LK_SESSIONS = {
    "prints": [
     {
      "text": "Subtraction set B",
-     "pdf": "drills/subtraction-set-B.pdf"
+     "pdf": "archive/printed-2026-12-14/subtraction-set-B.pdf"
     },
     {
      "text": "Reviews (week 2)",
-     "pdf": "drills/review-week-02-older.pdf"
+     "pdf": "archive/printed-2026-12-14/review-week-02-older.pdf"
     }
    ]
   },
@@ -166,11 +166,11 @@ window.LK_SESSIONS = {
    "prints": [
     {
      "text": "Subtraction set C",
-     "pdf": "drills/subtraction-set-C.pdf"
+     "pdf": "archive/printed-2026-12-14/subtraction-set-C.pdf"
     },
     {
      "text": "Reviews (week 3)",
-     "pdf": "drills/review-week-03-older.pdf"
+     "pdf": "archive/printed-2026-12-14/review-week-03-older.pdf"
     }
    ]
   }
