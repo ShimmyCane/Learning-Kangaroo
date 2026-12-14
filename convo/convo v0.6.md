@@ -33,3 +33,5 @@ Answers from the form (v0.5), recorded here. Only the questions still open are l
 - **Prototype look** (answer 8): at launch.
 - **The younger track** (answers 15 and 16): sets, Saturdays and templates for that track, later.
 - **Study links** (answer 14): later.
+- **Where the answer goes:** A (typed boxes below the sheet, today) or B (written on the line with the pen, one place). Sketched in the prototype, section 3, for a yes or no.
+- **Set A:** still the old approved version. Update it to the new layout, or leave it?

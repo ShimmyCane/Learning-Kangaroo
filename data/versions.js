@@ -1,5 +1,6 @@
 // Version tracker: one entry per change, newest first. Shown in each page's settings.
 window.LK_VERSIONS = [
+  { version: "2.0.26", date: "2026-12-14", page: "prototype/set-refined.html, convo/convo v0.6.md", summary: "Prototype only: two sketches for where the answer goes (typed boxes, or written on the line with the pen)." },
   { version: "2.0.25", date: "2026-12-14", page: "corner/write.html", summary: "The worksheet on screen fits the width of a phone or tablet (it was 816 pixels wide and ran off the screen)." },
   { version: "2.0.24", date: "2026-12-14", page: "past/index.html", summary: "Each planned week under Ahead has a scratchpad (kept on this device). In-progress work shows in the Past tab." },
   { version: "2.0.23", date: "2026-12-14", page: "drills/subtraction-set-B.pdf, drills/subtraction-set-C.pdf, corner/write.html, past/index.html, js/ink.js, js/family-sync.js", summary: "Sets B and C: a header and footer on every page, one challenge item a lesson. Timer 5 minutes. Submitted work goes to the family database as vector strokes and shows in the Past tab. Points form removed (credits are an incentive)." },
