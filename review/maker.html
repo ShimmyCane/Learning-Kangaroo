@@ -389,11 +389,18 @@
   function answerView(kid, k) {
     var sheet = D.buildReviewSheet(k, dueFor(k));
     var rows = [];
-    sheet.items.vertical.forEach(function (it, i) { rows.push({ label: it.label, answer: it.answer, id: 'v' + i }); });
-    sheet.items.multi.forEach(function (it, i) { rows.push({ label: it.label + ' =', answer: it.answer, id: 'm' + i }); });
+    sheet.items.vertical.forEach(function (it, i) { rows.push({ label: it.label, answer: it.answer, topic: it.topic, id: 'v' + i }); });
+    sheet.items.multi.forEach(function (it, i) { rows.push({ label: it.label + ' =', answer: it.answer, topic: it.topic, id: 'm' + i }); });
     return '<div class="panel"><b>Answer on screen · week ' + k + '</b><p class="muted">Type each answer, then check. Right and wrong marks are kept for this child.</p>' +
-      '<div class="answers">' + rows.map(function (r) { return '<label><span>' + esc(r.label) + '</span><input type="number" step="any" data-id="' + r.id + '" data-key="' + esc(r.answer) + '" aria-label="answer for ' + esc(r.label) + '"></label>'; }).join('') + '</div>' +
-      '<div class="row" style="margin-top:10px"><button class="btn" id="checkAns">Check my answers</button><span id="ansScore" class="muted"></span></div></div>';
+      '<div class="answers">' + rows.map(function (r) { return '<label><span>' + esc(r.label) + '</span><input type="number" step="any" data-id="' + r.id + '" data-topic="' + esc(r.topic || '') + '" data-key="' + esc(r.answer) + '" aria-label="answer for ' + esc(r.label) + '"><label class="help"><input type="checkbox" data-help="' + r.id + '"> needed help</label></label>'; }).join('') + '</div>' +
+      '<div class="row" style="margin-top:10px"><button class="btn" id="checkAns">Check my answers</button><span id="ansScore" class="muted"></span></div><p class="muted">Planner entries, to copy into the list in schedule/progress.js:</p><textarea id="plannerOut" rows="6" readonly style="width:100%;font:13px monospace"></textarea></div>';
+  }
+
+  // Planner entries from every week that has been checked: paste these into schedule/progress.js.
+  function showPlannerEntries() {
+    var out = [];
+    Object.keys(S.profiles).forEach(function (kid) { var weeks = S.profiles[kid].weeks || {}; Object.keys(weeks).forEach(function (k) { (weeks[k].marks || []).forEach(function (m) { out.push(m); }); }); });
+    var box = $('plannerOut'); if (box) box.value = out.map(function (m) { return "  { date: '" + m.date + "', topic: '" + m.topic + "', result: '" + m.result + "' },"; }).join("\n");
   }
 
   // Events
@@ -425,7 +432,7 @@
     }
     if (e.target.id === 'hwGen') { var kv = $('hwKid').value, wv = Number($('hwWeek').value); $('hwOut').innerHTML = buildHomework(kv, wv).html; return; }
     if (e.target.id === 'hwPrint') { window.print(); return; }
-    if (e.target.id === 'hwAnswer') { var kv2 = $('hwKid').value, wv2 = Number($('hwWeek').value); $('hwOut').innerHTML = answerView(kv2, wv2); return; }
+    if (e.target.id === 'hwAnswer') { var kv2 = $('hwKid').value, wv2 = Number($('hwWeek').value); $('hwOut').innerHTML = answerView(kv2, wv2); showPlannerEntries(); return; }
     if (e.target.id === 'checkAns') {
       var inputs = document.querySelectorAll('#hwOut input[data-key]'), right = 0, skipped = 0;
       inputs.forEach(function (inp) {
@@ -438,6 +445,17 @@
       pw.weeks[wv3] = pw.weeks[wv3] || {};
       var answers = Array.from(inputs).map(function (inp) { var filled = inp.value.trim() !== ''; return { id: inp.dataset.id, correct: filled ? Number(inp.value) === Number(inp.dataset.key) : null, given: inp.value }; });
       pw.weeks[wv3].answers = answers;
+      // planner marks: got it (right), shaky (right, needed help), missed (wrong or blank). One mark per topic on the week.
+      var day = new Date().toISOString().slice(0, 10), byTopic = {};
+      Array.from(inputs).forEach(function (inp) {
+        var filled = inp.value.trim() !== '', ok = filled && Number(inp.value) === Number(inp.dataset.key), helped = !!document.querySelector('[data-help="' + inp.dataset.id + '"]') && document.querySelector('[data-help="' + inp.dataset.id + '"]').checked;
+        var result = !ok ? 'missed' : helped ? 'shaky' : 'got it', t = inp.dataset.topic;
+        if (!t || !filled) return; // a blank was not attempted, so it makes no mark
+        var rank = { missed: 3, shaky: 2, 'got it': 1 };
+        if (!byTopic[t] || rank[result] > rank[byTopic[t]]) byTopic[t] = result;
+      });
+      pw.weeks[wv3].marks = Object.keys(byTopic).map(function (t) { return { date: day, topic: t, result: byTopic[t] }; });
+      save(); showPlannerEntries();
       save();
       $('ansScore').textContent = right + ' of ' + inputs.length + ' right, ' + skipped + ' skipped (kept for this child).';
       sendAnswers(kv3, wv3, answers).then(function (where) {

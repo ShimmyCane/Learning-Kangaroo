@@ -4,7 +4,7 @@
    J = Joey (younger) track, R = Roo (older) track. Characters: Kip, Bo and Pip (our own kangaroos).
    Each question: text, art (a picture from js/kangaroo.js), five choices, answer (A–E), why (for the answer key),
    and calc: the answer worked out, which tools/check_sheets.js compares with the chosen letter.
-   Level: "tk" = TK and younger, "k" = Kindergarten (Joey), "g2" = Grade 2 (Roo). The level is a label, not printed on the sheet.
+   Level: "tk" = Starter (level 0), "k" = Level A (Joey), "g2" = Level B (Roo). The level is a label, not printed on the sheet.
    Archive: a replaced sheet or question gets retired: true (shown under Settings > Archive), and its code or id is never reused. */
 window.LKG_SHEETS = [
   { code: "J1", level: "tk", retired: true, title: "Count and pattern", questions: [
@@ -297,7 +297,7 @@ window.LKG_SHEETS = [
   ] },
   { code: "W3", level: "g3", title: "Set 3", questions: [
     { id: "W3-1", points: 3, text: "A pencil costs 3 coins and a rubber costs 2 coins. Kip buys one pencil and two rubbers. How many coins does he pay?", art: null, choices: [9, 5, 6, 7, 8], answer: "D", calc: () => 7, why: "3 + 2 + 2 = 7 coins." },
-    { id: "W3-2", points: 4, text: "Ana counts in 4s from 0: 4, 8, 12, ... Bo counts in 3s from 0: 3, 6, 9, ... Which number less than 20 do they both say?", art: null, choices: [15, 16, 6, 9, 12], answer: "E", calc: () => 12, why: "The numbers in both lists are multiples of 12: 12 (and 24, which is too big)." },
+    { id: "W3-2", points: 4, text: "Ana counts in 4s from 0: 4, 8, ... Bo counts in 3s from 0: 3, 6, ... Which number less than 20 do they both say?", art: null, choices: [15, 16, 6, 9, 12], answer: "E", calc: () => 12, why: "Both lists are multiples of 12, so 12 is the number both say (24 is too big)." },
     { id: "W3-3", points: 4, text: "Kip starts at 0 and jumps forward 4 steps three times. Then he jumps back 2 steps. Where is he now?", art: null, choices: [10, 12, 14, 6, 8], answer: "A", calc: () => 10, why: "4 + 4 + 4 = 12, then 12 - 2 = 10." },
     { id: "W3-4", points: 5, text: "Bo has some marbles. If he gives 4 marbles to Ana, he will have as many as Ana has now. Ana has 3 more marbles than Cara. Cara has 6. How many marbles does Bo have?", art: null, choices: [11, 13, 15, 17, 9], answer: "B", calc: () => 13, why: "Ana has 6 + 3 = 9. Bo has 9 + 4 = 13." }
   ] },
@@ -320,7 +320,7 @@ window.LKG_SHEETS = [
     { id: "F2-4", points: 5, text: "Mia has twice as many pencils as Ned. Ned has 4 pencils. Leo has more pencils than Ned. Mia and Leo have 13 pencils together. How many pencils does Leo have?", art: null, choices: [7, 8, 9, 5, 6], answer: "D", calc: () => 5, why: "Mia has 8, so Leo has 13 - 8 = 5, which is more than Ned's 4." }
   ] },
   { code: "F3", level: "g4", title: "Set 3", questions: [
-    { id: "F3-1", points: 3, text: "A pizza is cut into 8 equal slices. Ana eats 3 slices and Bo eats 2 slices. How many slices are left?", art: null, choices: [4, 5, 6, 2, 3], answer: "E", calc: () => 3, why: "8 - 3 - 2 = 3." },
+    { id: "F3-1", points: 3, text: "A pizza is cut into 8 equal slices. Ana eats 4 slices and Bo eats 1 slice. How many slices are left?", art: null, choices: [4, 5, 6, 2, 3], answer: "E", calc: () => 3, why: "8 - 4 - 1 = 3." },
     { id: "F3-2", points: 4, text: "How many 2-digit numbers have a 7 in the tens place?", art: null, choices: [10, 11, 20, 7, 9], answer: "A", calc: () => 10, why: "70, 71, 72, ..., 79: ten numbers." },
     { id: "F3-3", points: 4, text: "Bo has 3 packets of stickers with 12 stickers in each. He gives 6 stickers to Ana and shares the rest equally between Ben and Cara. How many stickers does Ben get?", art: null, choices: [13, 15, 18, 10, 12], answer: "B", calc: () => 15, why: "36 - 6 = 30, and 30 shared equally gives 15 each." },
     { id: "F3-4", points: 5, text: "Ana has 5 more stickers than Bo. Bo has as many as Cara. Cara has half as many as Dev. Dev has 12. How many stickers do Ana and Bo have together?", art: null, choices: [11, 14, 17, 18, 23], answer: "C", calc: () => 17, why: "Cara 6, Bo 6, Ana 11: 11 + 6 = 17." }
@@ -332,7 +332,7 @@ window.LKG_SHEETS = [
     { id: "F4-4", points: 5, text: "A number is multiplied by 3, then 5 is added. The result is 26. What was the number?", art: null, choices: [6, 7, 8, 9, 5], answer: "B", calc: () => 7, why: "26 - 5 = 21, and 21 divided by 3 is 7." }
   ] },
   { code: "B1", level: "g5", title: "Set 1", questions: [
-    { id: "B1-1", points: 3, text: "Kip, Bo and Pip each have a different number of pencils: 4, 6 and 9. Kip has fewer pencils than Pip. Bo has more pencils than Kip. How many pencils does Pip have?", art: null, choices: [6, 7, 9, 12, 4], answer: "C", calc: () => 9, why: "Kip < Bo < Pip, so Kip has 4, Bo has 6 and Pip has 9." },
+    { id: "B1-1", points: 3, text: "Kip, Bo and Pip each have a different number of pencils. Together they have 19. Kip has 4 and Bo has 6. How many pencils does Pip have?", art: null, choices: [6, 7, 9, 12, 4], answer: "C", calc: () => 9, why: "19 - 4 - 6 = 9, so Pip has 9." },
     { id: "B1-2", points: 4, text: "A 3-digit number uses the digits 2, 5 and 8, each once. The number is odd and bigger than 500. Which is it?", art: null, choices: [285, 528, 582, 825, 852], answer: "D", calc: () => 825, why: "Odd means it ends in 5, and bigger than 500 means it starts with 5 or 8. Only 825 fits." },
     { id: "B1-3", points: 4, text: "A train leaves at 7:40. Each trip takes 55 minutes. A second train leaves 25 minutes after the first. At what time does the second train arrive?", art: null, choices: ["9:05", "9:20", "8:20", "8:55", "9:00"], answer: "E", calc: () => "9:00", why: "The second train leaves at 8:05 and arrives 55 minutes later, at 9:00." },
     { id: "B1-4", points: 5, text: "Five friends (Ana, Ben, Cara, Dev and Eli) each eat a different number of apples, from 1 to 5. Ben eats 2 and Dev eats 1. Ana eats more than Ben. Cara eats 2 more than Dev. Eli eats 2 more than Ben. How many apples does Ana eat?", art: null, choices: [5, 6, 1, 3, 4], answer: "A", calc: () => 5, why: "Dev 1, Ben 2, Cara 3, Eli 4, so Ana eats the last number, 5." }
@@ -346,13 +346,13 @@ window.LKG_SHEETS = [
   { code: "B3", level: "g5", title: "Set 3", questions: [
     { id: "B3-1", points: 3, text: "A rectangle has a perimeter of 20 cm and a length of 6 cm. What is its width?", art: null, choices: [4, 5, 6, 7, 3], answer: "A", calc: () => 4, why: "Half the perimeter is 10 cm, so the width is 10 - 6 = 4 cm." },
     { id: "B3-2", points: 4, text: "Dev walks 4 km a day for 5 days, rests for 2 days, then walks 3 km a day for 2 days. How many kilometres does he walk in total?", art: null, choices: [23, 26, 29, 32, 20], answer: "B", calc: () => 26, why: "5 x 4 = 20 and 2 x 3 = 6. 20 + 6 = 26." },
-    { id: "B3-3", points: 4, text: "Ana has 3 times as many stamps as Ben. Ana gives 10 stamps to Ben, and then they have the same number. How many stamps did Ben have at first?", art: null, choices: [5, 8, 10, 12, 15], answer: "C", calc: () => 10, why: "Ben = b, Ana = 3b. 3b - 10 = b + 10, so b = 10." },
+    { id: "B3-3", points: 4, text: "Ana has 3 times as many stamps as Ben. Ana gives 4 stamps to Ben, and then they have the same number. How many stamps did Ben have at first?", art: null, choices: [5, 8, 4, 12, 15], answer: "C", calc: () => 4, why: "Ben = b, Ana = 3b. 3b - 4 = b + 4, so 2b = 8 and b = 4." },
     { id: "B3-4", points: 5, text: "A bag has only red, blue and green balls. There are 16 balls in all. There are 4 more blue balls than green balls, and twice as many red balls as blue balls. There is 1 green ball. How many red balls are there?", art: null, choices: [14, 6, 8, 10, 12], answer: "D", calc: () => 10, why: "Green 1, blue 5, so red is 2 x 5 = 10. 1 + 5 + 10 = 16." }
   ] },
   { code: "B4", level: "g5", title: "Set 4", questions: [
     { id: "B4-1", points: 3, text: "What comes next in the pattern? 1, 4, 9, 16, __", art: null, choices: [36, 20, 21, 24, 25], answer: "E", calc: () => 25, why: "1, 4, 9, 16, 25 are 1², 2², 3², 4², 5²." },
     { id: "B4-2", points: 4, text: "Kip has 4 packs of 6 pencils. He gives 3 pencils to each of 4 friends. How many pencils are left?", art: null, choices: [12, 15, 6, 8, 9], answer: "A", calc: () => 12, why: "24 pencils in all. 4 friends x 3 = 12 given away. 24 - 12 = 12." },
-    { id: "B4-3", points: 4, text: "The average of three numbers is 8. Two of the numbers are 6 and 9. What is the third number?", art: null, choices: [8, 9, 10, 5, 7], answer: "B", calc: () => 9, why: "The three numbers add up to 3 x 8 = 24. 24 - 6 - 9 = 9." },
+    { id: "B4-3", points: 4, text: "The average of three numbers is 8. Two of the numbers are 6 and 11. What is the third number?", art: null, choices: [8, 9, 10, 5, 7], answer: "E", calc: () => 7, why: "The three numbers add up to 3 x 8 = 24. 24 - 6 - 11 = 7." },
     { id: "B4-4", points: 5, text: "Pens come in packs of 3 that cost 10 coins each pack. Ana has 25 coins. She buys as many whole packs as she can. How many coins does she have left?", art: null, choices: [0, 3, 5, 10, 15], answer: "C", calc: () => 5, why: "2 packs cost 20 coins, leaving 5." }
   ] }
 ];

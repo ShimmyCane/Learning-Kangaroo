@@ -121,13 +121,10 @@
       }
       const rev = g.review(L, 13);
       for (const q of rev) if (q.a - q.b !== q.answer || !RULES[q.lesson](q.a, q.b)) checks.push(`lesson ${L} review`);
-      const bon = g.bonus();
       const backCells = [
         ...rev.map((q, i) => (i < 4 ? vsum(q).replace(/<\/div>$/, pic(q) + '</div>') : vsum(q))),
-        `<div class="cell hz"><div class="text"><b>🌶️ Challenge</b></div></div>`,
-        ...bon.map(t => `<div class="cell hz"><div class="text">${esc(t)}</div></div>`),
       ];
-      problems += fr.length + rev.length + bon.length;
+      problems += fr.length + rev.length;
       lessons.push({
         L, name: NAMES[L],
         front: `<div class="page"><div class="grid">${fr.map(vsum).join('')}</div></div>`,
@@ -198,12 +195,9 @@
     for (const q of front.concat(back)) {
       if (q.a - q.b !== q.answer || q.answer % 10 !== d || q.b < 10) checks.push(q.a + '-' + q.b);
     }
-    const bon = makeGen(seed).bonus();
     const frontHtml = '<div class="page"><div class="grid">' + front.map(vsum).join('') + '</div></div>';
     const backCells = [
       ...back.map((q, i) => (i < 4 ? vsum(q).replace(/<\/div>$/, pic(q) + '</div>') : vsum(q))),
-      '<div class="cell hz"><div class="text"><b>🌶️ Challenge</b></div></div>',
-      ...bon.map(t => '<div class="cell hz"><div class="text">' + esc(t) + '</div></div>'),
     ];
     const backHtml = '<div class="page"><div class="grid">' + backCells.join('') + '</div></div>';
     return { d, front: frontHtml, back: backHtml, checks };
@@ -519,6 +513,7 @@
         const key = q.t ? q.t : `${q.a}${q.op}${q.b}`;
         if (used.has(key)) continue;
         used.add(key);
+        q.topic = e.topic;
         if (kind === 'multi') multi.push(q); else vertical.push(q);
         got++;
       }
@@ -543,7 +538,7 @@
       backHtml = frame(`Scratch work · week ${week}`, '', blurb, false, 'grid');
     }
     // The key: each item with its answer, so an on-screen sheet can check the child's answers.
-    var items = { vertical: vertical.map(function (q) { return { label: q.a + ' ' + q.op + ' ' + q.b, answer: q.answer }; }), multi: multi.map(function (q) { return { label: q.t, answer: q.v }; }) };
+    var items = { vertical: vertical.map(function (q) { return { label: q.a + ' ' + q.op + ' ' + q.b, answer: q.answer, topic: q.topic }; }), multi: multi.map(function (q) { return { label: q.t, answer: q.v, topic: q.topic }; }) };
     return { week, front: frontHtml, back: backHtml, checks, sizes: { vertical: vertical.length, multi: multi.length }, items: items };
   }
   const CAP_VERTICAL = 24, CAP_MULTI = 12;

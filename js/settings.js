@@ -100,10 +100,14 @@
         <h2>Settings</h2>
         <div id="lkSettingsBody">${html(options)}</div>
         <h3>Database</h3>
-        <p><small>Log in and sync are on the pages with the sync panel (sheets, past and the notebook). This page has no database settings of its own yet.</small></p>
+        <p><small id="lkDbState">Checking the login…</small></p>
+        <p><small>One login for every page. To sign in, use the settings on the sheet, notebook or past pages.</small></p>
       </div>`);
     const drawer = document.getElementById("drawer");
     document.getElementById("gear").addEventListener("click", () => { drawer.hidden = !drawer.hidden; });
+    const dbState = document.getElementById("lkDbState");
+    const showState = () => { if (dbState) dbState.textContent = root.LKFamily && root.LKFamily.signedIn() ? "Signed in: the same login as the other pages." : "Not signed in. Notes stay on this device until you sign in."; };
+    if (root.LKFamily && root.LKFamily.connect) root.LKFamily.connect().then(showState, () => { if (dbState) dbState.textContent = "Database not reachable. Notes stay on this device."; }); else showState();
     wire(drawer);
   }
 

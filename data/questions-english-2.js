@@ -1,5 +1,5 @@
 /* Learning Kangaroo: English and grammar, the four higher tiers. Same format as data/questions.js.
-   EW = Wallaby (grade 3), EF = Flyer (grade 4), EB = Boomer (grade 5), EU = Euro (grade 6): ten worksheets each.
+   EW = Wallaby (level C), EF = Flyer (level D), EB = Boomer (level E), EU = Euro (level F): ten worksheets each.
    Each sheet has the easiest question first and the hardest (a reading or logic question) last.
    Our own questions, Kangaroo format. Characters: Kip, Bo and Pip. calc works out the answer where it can be computed
    (ABC order, letter and syllable counts, anagrams, joined words); for facts of language it states the answer. */

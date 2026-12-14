@@ -1,5 +1,5 @@
 /* Learning Kangaroo: Chinese and grammar, the four higher tiers (simplified characters). Same format as data/questions.js.
-   CW = Wallaby (grade 3), CF = Flyer (grade 4), CB = Boomer (grade 5), CU = Euro (grade 6): ten worksheets each.
+   CW = Wallaby (level C), CF = Flyer (level D), CB = Boomer (level E), CU = Euro (level F): ten worksheets each.
    Prompts mix English and Chinese; pinyin is given at Wallaby and Flyer and mostly dropped at Boomer and Euro.
    Our own questions, Kangaroo format. calc states the answer for facts of language and computes it for counting. */
 window.LKG_SHEETS = (window.LKG_SHEETS || []).concat([

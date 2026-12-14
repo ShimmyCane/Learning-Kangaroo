@@ -1,10 +1,10 @@
 /* The worksheets: lookups, the levels, the review reasons and the two tracks' children.
-   Levels: k = Kindergarten (Joey), g2 = Grade 2 (Roo). The home page, bulk print and answers show the current
+   Levels: k = Level A (Joey), g2 = Level B (Roo). The home page, bulk print and answers show the current
    sheets (not retired) by default. Retired sheets are the archive: kept in the file, reached from ⚙️ Settings
    with ?level=archive, still printable and markable, never on the home page. */
 (function (root) {
   "use strict";
-  const LEVELS = { tk: "TK and younger", k: "Kindergarten", g2: "Grade 2", g3: "Grade 3", g4: "Grade 4", g5: "Grade 5", g6: "Grade 6" };
+  const LEVELS = { tk: "Starter (level 0)", k: "Level A", g2: "Level B", g3: "Level C", g4: "Level D", g5: "Level E", g6: "Level F" };
   const CURRENT = ["k", "g2", "g3", "g4", "g5", "g6"];
   const VIEWS = { current: CURRENT, all: Object.keys(LEVELS) };
   const every = () => root.LKG_SHEETS || [];
