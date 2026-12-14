@@ -7,7 +7,7 @@ No child's name is written in the repo.
 ## Decisions from this round
 
 1. **Library "Print this week" block.** Yes: removed. Done.
-2. **Pattern lessons.** Proposal below. Not built yet; waiting for your yes.
+2. **Pattern lessons.** Yes. Built as a framework, below.
 3. **Time limits on printed sheets.** Not important: no time limit on paper.
 4. **Future curriculum planning.** Done as a first draft: a "Next steps" block at the top of each child's Planner section, in `data/next-steps.js`. The periodic LLM update will replace it.
 5. **Time limits on the digital worksheet.** Done: a digital-only timer on the sheet page (10 minutes, a button to start and stop). It is hidden when printing.
@@ -26,3 +26,10 @@ No child's name is written in the repo.
 - Should the pattern appear on the back of every sheet, or only on some sheets?
 - Should the child see a hint, or only the question?
 - Which subject first: addition sums, number sequences, or shapes?
+
+## Answers to the pattern questions
+
+- **On how many sheets:** at least 50%. Built: about two sheets in three (every sheet except multiples of 3). The check in `tools/check_templates.js` fails below half.
+- **Hints:** no hint. The child sees the question only. The answer is kept for the grown-up in the data (`buildPatternBlock` in `js/drills.js`).
+- **Kind of pattern:** fun, obvious or obscure. Seven patterns in the bank so far; each has a kind.
+- **Which subject first:** not decided. Framework only: the actual worksheet depends on whether it reviews old work or adds new work. Review sheets are not given pattern boxes yet.

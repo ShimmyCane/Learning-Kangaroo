@@ -334,11 +334,31 @@
     const t = TEMPLATES.templates.find(x => x.id === id);
     return t.hidden_rules.map(rid => { const r = TEMPLATES.rules.find(x => x.id === rid); return new Function('v', 'return (' + r.test + ');'); });
   }
+  // ---- Pattern lessons (framework, convo v0.4): a short pattern on the back of at least half the sheets.
+  // Each pattern has a kind (fun, obvious or obscure), a question with no hint, and an answer for the grown-up.
+  // Sheet n gets a pattern unless n is a multiple of 3 (two sheets in three). Nothing is shown as the answer.
+  const PATTERNS = [
+    { id: 'seq-plus3', kind: 'obvious', make: n => { const a = (n % 5) + 1, s = [a, a + 3, a + 6, a + 9]; return { text: `What comes next?  ${s[0]}, ${s[1]}, ${s[2]}, ___`, answer: s[3] }; } },
+    { id: 'doubles', kind: 'fun', make: n => { const a = (n % 2) + 1, s = [a, a * 2, a * 4, a * 8]; return { text: `The kangaroo doubles each hop: ${s[0]}, ${s[1]}, ${s[2]}, ___`, answer: s[3] }; } },
+    { id: 'grow-by-one', kind: 'obscure', make: n => { const a = (n % 4) + 1, s = [a]; s.push(s[0] + 1); s.push(s[1] + 2); s.push(s[2] + 3); return { text: `Each jump is one bigger than the last: ${s[0]}, ${s[1]}, ${s[2]}, ___`, answer: s[3] }; } },
+    { id: 'ten-pairs', kind: 'fun', make: n => { const a = (n % 4) + 1; return { text: `Pip makes ten every time: ${a} and ${10 - a}, ${a + 1} and ${9 - a}, ___ and ___. What is the total of the last pair?`, answer: 10 }; } },
+    { id: 'odd-count', kind: 'obvious', make: n => { const a = (n % 5) * 2 + 1, s = [a, a + 2, a + 4, a + 6]; return { text: `Bo counts the odd numbers: ${s[0]}, ${s[1]}, ${s[2]}, ___`, answer: s[3] }; } },
+    { id: 'tens-up', kind: 'obvious', make: n => { const a = (n % 6) + 1, s = [a * 11, (a + 1) * 11, (a + 2) * 11, (a + 3) * 11]; return { text: `Kip sees a pattern: ${s[0]}, ${s[1]}, ${s[2]}, ___`, answer: s[3] }; } },
+  ];
+  function buildPatternBlock(n) {
+    if (n % 3 === 0) return null;
+    const p = PATTERNS[n % PATTERNS.length];
+    const r = p.make(n);
+    return { id: p.id, kind: p.kind, text: r.text, answer: r.answer, html: `<div class="xbox pattern"><div class="xlabel">✦ Pattern</div>${esc(r.text)}</div>` };
+  }
+
   function extrasBlock(n) {
     const b = EXTRAS.bonusFor(n), c = EXTRAS.challengeFor(n);
+    const pat = buildPatternBlock(n);
     return `<div class="extras"><div class="xbox bonus"><div class="xlabel">◆ Bonus</div>${esc(b.text)}</div>` +
       `<div class="xbox challenge"><div class="xlabel">★ Challenge: ${esc(c.intro)}</div>${esc(c.text)}` +
-      `<div class="xnote">${esc(c.note)}</div><div class="xsrc">${esc(c.source)}</div></div></div>`;
+      `<div class="xnote">${esc(c.note)}</div><div class="xsrc">${esc(c.source)}</div></div>` +
+      (pat ? pat.html : '') + `</div>`;
   }
   const FAMILY = { add: 0, multi: 1, sub: 2 };
   function blurbFor(family, n, opts) {
@@ -611,7 +631,7 @@
     const back = frame(`LK-DE${n} · Show your working · sheet ${n}`, '<div class="early-work">Use this space to show how you got each answer. Draw, count, or write it out.</div>', blurbFor('add', n + 1, {}), false, 'early-front');
     return { n, front, back, checks, sums };
   }
-  const api = { MULTI_RULES, SUB_RULES, buildEarlySheet, EARLY_CSS, buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, buildTensSheet, blurbFor, titleCard, buildReviewSheet, frame, flagRow, extrasBlock, CSS, NAMES, RULES };
+  const api = { PATTERNS, buildPatternBlock, MULTI_RULES, SUB_RULES, buildEarlySheet, EARLY_CSS, buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, buildTensSheet, blurbFor, titleCard, buildReviewSheet, frame, flagRow, extrasBlock, CSS, NAMES, RULES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LKDrills = api;
 })(typeof self !== 'undefined' ? self : this);
