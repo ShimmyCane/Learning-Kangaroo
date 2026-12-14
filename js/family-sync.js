@@ -187,11 +187,18 @@
   function getChildren() {
     return loadClient().then(function (c) { return c.from('lkg_children').select('who, display_name'); }).then(function (r) { if (r.error) throw new Error(r.error.message); return r.data || []; });
   }
+  // A submitted sheet: the answers and the pen strokes. Family accounts only (RLS).
+  function saveSubmission(row) {
+    return loadClient().then(function (c) { return c.from('lkg_submissions').insert(row); }).then(function (r) { if (r.error) throw new Error(r.error.message); return true; });
+  }
+  function getSubmissions(who) {
+    return loadClient().then(function (c) { return c.from('lkg_submissions').select('*').eq('who', who).order('created_at', { ascending: false }); }).then(function (r) { if (r.error) throw new Error(r.error.message); return r.data || []; });
+  }
   function signOut() {
     return loadClient().then(function (c) { return c.auth.signOut(); }).then(function () { session = null; setState('device', 'Only on this device.'); });
   }
 
-  var api = { onState: onState, connect: connect, signIn: signIn, signOut: signOut, resetPassword: resetPassword, getChildren: getChildren, signedIn: function () { return !!session; },
+  var api = { onState: onState, connect: connect, signIn: signIn, signOut: signOut, resetPassword: resetPassword, getChildren: getChildren, saveSubmission: saveSubmission, getSubmissions: getSubmissions, signedIn: function () { return !!session; },
     syncAll: syncAll, saveProfile: saveProfile, getProfiles: getProfiles, saveCheckin: saveCheckin,
     syncNotes: syncNotes, saveHomeworkAnswers: saveHomeworkAnswers, getHomeworkAnswers: getHomeworkAnswers,
     actionToRow: actionToRow, rowToAction: rowToAction, pageToRow: pageToRow, rowToPage: rowToPage, WHO: WHO, PROFILE: PROFILE };

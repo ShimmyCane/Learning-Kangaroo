@@ -28,8 +28,8 @@
 <script src="../data/versions.js"></script>
 <script src="../data/plan-weeks.js"></script>
 <script src="../data/next-steps.js"></script>
-<script src="../js/points.js"></script>
 <script src="../data/log.js"></script>
+<script src="../js/ink.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/family-sync.js"></script>
 <script src="../js/settings.js"></script>
@@ -97,7 +97,7 @@
       const right = ans.filter(x => x.correct === true).length, marked = ans.filter(x => x.correct !== null && x.correct !== undefined).length;
       weeks.push("<li>Week " + esc(k) + (w.printed ? " · printed" : "") + (marked ? " · " + right + " of " + marked + " right on screen" : "") + (w.feedback ? " · feeling: " + esc(w.feedback) : "") + "</li>");
     });
-    const points = t.who === "older" ? `<h4>Points and credits</h4><p class="muted"><small>Basic questions: 1 point each, up to 10 a set. Challenge: 5 points each, no limit. One credit for every 50 points.</small></p><form id="pointsForm" class="points" style="display:grid;gap:8px;max-width:320px;margin:8px 0"><label style="display:flex;justify-content:space-between;align-items:center">Lesson <input id="ptSet" value="B1" size="6" style="width:110px"></label><label style="display:flex;justify-content:space-between;align-items:center">Basic right <input id="ptBasic" type="number" min="0" value="0" style="width:110px"></label><label style="display:flex;justify-content:space-between;align-items:center">Challenge right <input id="ptChallenge" type="number" min="0" value="0" style="width:110px"></label><button class="btn" type="submit" style="justify-self:start">Add to points</button></form><div id="ptOut"></div><ul class="plain" id="ptList"></ul>` : "";
+    const points = "";
 
     const sessions = (window.LK_SESSIONS || {})[t.who] || [];
     const aheadSessions = sessions.length ? `<h4>Saturdays</h4><ul class="plain">${sessions.map(x => `<li><b>${esc(x.label)}</b><div>${x.prints.map(p => `<a class="btn go" href="../${esc(p.pdf)}" target="_blank" rel="noopener">🖨️ ${esc(p.text)}</a>`).join(" ")}</div></li>`).join("")}</ul>` : "";
@@ -105,36 +105,28 @@
     const next = nx ? `<h4>Next steps</h4><p class="muted"><small>Updated ${esc(nx.updated)} · ${esc(nx.source)}</small></p><ul class="plain">${nx.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : "";
 
     return `<section class="panel child" id="${t.id}"><h2>${esc(t.name)}</h2>` +
-      `<h3>Past</h3>${done}` +
+      `<h3>Past</h3>${done}<h4>Submitted work</h4><div class="subs"><p class="muted"><small>Loading…</small></p></div>` +
       (weeks.length ? `<h4>Weeks on screen</h4><ul class="plain">${weeks.join("")}</ul>` : "") + points +
       `<h3>This week</h3>${thisWeek ? weekRow(thisWeek) : "<p class=\"muted\">No plan yet.</p>"}` +
       `<h3>Ahead</h3>${aheadSessions}${ahead.map(weekRow).join("") || "<p class=\"muted\">Nothing scheduled after this week.</p>"}${next}` +
       "</section>";
   }).join("");
   document.getElementById("children").innerHTML = html;
-  // Points for the older track: entries are kept on this device.
-  const PT_KEY = "lk.points.older";
-  const readPts = () => { try { return JSON.parse(localStorage.getItem(PT_KEY)) || []; } catch (e) { return []; } };
-  const drawPts = () => {
-    const entries = readPts(), pts = LKPoints.total(entries);
-    const out = document.getElementById("ptOut"), list = document.getElementById("ptList");
-    if (!out) return;
-    out.innerHTML = `<p><b>${pts}</b> points · <b>${LKPoints.credits(pts)}</b> credit${LKPoints.credits(pts) === 1 ? "" : "s"} (${pts % LKPoints.RULES.pointsPerCredit} of the next ${LKPoints.RULES.pointsPerCredit})</p>`;
-    list.innerHTML = entries.map((e, i) => `<li>Set ${esc(e.set)}: ${e.basic} basic, ${e.challenge} challenge → ${LKPoints.score(e)} points <button type="button" class="btn quiet" data-del="${i}">Remove</button></li>`).join("");
+  // Submitted work: from the family database when signed in, plus any kept on this device. Each has a picture of the pen strokes.
+  const subsFor = async (t) => {
+    let rows = [];
+    try { if (window.LKFamily) { await LKFamily.connect(); if (LKFamily.signedIn()) rows = (await LKFamily.getSubmissions(t.who)).map(r => ({ set: r.set_code, lesson: r.lesson_no, date: r.submitted_on, answers: r.answers || [], strokes: r.strokes || [] })); } } catch (e) { /* offline: device only */ }
+    let device = [];
+    try { device = (JSON.parse(localStorage.getItem("lk.sheets." + t.who)) || []).filter(e => e.status === "submitted").map(e => ({ set: "S" + e.set + (Number(e.lesson) + 1), lesson: Number(e.lesson) + 1, date: e.date, answers: e.answers || [], strokes: e.strokes || [] })); } catch (e) { device = []; }
+    return rows.concat(device).sort((a, b) => (String(a.date) < String(b.date) ? 1 : -1));
   };
-  const ptForm = document.getElementById("pointsForm");
-  if (ptForm) {
-    ptForm.addEventListener("submit", e => {
-      e.preventDefault();
-      const entry = { set: document.getElementById("ptSet").value.trim() || "?", basic: Number(document.getElementById("ptBasic").value) || 0, challenge: Number(document.getElementById("ptChallenge").value) || 0 };
-      const entries = readPts(); entries.push(entry); localStorage.setItem(PT_KEY, JSON.stringify(entries));
-      document.getElementById("ptBasic").value = 0; document.getElementById("ptChallenge").value = 0; drawPts();
-    });
-    document.getElementById("ptList").addEventListener("click", e => {
-      const i = e.target.getAttribute && e.target.getAttribute("data-del"); if (i === null || i === undefined) return;
-      const entries = readPts(); entries.splice(Number(i), 1); localStorage.setItem(PT_KEY, JSON.stringify(entries)); drawPts();
-    });
-    drawPts();
+  for (const t of TRACKS) {
+    const box = document.querySelector(`section#${t.id} .subs`);
+    if (!box) continue;
+    const list = await subsFor(t);
+    if (!list.length) { box.innerHTML = "<p class=\"muted\">Nothing submitted yet.</p>"; continue; }
+    box.innerHTML = list.map((x, i) => `<div class="sub" style="border-top:1px solid #e4dccb;padding:8px 0;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><canvas width="260" height="170" data-i="${i}" style="background:#fff;border:1px solid #ddd;border-radius:8px;max-width:100%"></canvas><div><b>${esc(x.set)}</b> · <small>${esc(x.date)}</small><br><small>Answers: ${esc((x.answers || []).filter(a => a !== "").join(", ") || "none")}</small></div></div>`).join("");
+    box.querySelectorAll("canvas").forEach(cv => { const x = list[Number(cv.dataset.i)]; if (window.LKInk) LKInk.replay(cv, x.strokes); });
   }
   // One child at a time. The choice is in the address (#joey, #roo); #all shows both.
   const show = which => document.querySelectorAll("section.child").forEach(sec => { sec.hidden = !(which === "all" || sec.id === which); });

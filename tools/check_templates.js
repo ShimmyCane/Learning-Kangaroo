@@ -60,11 +60,15 @@ for (let n = 1; n <= 10; n++) {
 // Subtraction sets B and C (as approved): 9 lessons, 423 problems each, and a challenge block on every lesson's back.
 {
   for (const [name, seed] of [['B', 20261209], ['C', 20261212]]) {
-    const set = drills.buildSet(seed);
+    const set = drills.buildSet(seed, name);
     const challengeBlocks = set.lessons.filter(l => l.back.includes('Challenge')).length;
+    const challengeItems = set.lessons.filter(l => (l.back.match(/class="cell/g) || []).length === 22).length;
     if (set.lessons.length !== 9) problems.push(`set ${name}: ${set.lessons.length} lessons (need 9)`);
     if (set.problems !== 423) problems.push(`set ${name}: ${set.problems} problems (approved: 423)`);
     if (challengeBlocks !== 9) problems.push(`set ${name}: ${challengeBlocks} challenge blocks (need 9)`);
+    const negatives = set.lessons.flatMap(l => (l.back.match(/\d+ − \d+ = \?/g) || []).filter(t => { const [a, , b] = t.split(' '); return Number(a) < Number(b); }));
+    if (negatives.length) problems.push(`set ${name}: ${negatives.length} plain subtraction(s) with a negative answer, e.g. ${negatives[0]}`);
+    if (challengeItems !== 9) problems.push(`set ${name}: ${challengeItems} lessons with 22 back cells (need 9: 13 review, challenge, bonus)`);
   }
 }
 // Pattern lessons: on at least half the sheets, with an integer answer for the grown-up.

@@ -24,3 +24,15 @@ Tracks only, no names. Dates are 2026 unless noted. "Older" and "younger" are th
 ## Process
 - The printed-worksheet check (`tools/check_printed.js`) compares every printed PDF with its approved copy.
 - The ship checklist, the AI brief and the quality list all carry these checks.
+
+## Decisions from the owner's answers (14 December)
+- Bonus and challenge together about a quarter of the questions (roughly 25%, plus or minus 10%). Challenge is one item a lesson; bonus is the rest (broad synthesis).
+- Challenge items are introductory ideas for a later year; they earn 5 points. Bonus items earn no points (the older sets have no bonus points).
+- Credits are an incentive, not tracked. Log the approaches only.
+- Sets B and C: a header and footer on every page, one challenge item a lesson, plain subtractions with positive answers only.
+- Instruction lines only where the question is a word problem; the rest is self-explanatory for the child.
+- Timer: 5 minutes, to see focus and speed.
+- Submitted work: the database, as vector strokes, shown in each child's Past tab.
+- Curriculum next steps: updated monthly. Study links, the younger track's sets, and each child's own templates: later.
+- Set codes: SB1 to SB9 and SC1 to SC9 (set, then lesson). The owner keeps these for lookup later.
+- Still to see: the worked page in large type (done as a prototype), the layout options (done as sketches), and the scratch areas for future work.

@@ -34,12 +34,12 @@
 <main class="wrap">
   <!-- Digital only: a time limit for the child on screen. Never printed (the class noprint hides it on paper). -->
   <div class="row noprint" id="timerRow" style="margin-bottom:12px">
-    <button class="btn" id="timerBtn" type="button">⏱ Start a 10-minute timer</button>
+    <button class="btn" id="timerBtn" type="button">⏱ Start a 5-minute timer</button>
     <span id="timerTxt" aria-live="polite"></span>
   </div>
   <script>
   (function () {
-    var LIMIT_MIN = 10, left = 0, timer = null;
+    var LIMIT_MIN = 5, left = 0, timer = null;
     var btn = document.getElementById('timerBtn'), txt = document.getElementById('timerTxt');
     function show() { var m = Math.floor(left / 60), s = left % 60; txt.textContent = 'Time left ' + m + ':' + (s < 10 ? '0' : '') + s; }
     btn.addEventListener('click', function () {

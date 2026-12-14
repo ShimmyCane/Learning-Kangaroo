@@ -34,10 +34,33 @@
     c.addEventListener("pointercancel", end);
     window.addEventListener("resize", resize);
     resize();
+    // The strokes as small vector lines (points from 0 to 1 across the page, three decimals).
+    function getStrokes() {
+      return strokes.map(function (st) { return st.map(function (p) { return { x: Math.round(p.x * 1000) / 1000, y: Math.round(p.y * 1000) / 1000 }; }); });
+    }
+    // Put strokes back on the page (for a saved submission to be looked at again).
+    function setStrokes(list) {
+      strokes.length = 0;
+      (list || []).forEach(function (st) { if (Array.isArray(st) && st.length) strokes.push(st); });
+      redraw();
+    }
     return {
       setActive: function (on) { active = !!on; c.style.pointerEvents = active ? "auto" : "none"; },
-      clear: function () { strokes.length = 0; redraw(); }
+      clear: function () { strokes.length = 0; redraw(); },
+      getStrokes: getStrokes,
+      setStrokes: setStrokes
     };
   }
-  root.LKInk = { attach: attach };
+  // Draw saved strokes on any canvas, sized to fit: used to look back at a submitted sheet.
+  function replay(canvas, list) {
+    const g = canvas.getContext("2d");
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#3b3248"; g.lineWidth = Math.max(2, canvas.width / 120);
+    (list || []).forEach(function (st) {
+      g.beginPath();
+      st.forEach(function (p, i) { const x = p.x * canvas.width, y = p.y * canvas.height; if (i) g.lineTo(x, y); else g.moveTo(x, y); });
+      g.stroke();
+    });
+  }
+  root.LKInk = { attach: attach, replay: replay };
 })(typeof self !== "undefined" ? self : this);

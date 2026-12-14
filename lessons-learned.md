@@ -135,3 +135,13 @@ Each guard below exists because the mistake happened. Keep them in step with the
 - **A count from a heading is not a count of questions.** The "9 challenge items" were 9 challenge headings. Each heading holds about ten items. Guard: count the items on the rendered page, and check the set regression in `tools/check_templates.js` (9 lessons, 423 problems, 9 challenge blocks).
 - **Rebuilding from a builder can silently change the printed output.** The set builder had lost its challenge block. The fix was to restore the block in the same place in the sequence, so the random numbers come out the same. Guard: compare the characters of the rebuilt PDF with the approved PDF (4,304 each for B and C).
 - **A stray character can stop a whole page, and every other check still passes.** The child's corner had a semicolon in the middle of an expression. The wiring check and the browser test of the other pages did not see it. Guard: `tools/check_syntax.js`, run on every file before a merge. Test the page you changed in a browser after the change, not only the checks.
+
+## December 14 round, later
+
+- **Search the record before asking the owner.** Question 3 had been answered in an earlier conversation. Look in the conversation files and the lessons first; ask only when the answer is not there.
+- **A generator can produce the wrong kind of question.** Plain subtractions with the smaller number first had negative answers, which are a later idea. Guard: `tools/check_templates.js` fails on any negative answer in a set.
+- **Do not build tracking nobody asked for.** Credits are an incentive; the points form was built and then removed. Log the approach instead.
+- **Look at the page after a layout change.** The worked page's grid broke when cells were split by text; the screenshot showed it. Render the real page, not a guess.
+- **Test a database table in a rolled-back transaction, then apply it, and save the migration file.** The submissions table was tested this way; its row-level security is family-only.
+- **Say what the sandbox cannot test.** The database path for submissions needs one live check, because the database library is blocked here.
+- **Syntax check after every edit to a page's scripts.** A stray character breaks a whole page; `tools/check_syntax.js` catches it.

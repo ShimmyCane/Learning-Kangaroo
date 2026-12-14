@@ -74,12 +74,6 @@
   const drafts = readAll().filter(e => e.key === draftKey && e.status === "draft");
   if (drafts.length) restore(drafts[drafts.length - 1]);
 
-  // The pen marks, kept as a picture (the pen layer only). The sums themselves are rebuilt from the set and lesson,
-  // so the picture plus the answers is the whole of the child's work.
-  const snapshot = () => {
-    const c = page.querySelector("canvas.ink");
-    return c ? c.toDataURL("image/png") : "";
-  };
   const status = document.getElementById("status");
   document.getElementById("saveBtn").addEventListener("click", function () {
     const entries = readAll().filter(e => e.key !== draftKey);
@@ -88,12 +82,26 @@
     status.textContent = "Saved. You can come back to it.";
   });
   document.getElementById("submitBtn").addEventListener("click", function () {
-    const entries = readAll().filter(e => e.key !== draftKey);
     const answers = answersNow();
     if (answers.every(a => a === "")) { status.textContent = "Write at least one answer before you submit."; return; }
-    entries.push({ key: draftKey, status: "submitted", set: setLetter, lesson: lessonNo, date: new Date().toISOString().slice(0, 10), answers, picture: snapshot() });
-    localStorage.setItem(KEY, JSON.stringify(entries));
-    status.textContent = "Submitted. Well done. Your grown-up will look at your work.";
+    const strokes = ink.getStrokes();
+    const row = { who: track, set_code: "S" + setLetter + (lessonNo + 1), lesson_no: lessonNo + 1, answers: answers, strokes: strokes };
+    const keepDevice = () => {
+      const entries = readAll().filter(e => e.key !== draftKey);
+      entries.push({ key: draftKey, status: "submitted", set: setLetter, lesson: lessonNo, date: new Date().toISOString().slice(0, 10), answers: answers, strokes: strokes });
+      localStorage.setItem(KEY, JSON.stringify(entries));
+    };
+    if (window.LKFamily && LKFamily.signedIn && LKFamily.signedIn()) {
+      LKFamily.saveSubmission(row).then(function () {
+        status.textContent = "Submitted. Well done. Your grown-up will look at your work.";
+      }, function () {
+        keepDevice();
+        status.textContent = "Saved on this device for now (the database could not be reached). It will be sent later.";
+      });
+    } else {
+      keepDevice();
+      status.textContent = "Submitted on this device. Your grown-up will look at your work.";
+    }
   });
 })();
 </script>

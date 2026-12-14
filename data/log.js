@@ -11,6 +11,11 @@ window.LK_LOG = [
   { date: "2026-12-14", track: "older", text: "Saturday 19 December: subtraction set B with the week 2 reviews." },
   { date: "2026-12-14", track: "older", text: "Saturday 26 December: subtraction set C with the week 3 reviews." },
   { date: "2026-12-14", track: "older", text: "Four-step + and − added to the plan from week 2." },
-  { date: "2026-12-14", track: "older", text: "Points: basic questions 1 point each, up to 10 per lesson; challenge 5 points each; one credit per 50 points (to decide: which challenge items count as challenge)." },
-  { date: "2026-12-14", track: "younger", text: "No sessions planned yet." }
+  { date: "2026-12-14", track: "older", text: "Points: basic questions 1 point each, up to 10 per lesson; challenge 5 points each; bonus no points. Credits are an incentive, not tracked here." },
+  { date: "2026-12-14", track: "younger", text: "No sessions planned yet." },
+  { date: "2026-12-14", track: "both", text: "Sets B and C rebuilt: a header and footer on every page (SB1 to SB9, SC1 to SC9), one challenge item a lesson, and bonus items. Approved by the owner." },
+  { date: "2026-12-14", track: "both", text: "Plain subtractions in the bonus have a positive answer only: negative numbers are a later idea." },
+  { date: "2026-12-14", track: "both", text: "Timer on the worksheet screen: 5 minutes, to see focus and how quickly questions are answered." },
+  { date: "2026-12-14", track: "both", text: "Submitted work goes to the family database as vector strokes, with the answers. Shown in each child's Past tab." },
+  { date: "2026-12-14", track: "both", text: "Owner's approach to the sets: a worked page first, in large type, then the layout options as sketches. Scratch work is shown by the tutor; the child's own space comes after." }
 ];

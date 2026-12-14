@@ -30,7 +30,7 @@ async function main() {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
   try {
     for (const item of list) {
-      const set = drills.buildSet(item.seed);
+      const set = drills.buildSet(item.seed, item.letter);
       if (set.checks.length) throw new Error(`set ${item.letter}: ${set.checks.length} check failures`);
       const page = await browser.newPage();
       await page.setContent(docFor({ ...set, letter: item.letter }), { waitUntil: 'networkidle' });
