@@ -24,6 +24,7 @@
   .muted { color: var(--muted); font-size: 14px; }
   .cards { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   @media (max-width: 680px) { .cards { grid-template-columns: 1fr; } }
+  .kid:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .kid { border:1px solid var(--line); border-radius:18px; background:#fff; padding:16px 18px; cursor:pointer; text-align:left; font:inherit; color:inherit; width:100%; }
   .kid:hover { border-color: var(--accent); }
   .kid b { font: 24px "Playpen Sans", system-ui, sans-serif; font-weight:500; display:block; }
@@ -32,7 +33,7 @@
   .bar i.done { background: var(--accent); } .bar i.now { background: var(--warm); }
   .panel { border:1px solid var(--line); border-radius:18px; background:#fff; padding:16px 18px; margin-top: 14px; }
   .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
-  .btn { border:0; border-radius:999px; background: var(--ink); color:#fff; padding: 9px 16px; font: 600 15px system-ui; cursor:pointer; text-decoration:none; display:inline-block; }
+  .btn { border:0; border-radius:999px; background: var(--ink); color:#fff; padding: 9px 16px; min-height:44px; font: 600 15px system-ui; cursor:pointer; text-decoration:none; display:inline-block; }
   .btn.quiet { background:#fff; color: var(--ink); border:1px solid var(--line); }
   .btn.ok { background: var(--accent); }
   .btn:disabled { opacity:.5; cursor:default; }
@@ -72,7 +73,7 @@
   .stage p { margin:6px 0 0; font-size:14px; }
   .stage p.ov { color: var(--muted); }
   .fb { border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-top:14px; background:#fff; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-  .fb .btn { padding:6px 12px; font-size:14px; }
+  .fb .btn { padding:6px 12px; min-height:44px; font-size:14px; }
   .mlist { display:grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin: 4px 0 14px; font-size: 19px; }
   .mline { border-bottom: 2px solid var(--ink); padding: 6px 0; }
   /* printed sheets reuse the sheet styles from the drills builder */
@@ -285,10 +286,11 @@
   // Review counts for plan week k: each topic's interval falls in that week.
   function dueFor(k) {
     var from = weekStart(k), to = addDays(from, 7), out = { vertical: [], multi: [] };
+    if (k < T.firstReviewWeek) return out;
     T.topics.forEach(function (t) {
       if (t.mastered) return;
       var learned = t.learned || weekStart(t.week), n = 0;
-      T.intervals.forEach(function (iv) { var due = addDays(learned, iv.days); if (due >= from && due < to) n += iv.count; });
+      T.intervals.forEach(function (iv) { var due = addDays(learned, iv.days); if (due < to && (due >= from || k === T.firstReviewWeek)) n += iv.count; });
       if (n) (t.kind === 'multi' ? out.multi : out.vertical).push({ topic: t.id, count: n });
     });
     return out;
@@ -315,7 +317,7 @@
   function renderKids() {
     $('kids').innerHTML = KIDS.map(function (c) {
       var p = S.profiles[c.id], nx = nextWeek(c.id);
-      return '<div class="kid" data-kid="' + c.id + '"><b>' + esc(c.label) + '</b>' +
+      return '<div class="kid" tabindex="0" role="button" data-kid="' + c.id + '"><b>' + esc(c.label) + '</b>' +
         '<span class="muted">Week ' + nx + ' of ' + WEEKS + ' · ' + weekLabel(nx) + ' · ' + p.notes.length + ' notes waiting</span>' +
         '<div class="row" style="margin-top:10px"><button class="btn" data-act="print" data-kid="' + c.id + '">Print next week</button>' +
         '<button class="btn ok" data-act="flag" data-kid="' + c.id + '">Flag as printed</button></div></div>';
@@ -425,17 +427,19 @@
     if (e.target.id === 'hwPrint') { window.print(); return; }
     if (e.target.id === 'hwAnswer') { var kv2 = $('hwKid').value, wv2 = Number($('hwWeek').value); $('hwOut').innerHTML = answerView(kv2, wv2); return; }
     if (e.target.id === 'checkAns') {
-      var inputs = document.querySelectorAll('#hwOut input[data-key]'), right = 0;
+      var inputs = document.querySelectorAll('#hwOut input[data-key]'), right = 0, skipped = 0;
       inputs.forEach(function (inp) {
-        var ok = Number(inp.value) === Number(inp.dataset.key);
-        inp.style.borderColor = ok ? '#3fae84' : '#c0584a'; if (ok) right++;
+        var filled = inp.value.trim() !== '';
+        var ok = filled && Number(inp.value) === Number(inp.dataset.key);
+        if (!filled) skipped++;
+        inp.style.borderColor = !filled ? '#e4dccb' : ok ? '#3fae84' : '#c0584a'; if (ok) right++;
       });
       var kv3 = $('hwKid').value, wv3 = Number($('hwWeek').value), pw = S.profiles[kv3];
       pw.weeks[wv3] = pw.weeks[wv3] || {};
-      var answers = Array.from(inputs).map(function (inp) { return { id: inp.dataset.id, correct: Number(inp.value) === Number(inp.dataset.key), given: inp.value }; });
+      var answers = Array.from(inputs).map(function (inp) { var filled = inp.value.trim() !== ''; return { id: inp.dataset.id, correct: filled ? Number(inp.value) === Number(inp.dataset.key) : null, given: inp.value }; });
       pw.weeks[wv3].answers = answers;
       save();
-      $('ansScore').textContent = right + ' of ' + inputs.length + ' right (kept for this child).';
+      $('ansScore').textContent = right + ' of ' + inputs.length + ' right, ' + skipped + ' skipped (kept for this child).';
       sendAnswers(kv3, wv3, answers).then(function (where) {
         var el = $('ansScore');
         if (el) el.textContent = right + ' of ' + inputs.length + ' right (kept for this child). ' + where;

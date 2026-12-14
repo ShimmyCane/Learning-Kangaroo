@@ -1,5 +1,8 @@
-// Checks that the generators (js/drills.js) use the hidden rules in data/templates.js, sheet by sheet.
-// The generators read the rules from the data, so this guards against a rule being typed in again by hand.
+// Checks the templates against the sheet builders, sheet by sheet.
+// 1. Every rule in data/templates.js parses, and each id is unique.
+// 2. No template uses a rule listed under "cannot" for that sheet.
+// 3. The builders (js/drills.js) build every sheet of the multi-step, subtraction and addition templates with no
+//    build checks. The builders read their hidden rules from the data, so a rule that cannot be met shows up here.
 // Run: node tools/check_templates.js
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
@@ -8,27 +11,27 @@ vm.runInNewContext(fs.readFileSync(path.join(root, 'data', 'templates.js'), 'utf
 const T = ctx.window.LK_TEMPLATES;
 const drills = require(path.join(root, 'js', 'drills.js'));
 const problems = [];
-const byId = {};
+
+const ids = new Set();
 for (const r of T.rules) {
-  if (byId[r.id]) problems.push(`duplicate rule id ${r.id}`);
-  byId[r.id] = r;
-  try { r.fn = new Function('v', 'return (' + r.test + ');'); } catch (e) { problems.push(`rule ${r.id} does not parse`); }
+  if (ids.has(r.id)) problems.push(`duplicate rule id ${r.id}`);
+  ids.add(r.id);
+  try { new Function('v', 'return (' + r.test + ');'); } catch (e) { problems.push(`rule ${r.id} does not parse`); }
 }
-// each rule's test must match the code's rule for the same sheet, over every answer 0–99
-const same = (a, b) => { for (let v = 0; v <= 99; v++) if (!!a(v) !== !!b(v)) return false; return true; };
-const expectTemplate = (id, list) => {
-  const t = T.templates.find(x => x.id === id);
-  if (!t) return problems.push(`template ${id} missing`);
-  if (!t.hidden_rules) return;
-  t.hidden_rules.forEach((rid, i) => {
-    const r = byId[rid];
-    if (!r) return problems.push(`${id} sheet ${i + 1}: unknown rule ${rid}`);
-    if (!same(r.fn, list[i % list.length])) problems.push(`${id} sheet ${i + 1}: ${rid} does not match js/drills.js`);
+for (const t of T.templates) {
+  (t.hidden_rules || []).forEach((rid, i) => {
+    if (!ids.has(rid)) problems.push(`${t.id} sheet ${i + 1}: unknown rule ${rid}`);
+    for (const c of T.cannot || []) if (c.template === t.id && c.sheet === i + 1 && c.rule === rid) problems.push(`${t.id} sheet ${i + 1}: ${rid} cannot be built (${c.why})`);
   });
-  if (t.hidden_rules.length !== list.length) problems.push(`${id}: ${t.hidden_rules.length} rules, code has ${list.length}`);
+}
+const build = (name, fn, n) => {
+  const out = drills[fn](n, { extras: true });
+  if (out.checks && out.checks.length) problems.push(`${name} sheet ${n}: build checks failed: ${out.checks.slice(0, 3).join('; ')}`);
 };
-expectTemplate('multi-step', drills.MULTI_RULES);
-expectTemplate('subtraction', drills.SUB_RULES);
-if (!T.templates.find(x => x.id === 'addition')) problems.push('template addition missing');
+for (let n = 1; n <= 10; n++) {
+  build('multi-step', 'buildMultiSheet', n);
+  build('subtraction', 'buildSubSheet', n);
+  build('addition', 'buildAddSheet', n);
+}
 if (problems.length) { console.log('❌ ' + problems.length + ' problem(s):'); problems.forEach(p => console.log('  ' + p)); process.exit(1); }
-console.log(`✅ templates agree with js/drills.js: ${T.rules.length} rules, ${T.templates.length} templates`);
+console.log(`✅ templates build cleanly: ${T.rules.length} rules, ${T.templates.length} templates, 30 sheets built`);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Learning Kangaroo: bake the ten multi-step worksheets into printable PDFs in drills/.
-   Two-digit numbers only. Front: 12 + and − problems. Back: 12 problems with brackets.
+   About one number in four is two-digit, the rest one-digit. Front: 12 + and − problems. Back: 12 problems with brackets.
    No answer key on the pages apart from the answer lines.
    Usage: node tools/make_multi.js  (writes multi-step-01.pdf … multi-step-10.pdf) */
 const fs = require('fs');

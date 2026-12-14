@@ -46,15 +46,15 @@
   (function () {
     const { esc } = APP;
     APP.init();
-    const MARKS = [[1, "✅"], [0, "❌"], [null, "➖"]];
+    const MARKS = [[1, "✅", "right"], [0, "❌", "wrong"], [null, "➖", "skipped"]];
     function render() {
       document.getElementById("key").innerHTML = BANK.bySubject(BANK.sheets(BANK.viewOf(APP.param("level")))).map(g => `<h2 class="subj" id="subject-${g.key}">${g.info.icon} ${esc(g.info.name)} <small>${g.sheets.length} worksheets</small></h2>` + g.sheets.map(s => {
         const who = BANK.whoOf(s);
         const res = s.questions.map(q => APP.latest(q.id, "result", who));
-        const right = res.filter(r => r && r.score === 1).length, done = res.filter(Boolean).length;
-        return `<section class="sheet" id="LK-${s.code}"><h2>#LK-${s.code} · ${esc(BANK.trackName(s))} · ${esc(s.title)} <span class="sum noprint">${done ? right + " / " + done + " right" : ""}</span></h2>${s.questions.map((q, i) => `
+        const right = res.filter(r => r && r.score === 1).length, wrong = res.filter(r => r && r.score === 0).length, skipped = res.filter(r => r && r.score === null).length, done = res.filter(Boolean).length;
+        return `<section class="sheet" id="LK-${s.code}"><h2>#LK-${s.code} · ${esc(BANK.trackName(s))} · ${esc(s.title)} <span class="sum noprint">${done ? right + " right · " + wrong + " wrong · " + skipped + " skipped" : ""}</span></h2>${s.questions.map((q, i) => `
           <div class="q"><b>Q${i + 1}<br><small>${q.points} pts</small></b><span class="let">${q.answer}</span><span>${esc(q.text)}<br><small>${esc(q.why)}</small></span>
-          <span class="marks row">${MARKS.map(([v, t]) => `<button class="btn${res[i] && res[i].score === v ? " on" : ""}" data-q="${q.id}" data-who="${who}" data-v="${v}" type="button">${t}</button>`).join("")}</span></div>`).join("")}</section>`;
+          <span class="marks row">${MARKS.map(([v, t, name]) => `<button class="btn${res[i] && res[i].score === v ? " on" : ""}" aria-label="${name}" data-q="${q.id}" data-who="${who}" data-v="${v}" type="button">${t}</button>`).join("")}</span></div>`).join("")}</section>`;
       }).join("")).join("");
       document.getElementById("jump").innerHTML = BANK.bySubject(BANK.sheets(BANK.viewOf(APP.param("level")))).map(g => `<a class="chip" href="#subject-${g.key}">${g.info.icon} ${esc(g.info.name)}</a>`).join("");
       if (location.hash) { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }

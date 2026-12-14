@@ -16,6 +16,10 @@ window.LK_TEMPLATES = {
     { id: "ends-in-3",        label: "every answer ends in 3",        test: "v % 10 === 3" },
     { id: "ends-in-1",        label: "every answer ends in 1",        test: "v % 10 === 1" }
   ],
+  // Choices that cannot be built. Subtraction sheet 4 cannot be a multiple of 10: borrowing never leaves a multiple of 10.
+  cannot: [
+    { template: "subtraction", sheet: 4, rule: "multiple-of-10", why: "Borrowing never leaves a multiple of 10, so the sheet cannot be built." }
+  ],
   templates: [
     {
       id: "addition", name: "Addition", sheets: 10, hidden_rules: null,
@@ -32,7 +36,7 @@ window.LK_TEMPLATES = {
     {
       id: "multi-step", name: "Multi-step + and −", sheets: 10,
       hidden_rules: ["even", "ends-in-5", "under-50", "multiple-of-10", "ends-in-7", "over-50", "odd", "ends-in-9", "20-to-40", "ends-in-3"],
-      numbers: "About one number in four is two-digit; the rest are one-digit. Answers are two-digit.",
+      numbers: "About one number in four is two-digit; the rest are one-digit. Answers run from 0 to 99.",
       note: "The rule is never printed. The child finds it."
     },
     {

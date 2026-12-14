@@ -63,6 +63,7 @@
   const ruleById = id => T.rules.find(r => r.id === id);
   const samples = r => { const f = fnOf(r); if (!f) return "does not parse"; const out = []; for (let v = 1; v <= 99 && out.length < 6; v++) if (f(v)) out.push(v); return out.join(", ") || "none"; };
 
+  const blocked = (tid, sheet, rid) => { const c = (window.LK_TEMPLATES.cannot || []).find(x => x.template === tid && x.sheet === sheet && x.rule === rid); return c ? `<div class="bad">Cannot be built: ${esc(c.why)}</div>` : ""; };
   function renderTemplates() {
     const box = document.getElementById("tpls"); box.innerHTML = "";
     T.templates.forEach(t => {
@@ -75,7 +76,7 @@
           const opts = T.rules.map(r => `<option value="${esc(r.id)}"${r.id === rid ? " selected" : ""}>${esc(r.label)}</option>`).join("");
           const r = ruleById(rid);
           html += `<tr><td>${i + 1}</td><td><select data-t="${esc(t.id)}" data-i="${i}">${opts}</select></td>` +
-                  `<td class="sample">${r ? esc(samples(r)) : '<span class="bad">unknown rule</span>'}</td></tr>`;
+                  `<td class="sample">${r ? esc(samples(r)) : '<span class="bad">unknown rule</span>'}${blocked(t.id, i + 1, rid)}</td></tr>`;
         });
         html += `</table>`;
       } else {

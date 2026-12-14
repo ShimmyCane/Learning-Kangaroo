@@ -197,7 +197,7 @@ window.LKG_SHEETS = [
     { id: "J17-1", points: 3, text: "Which number comes next in the row?", art: {"kind": "missing", "list": [2, 3, 4, null]}, choices: [7, 3, 4, 5, 6], answer: "D", calc: () => 5, why: "Counting forward by ones: 2, 3, 4, 5." },
     { id: "J17-2", points: 3, text: "How many dogs are on the farm?", art: {"kind": "farm", "hens": 2, "dogs": 4}, choices: [5, 6, 2, 3, 4], answer: "E", calc: () => 4, why: "Count only the dogs: 4." },
     { id: "J17-3", points: 4, text: "Kip rolls two dice. What is the sum of the dots?", art: {"kind": "dice", "a": 2, "b": 3}, choices: [5, 6, 7, 3, 4], answer: "A", calc: () => 5, why: "Add dots on both dice: 2 + 3 = 5." },
-    { id: "J17-4", points: 4, text: "Where does Kip land if he starts at 0 and jumps 5 steps forward?", art: {"kind": "numberLine", "max": 6, "jumps": [], "kip": 0}, choices: [4, 5, 6, 2, 3], answer: "B", calc: () => 5, why: "0 + 5 = 5." }
+    { id: "J17-4", points: 4, text: "Kip starts at 0. He jumps 3 steps forward, then 2 more. Where does he land?", art: {"kind": "numberLine", "max": 6, "jumps": [], "kip": 0}, choices: [4, 5, 6, 2, 3], answer: "B", calc: () => 5, why: "0 + 3 + 2 = 5." }
   ] },
   { code: "J18", level: "k", title: "Mixed set 3", questions: [
     { id: "J18-1", points: 3, text: "How many red balls are there in total?", art: {"kind": "addBalls", "a": 3, "b": 2}, choices: [3, 4, 5, 6, 7], answer: "C", calc: () => 5, why: "Add the two groups of balls together: 3 + 2 = 5." },

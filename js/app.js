@@ -85,7 +85,7 @@
     const toSend = [];
     for (const r of remote) {
       const l = merged.get(keyOf(r));
-      if (!l || (l.synced && r.updated_at > l.updated_at)) merged.set(keyOf(r), Object.assign(pick(r), { synced: true }));
+      if (!l || (r.updated_at || "") > (l.updated_at || "")) merged.set(keyOf(r), Object.assign(pick(r), { synced: true }));
       else if (!l.synced) toSend.push(l);
     }
     const remoteKeys = new Set(remote.map(keyOf));
