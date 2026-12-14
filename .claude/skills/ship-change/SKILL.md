@@ -9,10 +9,11 @@ Work through these steps in order. Stop at the first failure and report it.
 
 1. **Checks.** Run all of these; each must exit 0:
    - `node tools/check_pages.js`
+   - `node tools/check_version.js`
    - `node tools/check_templates.js`
    - `node tools/check_sheets.js` (only after a printed sheet changed; `--update` only when the change is intended)
    - `node tools/check_giveaways.js` (warnings are read by a person, not fixed by script)
-2. **Version.** If the change is visible to the family, add one entry at the top of `data/versions.js` with the next version number, today's date, the page, and a one-sentence summary in plain words. Never reuse a version.
+2. **Version (required before any merge).** If the change touches anything the family sees, add one entry at the top of `data/versions.js`: a version higher than main's newest, today's date, the page, and a one-sentence summary in plain words. Never reuse a version. Then run `node tools/check_version.js`; it must exit 0. A patch bump (2.0.5 to 2.0.6) for fixes and small changes; a minor bump (2.0.x to 2.1.0) for a new feature a family member would notice.
 3. **Lessons.** If something went wrong or needed a second try, add one line to `lessons-learned.md` under the current round's heading.
 4. **Commit.** Stage only the files you changed (`git add <paths>`, not `-A`). Message: a short summary line, a blank line, what and why. End with the two attribution lines the session requires. No model names in the message.
 5. **Push.** `git push -u origin <current branch>`. Never force-push. If the branch's PR is already merged, pushing to it is still fine; open a new PR for the new commits.

@@ -22,6 +22,7 @@ Four doors on the home page: **create** worksheets, **templates** and rules, **r
 
 - `node tools/check_sheets.js`: every sheet, the answer letters, the fingerprints. `--update` only for an intended change to a printed sheet.
 - `node tools/check_templates.js`: the templates build cleanly.
+- `node tools/check_version.js`: before any merge, a change the family sees needs a higher version at the top of `data/versions.js` than main's.
 - `node tools/check_pages.js`: every page's script and style paths exist, and the database settings load before the sync.
 - `node tools/check_giveaways.js`: a person reads each warning (numeric answers printed in their own question).
 
