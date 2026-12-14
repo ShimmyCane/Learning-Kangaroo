@@ -113,3 +113,10 @@ A running record of what has worked and what has not, kept in the repo so it sur
 **Asking and acting**
 - **Act on clear instructions; state the reading of ambiguous ones.** "Third set" became a new ten-sheet set; "fly things" became flags. The summary says which reading was taken.
 - **Use dates the user gives, not invented ones.** The subtraction start was given (7 December); other learned dates were left as planned weeks and flagged.
+
+## December 14 round
+
+- **Read the database before building.** The family's requests arrive as notes in `lkg_notes`. Read them, build what they ask, then mark each done. Do not guess from memory of an earlier chat.
+- **A reported missing control: reproduce it, then say so plainly.** Load the page at normal sizes, check the element's position and that it is clickable. If it can't be reproduced, say "I don't see it" and ask for the browser and window size, not a guessed fix.
+- **Check existing kinds before adding new ones.** Addition and multi-step sheets already covered the two-digit and four-step needs; only the card game was new.
+- **Untested is not done.** A live sign-in cannot be tested where the database library's CDN is blocked. Say so in the report.
