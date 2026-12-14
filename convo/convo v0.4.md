@@ -54,3 +54,25 @@ Update (owner): the basic cap applies to each lesson, not to the whole set. Set 
 - The points rule has to say what counts as a challenge question before the totals can be worked out. Open question: which items are challenge (5 points) and which are bonus?
 - The rebuilt builder now matches the approved sets B and C (same characters, 4,304 each). The check in `tools/check_templates.js` keeps it that way.
 - Still open: the set headers. The approved sets have no code, name line or page footer. Adding them would change approved printed pages, so that needs your check first.
+
+## Sheet review from the child's side (set B and the review sheet)
+
+Who uses the page: the child works it, the grown-up marks it, the tutor reads the bonus and challenge. The page has to make sense to each of them without explanation.
+
+| Element | What it means to the child | What goes wrong | Proposal |
+|---|---|---|---|
+| 24 sums on a side, no gaps | "Is this all of it? Where do I write my working?" | Crowded, no working room; the research says the working space is what lets the child show steps | Stage-based density (Joey 6 to 8, Roo 12, older 16 to 24) with a clear third of the page for working. Test on a real child first |
+| No header, no lesson name, no code, no page number | "Which lesson am I on? Is this page 1 or 2?" | The lesson names exist in the code but never print. A child cannot tell lessons apart, and a parent cannot refer back | Header: code (for example SB-L1), lesson name, page 1 of 2, date made. This changes approved printed pages, so it needs your check |
+| No instruction line | "What do I do with this box?" | The "Challenge" heading has no words to say what to do | One line per block: "Find the missing number" for the challenge, "Write three different answers" for the open questions |
+| Missing-number challenge (□ − 24 = 22) | Works backwards; the child may not see that the box is the unknown | Confusing without a line of instruction; with no working room it can only be guessed | Keep, with the instruction line and a working box beside it |
+| Open questions ("two numbers differ by 23 and add to 71") | Needs working and trial and error | Small type, no space to try numbers | Give space for working, and mark them as the challenge |
+| Pictures on the first four back sums | The scaffold for borrowing | Only on the back of the set. Lessons after the first do not carry them | Keep pictures on the lessons that teach borrowing; say so in the header |
+| The same set for both children | Joey would find the set hard, and Roo could find it too easy | No difference between the younger and older track | Stage the set by track (see density) |
+| Blank bonus and challenge boxes (version 2.0.11, generated sheets) | "What goes in these boxes?" | An empty box with no label is confusing | Add a short label in each box (for example "bonus: ask the grown-up") |
+| Review sheet (week 2) | Mixes new sums with review sums on one side | The child cannot tell what is new and what is review | Label the review, and keep the new lesson's sums on their own side |
+
+Scaffolding: the nine lessons go from one-digit facts to borrowing. The order is right, but the child cannot see the order, so each lesson needs its name and number on its page.
+
+Things I have not checked: whether the younger track can read the instructions without help; how long a page takes a child; whether the grown-up can tell which lesson a child is on from the marks alone.
+
+Next step (not built): a sheet spec with the header, instruction line, working space and stage density above, tested on one real child before it replaces any approved sheet.
