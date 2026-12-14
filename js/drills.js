@@ -359,14 +359,18 @@
 
   // The back of a sheet has space for bonus and challenge questions, which are supplied elsewhere.
   // Bonus: 25% of the sheet's 24 problems (6). Challenge: 5% (1). The space is blank; no text is printed here.
-  const BONUS_SLOTS = 6, CHALLENGE_SLOTS = 1;
+  // Bonus and challenge together are a quarter of the 24 questions (6); challenge is 5% (1); bonus is the rest (5).
+  const SHEET_QUESTIONS = 24;
+  const EXTRA_TOTAL = Math.round(SHEET_QUESTIONS * 0.25);
+  const CHALLENGE_SLOTS = Math.max(1, Math.round(SHEET_QUESTIONS * 0.05));
+  const BONUS_SLOTS = EXTRA_TOTAL - CHALLENGE_SLOTS;
   function extrasBlock(n) {
     const slot = (cls, i) => `<div class="slot ${cls}" aria-label="space ${i + 1}"></div>`;
     const bonus = Array.from({ length: BONUS_SLOTS }, (_, i) => slot('bonus', i)).join('');
     const challenge = Array.from({ length: CHALLENGE_SLOTS }, (_, i) => slot('challenge', i)).join('');
     const pat = buildPatternBlock(n);
-    return `<div class="extras"><div class="xbox bonus"><div class="xlabel">◆ Bonus <small>(${BONUS_SLOTS})</small></div><div class="slots">${bonus}</div></div>` +
-      `<div class="xbox challenge"><div class="xlabel">★ Challenge <small>(${CHALLENGE_SLOTS})</small></div><div class="slots">${challenge}</div></div>` +
+    return `<div class="extras"><div class="xbox bonus"><div class="xlabel">◆ Bonus: a mix of what you know <small>(${BONUS_SLOTS})</small></div><div class="slots">${bonus}</div></div>` +
+      `<div class="xbox challenge"><div class="xlabel">★ Challenge: a new idea <small>(${CHALLENGE_SLOTS})</small></div><div class="slots">${challenge}</div></div>` +
       (pat ? pat.html : '') + `</div>`;
   }
   const FAMILY = { add: 0, multi: 1, sub: 2 };

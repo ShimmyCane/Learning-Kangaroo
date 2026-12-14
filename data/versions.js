@@ -1,5 +1,6 @@
 // Version tracker: one entry per change, newest first. Shown in each page's settings.
 window.LK_VERSIONS = [
+  { version: "2.0.22", date: "2026-12-14", page: "data/templates.js, js/drills.js, templates/index.html", summary: "Bonus and challenge together are a quarter of the questions. Challenge is 5% of all questions (an introductory idea from a later year). Bonus is the rest (broad synthesis). On a 24-question sheet: 5 bonus, 1 challenge." },
   { version: "2.0.21", date: "2026-12-14", page: "corner/write.html, corner/index.html", summary: "Prototype: a child can work on a set lesson on screen with a pen, write the answers on lines, save, or submit. Submitted work is kept with a picture of the pen marks, for the grown-up to look at. Nothing is scored on the site." },
   { version: "2.0.20", date: "2026-12-14", page: "corner/index.html, data/study-notes.js", summary: "Each child has a corner: today (this week and its review sheet), recent work, and study notes for the current topics. Track labels only; no grown-up wording in the child's topic names." },
   { version: "2.0.19", date: "2026-12-14", page: "past/index.html, library/index.html, data/log.js, data/sheet-cards.js", summary: "Each child's Past section reads the log. The points form is tidied. The library has a card for each sheet family: purpose, how it is built, bonus, challenge, and the plan." },

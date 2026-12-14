@@ -45,7 +45,7 @@ for (let n = 1; n <= 10; n++) {
 {
   for (const [name, sheet] of [['addition', drills.buildAddSheet(4, { framed: true, extras: true })], ['multi-step', drills.buildMultiSheet(4, { extras: true })], ['subtraction', drills.buildSubSheet(4, { extras: true })]]) {
     const b = (sheet.back.match(/slot bonus/g) || []).length, c = (sheet.back.match(/slot challenge/g) || []).length;
-    if (b !== 6 || c !== 1) problems.push(`${name} back: ${b} bonus and ${c} challenge slots (need 6 and 1)`);
+    if (b !== 5 || c !== 1) problems.push(`${name} back: ${b} bonus and ${c} challenge slots (need 5 and 1: bonus and challenge a quarter of 24, challenge 5%)`);
   }
 }
 // Saturday sessions: only for the older track; each is a Saturday, and its set and review files exist.
