@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
 const drills = require('../js/drills.js');
 
 const ROOT = path.join(__dirname, '..');
-const OUT = path.join(ROOT, 'drills');
+const OUT = path.join(ROOT, 'archive', 'printed-2026-12-14');
 const SETS = [
   { letter: 'A', seed: 20261206 },
   { letter: 'B', seed: 20261209 },

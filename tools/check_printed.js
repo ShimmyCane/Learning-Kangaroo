@@ -1,4 +1,4 @@
-// Checks every printed worksheet (drills/*.pdf) against its approved copy.
+// Checks every approved printed worksheet (archive/printed-2026-12-14/*.pdf) against its approved copy.
 // tools/printed.json holds, for each approved file, its sha256 and any expected count of challenge items.
 // A file that has changed since it was approved fails, so a rebuild can never quietly drop questions.
 // Run: node tools/check_printed.js           (exit 1 on any change or missing item)
@@ -9,7 +9,7 @@ const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 
 const root = path.join(__dirname, '..');
-const dir = path.join(root, 'drills');
+const dir = path.join(root, 'archive', 'printed-2026-12-14');
 const store = path.join(__dirname, 'printed.json');
 const approve = process.argv.includes('--approve');
 const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
@@ -21,7 +21,7 @@ const challengeCount = f => {
 const files = fs.readdirSync(dir).filter(f => f.endsWith('.pdf')).sort();
 const current = {};
 for (const f of files) {
-  const rel = 'drills/' + f;
+  const rel = 'archive/printed-2026-12-14/' + f;
   const isSet = /^subtraction-set-[ABC]\.pdf$/.test(f);
   current[rel] = { sha256: sha(path.join(dir, f)), challenge: isSet ? challengeCount(path.join(dir, f)) : undefined };
 }

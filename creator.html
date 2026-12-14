@@ -452,7 +452,14 @@
     x.checked = x.value === settings.flip;
     x.addEventListener("change", function () { settings.flip = x.value; writeSettings(); });
   });
-  if (!window.LKDrills) say("topMsg", "The sheet builder (js/drills.js) did not load. Reload the page.", true);
+  if (window.LKDrills) {
+    // The sheet's own look, the same CSS the printed sets use. Added once: it draws the preview and the print.
+    var sheetStyle = document.createElement("style");
+    sheetStyle.textContent = LKDrills.CSS;
+    document.head.appendChild(sheetStyle);
+  } else {
+    say("topMsg", "The sheet builder (js/drills.js) did not load. Reload the page.", true);
+  }
 
   $("pKind").addEventListener("change", guard(function () { renderCommit(); renderGenerate(); showPreview(kindOf($("pKind").value), Number($("pNo").value)); }));
   $("pShow").addEventListener("click", guard(function () { showPreview(kindOf($("pKind").value), Number($("pNo").value)); }));

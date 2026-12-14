@@ -30,7 +30,7 @@ Each review goes on the review sheet for the plan week that contains its due dat
 
 - rewrites `schedule/plan.md`, the plan week by week with each topic's status;
 - rewrites `data/plan-weeks.js`, which the Planner pages read;
-- bakes one two-sided review sheet per week for each track, as `drills/review-week-NN-younger.pdf` (Joey) or `drills/review-week-NN-older.pdf` (Roo).
+- bakes one two-sided review sheet per week for each track, as `archive/printed-2026-12-14/review-week-NN-younger.pdf` (Joey) or `archive/printed-2026-12-14/review-week-NN-older.pdf` (Roo).
 
 With no options, the baking covers the next four weeks from today, for both tracks. `--from N --count M` bakes a chosen run of weeks instead, for example after an edit.
 
