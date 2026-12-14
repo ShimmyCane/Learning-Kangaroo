@@ -1,5 +1,6 @@
 // Version tracker: one entry per change, newest first. Shown in each page's settings.
 window.LK_VERSIONS = [
+  { version: "2.0.19", date: "2026-12-14", page: "past/index.html, library/index.html, data/log.js, data/sheet-cards.js", summary: "Each child's Past section reads the log. The points form is tidied. The library has a card for each sheet family: purpose, how it is built, bonus, challenge, and the plan." },
   { version: "2.0.18", date: "2026-12-14", page: "past/index.html", summary: "Each child's page is now Past (what was done), This week (what to print now), and Ahead (Saturdays and the plan ahead)." },
   { version: "2.0.17", date: "2026-12-14", page: "prototype/set-refined.html, plans/, log/", summary: "Prototype only: set B lesson 1 with a header, an instruction line and a footer, for review. Approved sets are unchanged. Stakeholder plan and a past log added." },
   { version: "2.0.16", date: "2026-12-14", page: "js/drills.js, tools/check_templates.js", summary: "The subtraction set builder again makes the challenge block on every lesson, as in the approved sets B and C. A check confirms the rebuild." },

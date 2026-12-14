@@ -29,6 +29,7 @@
 <script src="../data/plan-weeks.js"></script>
 <script src="../data/next-steps.js"></script>
 <script src="../js/points.js"></script>
+<script src="../data/log.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/family-sync.js"></script>
 <script src="../js/settings.js"></script>
@@ -83,6 +84,8 @@
       if (m.kind === "printed") items.push({ date: day, text: "Printed " + m.code });
       else if (m.kind === "result") items.push({ date: day, text: m.code + " · " + (m.score === 1 ? "right" : m.score === 0 ? "wrong" : "skipped") });
     });
+    // The log (data/log.js) for this child, plus anything marked on this device.
+    (window.LK_LOG || []).forEach(e => { if (e.track === "both" || e.track === t.who) items.push({ date: e.date, text: e.text }); });
     items.sort((x, y) => (x.date < y.date ? 1 : -1));
     const done = items.length
       ? "<ul class=\"plain\">" + items.slice(0, 40).map(i => "<li><small>" + esc(i.date || "undated") + "</small> " + esc(i.text) + "</li>").join("") + "</ul>"
@@ -94,7 +97,7 @@
       const right = ans.filter(x => x.correct === true).length, marked = ans.filter(x => x.correct !== null && x.correct !== undefined).length;
       weeks.push("<li>Week " + esc(k) + (w.printed ? " · printed" : "") + (marked ? " · " + right + " of " + marked + " right on screen" : "") + (w.feedback ? " · feeling: " + esc(w.feedback) : "") + "</li>");
     });
-    const points = t.who === "older" ? `<h4>Points and credits</h4><p class="muted"><small>Basic questions: 1 point each, up to 10 a set. Challenge: 5 points each, no limit. One credit for every 50 points.</small></p><form id="pointsForm" class="points"><label>Lesson <input id="ptSet" value="B1" size="4"></label> <label>Basic right <input id="ptBasic" type="number" min="0" value="0" size="4"></label> <label>Challenge right <input id="ptChallenge" type="number" min="0" value="0" size="4"></label> <button class="btn" type="submit">Add</button></form><div id="ptOut"></div><ul class="plain" id="ptList"></ul>` : "";
+    const points = t.who === "older" ? `<h4>Points and credits</h4><p class="muted"><small>Basic questions: 1 point each, up to 10 a set. Challenge: 5 points each, no limit. One credit for every 50 points.</small></p><form id="pointsForm" class="points" style="display:grid;gap:8px;max-width:320px;margin:8px 0"><label style="display:flex;justify-content:space-between;align-items:center">Lesson <input id="ptSet" value="B1" size="6" style="width:110px"></label><label style="display:flex;justify-content:space-between;align-items:center">Basic right <input id="ptBasic" type="number" min="0" value="0" style="width:110px"></label><label style="display:flex;justify-content:space-between;align-items:center">Challenge right <input id="ptChallenge" type="number" min="0" value="0" style="width:110px"></label><button class="btn" type="submit" style="justify-self:start">Add to points</button></form><div id="ptOut"></div><ul class="plain" id="ptList"></ul>` : "";
 
     const sessions = (window.LK_SESSIONS || {})[t.who] || [];
     const aheadSessions = sessions.length ? `<h4>Saturdays</h4><ul class="plain">${sessions.map(x => `<li><b>${esc(x.label)}</b><div>${x.prints.map(p => `<a class="btn go" href="../${esc(p.pdf)}" target="_blank" rel="noopener">🖨️ ${esc(p.text)}</a>`).join(" ")}</div></li>`).join("")}</ul>` : "";
