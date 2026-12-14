@@ -105,13 +105,33 @@
     const next = nx ? `<h4>Next steps</h4><p class="muted"><small>Updated ${esc(nx.updated)} · ${esc(nx.source)}</small></p><ul class="plain">${nx.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : "";
 
     return `<section class="panel child" id="${t.id}"><h2>${esc(t.name)}</h2>` +
-      `<h3>Past</h3>${done}<h4>Submitted work</h4><div class="subs"><p class="muted"><small>Loading…</small></p></div>` +
+      `<h3>Past</h3>${done}<h4>In progress</h4><div class="drafts"></div><h4>Submitted work</h4><div class="subs"><p class="muted"><small>Loading…</small></p></div>` +
       (weeks.length ? `<h4>Weeks on screen</h4><ul class="plain">${weeks.join("")}</ul>` : "") + points +
       `<h3>This week</h3>${thisWeek ? weekRow(thisWeek) : "<p class=\"muted\">No plan yet.</p>"}` +
-      `<h3>Ahead</h3>${aheadSessions}${ahead.map(weekRow).join("") || "<p class=\"muted\">Nothing scheduled after this week.</p>"}${next}` +
+      `<h3>Ahead</h3>${aheadSessions}${ahead.map(w => weekRow(w) + `<div class="scratchWrap" style="margin:6px 0 12px"><small class="muted">Scratchpad for ${esc(w.start)}: jot ideas, layouts, questions. Saved on this device.</small><div class="scratchpad" data-key="lk.scratch.${t.who}.${esc(w.start)}" style="height:200px;border:1px dashed #b8b0a0;border-radius:10px;background:#fff;margin:4px 0;position:relative"></div><button type="button" class="btn quiet" data-save="1">Save scratchpad</button> <button type="button" class="btn quiet" data-clear="1">Clear</button></div>`).join("") || "<p class=\"muted\">Nothing scheduled after this week.</p>"}${next}` +
       "</section>";
   }).join("");
   document.getElementById("children").innerHTML = html;
+  // Scratchpads on the Ahead weeks: drawn on this device, kept as vector strokes.
+  document.querySelectorAll(".scratchpad").forEach(el => {
+    if (!window.LKInk) return;
+    const ink = LKInk.attach(el);
+    ink.setActive(true);
+    try { ink.setStrokes(JSON.parse(localStorage.getItem(el.dataset.key)) || []); } catch (e) { /* nothing saved yet */ }
+    const wrap = el.parentElement;
+    wrap.querySelector("[data-save]").addEventListener("click", () => { try { localStorage.setItem(el.dataset.key, JSON.stringify(ink.getStrokes())); wrap.querySelector("small").textContent = "Saved on this device."; } catch (e) { wrap.querySelector("small").textContent = "Could not save on this device."; } });
+    wrap.querySelector("[data-clear]").addEventListener("click", () => { ink.clear(); try { localStorage.removeItem(el.dataset.key); } catch (e) {} });
+  });
+  // In progress: drafts kept on this device (work started, not yet submitted).
+  for (const t of TRACKS) {
+    const box = document.querySelector(`section#${t.id} .drafts`);
+    if (!box) continue;
+    let drafts = [];
+    try { drafts = (JSON.parse(localStorage.getItem("lk.sheets." + t.who)) || []).filter(e => e.status === "draft"); } catch (e) { drafts = []; }
+    box.innerHTML = drafts.length
+      ? "<ul class=\"plain\">" + drafts.map(d => `<li><b>S${esc(d.set)}${esc(Number(d.lesson) + 1)}</b> · <small>started ${esc(d.date)}</small> · answers so far: ${esc((d.answers || []).filter(a => a !== "").join(", ") || "none")}</li>`).join("") + "</ul>"
+      : "<p class=\"muted\">Nothing in progress.</p>";
+  }
   // Submitted work: from the family database when signed in, plus any kept on this device. Each has a picture of the pen strokes.
   const subsFor = async (t) => {
     let rows = [];

@@ -25,12 +25,11 @@ Answers from the form (v0.5), recorded here. Only the questions still open are l
 17. **Timer.** 5 minutes. Done.
 18. **iPad.** Set up; the owner will look when free.
 19. **Submitted work.** The family database, as vector strokes (small), with the answers. If the child doodles, keep all of it. Done: a table in the family database (migration 009, tested in a rolled-back transaction first), and the write page saves to it when signed in.
-20. **Tutor view.** Completed work shows where new work is found, in the Past tab. Work in progress and future work show in scratch areas. Done for submitted work (Past tab); scratch areas for future work are not built yet.
+20. **Tutor view.** Completed work shows where new work is found, in the Past tab. Work in progress and future work show in scratch areas. Done: submitted work and in-progress drafts show in the Past tab; each planned week under Ahead has a scratchpad. Scratchpads are kept on this device for now.
 
 ## Still open
 
 - **Live check:** sign in on the live site and submit one sheet. The sandbox cannot reach the database library, so the database path is not tested here.
-- **Scratch areas** for future work (answer 20): design, after the prototype is seen.
 - **Prototype look** (answer 8): at launch.
 - **The younger track** (answers 15 and 16): sets, Saturdays and templates for that track, later.
 - **Study links** (answer 14): later.

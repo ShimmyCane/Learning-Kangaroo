@@ -18,4 +18,6 @@ window.LK_LOG = [
   { date: "2026-12-14", track: "both", text: "Timer on the worksheet screen: 5 minutes, to see focus and how quickly questions are answered." },
   { date: "2026-12-14", track: "both", text: "Submitted work goes to the family database as vector strokes, with the answers. Shown in each child's Past tab." },
   { date: "2026-12-14", track: "both", text: "Owner's approach to the sets: a worked page first, in large type, then the layout options as sketches. Scratch work is shown by the tutor; the child's own space comes after." }
+ ,
+  { date: "2026-12-14", track: "both", text: "Scratchpad for each planned week under Ahead (kept on this device); in-progress drafts show in the Past tab." }
 ];
