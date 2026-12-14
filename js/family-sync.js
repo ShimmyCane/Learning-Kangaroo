@@ -183,11 +183,15 @@
   function resetPassword(email) {
     return loadClient().then(function (c) { return c.auth.resetPasswordForEmail(email); }).then(function (r) { if (r.error) throw new Error(r.error.message); return true; });
   }
+  // The display name for each track (table lkg_children). Only signed-in family accounts can read it.
+  function getChildren() {
+    return loadClient().then(function (c) { return c.from('lkg_children').select('who, display_name'); }).then(function (r) { if (r.error) throw new Error(r.error.message); return r.data || []; });
+  }
   function signOut() {
     return loadClient().then(function (c) { return c.auth.signOut(); }).then(function () { session = null; setState('device', 'Only on this device.'); });
   }
 
-  var api = { onState: onState, connect: connect, signIn: signIn, signOut: signOut, resetPassword: resetPassword, signedIn: function () { return !!session; },
+  var api = { onState: onState, connect: connect, signIn: signIn, signOut: signOut, resetPassword: resetPassword, getChildren: getChildren, signedIn: function () { return !!session; },
     syncAll: syncAll, saveProfile: saveProfile, getProfiles: getProfiles, saveCheckin: saveCheckin,
     syncNotes: syncNotes, saveHomeworkAnswers: saveHomeworkAnswers, getHomeworkAnswers: getHomeworkAnswers,
     actionToRow: actionToRow, rowToAction: rowToAction, pageToRow: pageToRow, rowToPage: rowToPage, WHO: WHO, PROFILE: PROFILE };

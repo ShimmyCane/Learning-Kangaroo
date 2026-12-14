@@ -19,60 +19,80 @@
     <a href="../library/">Library</a>
     <a href="../research/">Research</a>
   </nav>
-  <h2>Per child</h2>
-  <div class="doors">
-    <a class="door" href="notebook.html"><b>Joey's and Roo's notebook</b><span>What was done, what was seen, and whether it helped.</span></a>
-    <a class="door" href="scrapbook.html"><b>Family scrapbook</b><span>Dated pages, in our own words.</span></a>
-    <a class="door" href="answers.html"><b>Answers and results</b><span>The marks for each sheet, with totals.</span></a>
-    <a class="door" href="chest.html"><b>Skill chest</b><span>Each skill, as a picture.</span></a>
-  </div>
-
-  <h2>Timeline, per child</h2>
-  <p class="muted">Newest first. Notebook entries, marks on sheets and printing, from this device. Undated week records are at the bottom.</p>
-  <div class="doors" id="timeline"></div>
-  <h2>Weeks</h2>
-  <div class="panel" id="weeks"><p class="muted">No week records yet.</p></div>
+  <p class="muted">One section for each child: what was done, the weeks, and the plan. More detail is in the <a href="notebook.html">notebook</a>, the <a href="scrapbook.html">scrapbook</a>, <a href="answers.html">answers and results</a>, and the <a href="chest.html">skill chest</a>.</p>
+  <div id="children"></div>
 </main>
 <script src="../data/versions.js"></script>
+<script src="../schedule/topics.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/family-sync.js"></script>
 <script src="../js/settings.js"></script>
 <script>LKSettings.mount();</script>
 <script>
-(function () {
-  // Where each record is kept on this device. Marks say "younger" / "older"; the notebook and the maker say "joey" / "roo".
-  const CHILDREN = [["joey", "younger", "Joey (younger)"], ["roo", "older", "Roo (older)"]];
+(async function () {
+  // Each track has one section. The site's records use "younger" / "older" (marks) and "joey" / "roo" (notebook, maker).
+  // The display name comes from the database (lkg_children) when signed in; the repo only has the track labels.
+  const TRACKS = [
+    { id: "joey", who: "younger", label: "Younger track (Joey)" },
+    { id: "roo", who: "older", label: "Older track (Roo)" }
+  ];
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
   const notebook = (read("lkg.notebook.v1", { entries: [] }).entries || []);
   const marks = read("lkg.reviews", []);
   const maker = read("lkg.maker.v1", null);
-  const items = {};
-  CHILDREN.forEach(([id]) => { items[id] = []; });
-  notebook.forEach(e => { if (!e || e.deleted || !items[e.profile]) return; items[e.profile].push({ date: e.date || "", text: "Notebook · " + (e.kind || "") + (e.topic ? " · " + e.topic : "") + (e.result ? " · " + e.result : "") }); });
-  marks.forEach(m => {
-    const c = CHILDREN.find(x => x[1] === m.who); if (!c || !m.code) return;
-    const day = (m.updated_at || "").slice(0, 10);
-    if (m.kind === "printed") items[c[0]].push({ date: day, text: "Printed " + m.code });
-    else if (m.kind === "result") items[c[0]].push({ date: day, text: m.code + " · " + (m.score === 1 ? "right" : m.score === 0 ? "wrong" : "skipped") });
-  });
-  document.getElementById("timeline").innerHTML = CHILDREN.map(([id, , label]) => {
-    const list = items[id].sort((x, y) => (x.date < y.date ? 1 : -1));
-    return "<section class=\"door\"><b>" + esc(label) + "</b>" + (list.length
-      ? "<ul class=\"plain\">" + list.slice(0, 60).map(i => "<li><small>" + esc(i.date || "undated") + "</small> " + esc(i.text) + "</li>").join("") + "</ul>"
-      : "<span>Nothing recorded yet on this device.</span>") + "</section>";
-  }).join("");
   const kids = maker && maker.profiles ? maker.profiles : {};
-  const rows = [];
-  CHILDREN.forEach(([id, , label]) => {
-    const p = kids[id]; if (!p || !p.weeks) return;
-    Object.keys(p.weeks).sort((a, b) => a - b).forEach(k => {
+  const topics = (window.LKTopics && window.LKTopics.topics) || [];
+  const start = window.LKTopics && window.LKTopics.start;
+  const weekStart = k => { if (!start) return ""; const d = new Date(start + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 7 * (k - 1)); return d.toISOString().slice(0, 10); };
+
+  // Names from the database, when signed in. Quietly falls back to the track labels.
+  const names = {};
+  try {
+    if (window.LKFamily) {
+      await LKFamily.connect();
+      if (LKFamily.signedIn()) (await LKFamily.getChildren()).forEach(r => { if (r.display_name) names[r.who] = r.display_name; });
+    }
+  } catch (e) { /* offline or not signed in: keep the labels */ }
+
+  const html = TRACKS.map(t => {
+    const heading = names[t.who] || t.label;
+    // Timeline: notebook entries and marks for this child.
+    const items = [];
+    notebook.forEach(e => { if (e && !e.deleted && e.profile === t.id) items.push({ date: e.date || "", text: "Notebook · " + (e.kind || "") + (e.topic ? " · " + e.topic : "") + (e.result ? " · " + e.result : "") }); });
+    marks.forEach(m => {
+      if (!m || m.who !== t.who || !m.code) return;
+      const day = (m.updated_at || "").slice(0, 10);
+      if (m.kind === "printed") items.push({ date: day, text: "Printed " + m.code });
+      else if (m.kind === "result") items.push({ date: day, text: m.code + " · " + (m.score === 1 ? "right" : m.score === 0 ? "wrong" : "skipped") });
+    });
+    items.sort((x, y) => (x.date < y.date ? 1 : -1));
+    const timeline = items.length
+      ? "<ul class=\"plain\">" + items.slice(0, 60).map(i => "<li><small>" + esc(i.date || "undated") + "</small> " + esc(i.text) + "</li>").join("") + "</ul>"
+      : "<p class=\"muted\">Nothing recorded yet on this device.</p>";
+
+    // Weeks: what was printed and marked on screen.
+    const p = kids[t.id];
+    const weeks = [];
+    if (p && p.weeks) Object.keys(p.weeks).sort((a, b) => a - b).forEach(k => {
       const w = p.weeks[k] || {}; const ans = w.answers || [];
       const right = ans.filter(x => x.correct === true).length, marked = ans.filter(x => x.correct !== null && x.correct !== undefined).length;
-      rows.push("<li><b>" + esc(label) + "</b> · week " + esc(k) + (w.printed ? " · printed" : "") + (marked ? " · " + right + " of " + marked + " right on screen" : "") + (w.feedback ? " · feeling: " + esc(w.feedback) : "") + "</li>");
+      weeks.push("<li>Week " + esc(k) + (w.printed ? " · printed" : "") + (marked ? " · " + right + " of " + marked + " right on screen" : "") + (w.feedback ? " · feeling: " + esc(w.feedback) : "") + "</li>");
     });
-  });
-  if (rows.length) document.getElementById("weeks").innerHTML = "<ul class=\"plain\">" + rows.join("") + "</ul>";
+    const weekList = weeks.length ? "<ul class=\"plain\">" + weeks.join("") + "</ul>" : "<p class=\"muted\">No week records yet.</p>";
+
+    // Plan: the topics for this track (topics with no track apply to both).
+    const planRows = topics.filter(x => !x.track || x.track === t.who).map(x =>
+      "<li>" + esc(x.label) + " · week " + esc(x.week) + " (from " + esc(weekStart(x.week)) + ")" + (x.learned ? " · learned " + esc(x.learned) : "") + "</li>").join("");
+    const plan = planRows ? "<ul class=\"plain\">" + planRows + "</ul>" : "<p class=\"muted\">No topics planned yet.</p>";
+
+    return "<section class=\"panel child\"><h2>" + esc(heading) + "</h2>" +
+      "<h3>Timeline</h3>" + timeline +
+      "<h3>Weeks</h3>" + weekList +
+      "<h3>Plan</h3>" + plan +
+      "</section>";
+  }).join("");
+  document.getElementById("children").innerHTML = html;
 })();
 </script>
 </body>
