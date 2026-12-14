@@ -48,6 +48,14 @@
   sheet.innerHTML = lesson.front;
   const page = sheet.querySelector(".page");
   page.classList.add("writable");
+  // The sheet is letter size (816 px wide). Shrink it to fit the screen, so a phone or tablet shows the whole width.
+  const PAGE_PX = 816;
+  function fit() {
+    const z = Math.min(1, (window.innerWidth - 24) / PAGE_PX);
+    page.style.zoom = z < 1 ? String(z) : "";
+  }
+  fit();
+  window.addEventListener("resize", fit);
 
   // The answer lines: one per sum, in order, for the child to write on.
   const sums = (page.querySelectorAll(".sum").length) || 12;
