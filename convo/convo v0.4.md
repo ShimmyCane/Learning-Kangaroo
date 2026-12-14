@@ -44,3 +44,5 @@ No child's name is written in the repo.
 Status: the form is built on the older track's Planner section (version 2.0.14, not merged). Entries are kept on the device only. You said it does not need implementing: decide whether to keep it, park it, or remove it. Open questions: does "one point per basic right" match what you meant, should credits count across all sets or per set, and should the points be saved to the database?
 
 Rule as confirmed by the owner: basic 1 point each, cap 10 per set; challenge 5 points each; one credit per 50 points.
+
+Update (owner): the basic cap applies to each lesson, not to the whole set. Set B has nine lessons, and each can earn up to 10 basic points plus its challenge points. Sets B and C together (18 lessons) can earn 270 points, which is 5 credits at 50 points each.
