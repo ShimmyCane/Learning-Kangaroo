@@ -31,6 +31,11 @@
   .judge { gap:6px; margin-top:6px; }
   .judge .btn.on { background: var(--ink); color:#fff; border-color: var(--ink); }
   .help { font-size:14px; }
+  .printzone { user-select: none; -webkit-user-select: none; }
+  .printzone .jq { position: relative; cursor: pointer; }
+  .jb { position: absolute; right: -8px; top: -10px; min-width: 30px; height: 30px; line-height: 28px; text-align: center; font: 700 18px system-ui; background: #fff; border: 2px solid var(--ink); border-radius: 999px; }
+  .jkey { position: absolute; left: 4px; bottom: 2px; font-size: 11px; color: var(--muted); }
+  @media print { .jb, .jkey { display: none; } }
   .kid:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .kid { border:1px solid var(--line); border-radius:18px; background:#fff; padding:16px 18px; cursor:pointer; text-align:left; font:inherit; color:inherit; width:100%; }
   .kid:hover { border-color: var(--accent); }
@@ -267,6 +272,7 @@
 
 <script src="../js/config.js"></script>
 <script src="../js/family-sync.js"></script>
+<script src="../js/ink.js"></script>
 <script src="../data/blurbs.js"></script>
 <script src="../schedule/topics.js"></script>
 <script src="../data/templates.js"></script>
@@ -393,44 +399,33 @@
   }
 
   // Digital answers: one box per item, checked against the key.
-  // Writing pads: the child writes the answer on the pad. The grown-up looks, then taps right, wrong or skipped.
-  // Nothing of the handwriting is kept; only the judgement and the planner mark are.
-  var judged = {};
-  function answerView(kid, k) {
+  // Mark the week on the sheet itself. Tap a question to cycle its mark; draw on the sheet to show the working.
+  // Nothing is typed. Each question's answer is shown small, for the grown-up only.
+  var judgeItems = [], judgeState = {}, judgeInks = [], judgeDrawing = false;
+  var JUDGE = ['', 'right', 'help', 'wrong', 'skipped'];
+  var JUDGE_MARK = { right: '✓', help: '~', wrong: '✗', skipped: '–' };
+  function judgeView(kid, k) {
     var sheet = D.buildReviewSheet(k, dueFor(k));
-    var rows = [];
-    sheet.items.vertical.forEach(function (it, i) { rows.push({ label: it.label, answer: it.answer, topic: it.topic, id: 'v' + i }); });
-    sheet.items.multi.forEach(function (it, i) { rows.push({ label: it.label + ' =', answer: it.answer, topic: it.topic, id: 'm' + i }); });
-    judged = {};
-    var items = rows.map(function (r) {
-      return '<div class="hw-item" data-id="' + r.id + '" data-topic="' + esc(r.topic || '') + '" data-key="' + esc(r.answer) + '">' +
-        '<div class="hw-q"><span>' + esc(r.label) + '</span> <small class="muted">answer ' + esc(r.answer) + ' (for the grown-up)</small></div>' +
-        '<canvas class="pad" width="260" height="70" aria-label="writing pad for ' + esc(r.label) + '"></canvas>' +
-        '<div class="row judge">' +
-        '<button class="btn quiet" type="button" data-judge="right">✓ right</button>' +
-        '<button class="btn quiet" type="button" data-judge="wrong">✗ wrong</button>' +
-        '<button class="btn quiet" type="button" data-judge="skipped">– skipped</button>' +
-        '<label class="help"><input type="checkbox" data-help="' + r.id + '"> needed help</label>' +
-        '<button class="btn quiet" type="button" data-clear="1">clear pad</button>' +
-        '</div></div>';
-    }).join('');
-    return '<div class="panel"><b>Writing pads · week ' + k + '</b><p class="muted">The child writes each answer on its pad. Then tap right, wrong or skipped. Tick "needed help" if right but it took help.</p>' +
-      '<div class="hw-items">' + items + '</div>' +
-      '<div class="row" style="margin-top:10px"><button class="btn" id="checkAns" type="button">Save my marks</button><span id="ansScore" class="muted"></span></div>' +
-      '<p class="muted">Planner entries, to copy into the list in schedule/progress.js:</p><textarea id="plannerOut" rows="6" readonly style="width:100%;font:13px monospace"></textarea></div>';
+    var back = '<div class="page roomy"><div class="head"><div><div class="title">Week ' + k + ' · back</div></div></div>' +
+      '<div class="mlist">' + sheet.items.multi.map(function (it) { return '<div class="mline">' + esc(it.label) + ' = ________</div>'; }).join('') + '</div></div>';
+    judgeItems = sheet.items.vertical.map(function (it, i) { return { id: 'v' + i, answer: it.answer, topic: it.topic }; })
+      .concat(sheet.items.multi.map(function (it, i) { return { id: 'm' + i, answer: it.answer, topic: it.topic }; }));
+    judgeState = {};
+    return '<div class="panel judge-bar"><b>Week ' + k + ' · mark it on the sheet</b>' +
+      '<p class="muted">Tap a question: once ✓ got it, twice ~ needed help, three times ✗ wrong, four times – skipped, then clear. Draw to show the working.</p>' +
+      '<div class="row"><button class="btn quiet" id="drawHw" type="button">✏️ Draw</button><button class="btn ok" id="checkAns" type="button">Save marks</button><span id="ansScore" class="muted"></span></div>' +
+      '<p class="muted">Planner entries, to copy into the list in schedule/progress.js:</p><textarea id="plannerOut" rows="5" readonly style="width:100%;font:13px monospace"></textarea></div>' +
+      '<div class="printzone judge">' + sheet.front + back + '</div>';
   }
-
-  // Draws on each pad with a finger or a pen. Touch scrolling is turned off on the pad only.
-  function initPads(root) {
-    root.querySelectorAll('canvas.pad').forEach(function (c) {
-      var ctx = c.getContext('2d'), drawing = false, last = null;
-      ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = '#3b3248';
-      function pos(e) { var r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * c.width / r.width, y: (e.clientY - r.top) * c.height / r.height }; }
-      c.addEventListener('pointerdown', function (e) { drawing = true; last = pos(e); c.setPointerCapture(e.pointerId); e.preventDefault(); });
-      c.addEventListener('pointermove', function (e) { if (!drawing) return; var p = pos(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; });
-      c.addEventListener('pointerup', function () { drawing = false; });
-      c.addEventListener('pointercancel', function () { drawing = false; });
+  // Every question on the sheet is one tap target, in the same order as the items; the drawing layer goes on each page.
+  function initJudge(root) {
+    var els = Array.from(root.querySelectorAll('.printzone .cell')).concat(Array.from(root.querySelectorAll('.printzone .mline')));
+    els.forEach(function (el, i) {
+      var it = judgeItems[i]; if (!it) return;
+      el.dataset.jid = it.id; el.classList.add('jq');
+      el.insertAdjacentHTML('beforeend', '<span class="jb" aria-hidden="true"></span><small class="jkey">' + esc(it.answer) + '</small>');
     });
+    judgeInks = Array.from(root.querySelectorAll('.printzone .page')).map(function (pg) { return LKInk.attach(pg); });
   }
 
   // Planner entries from every week that has been checked: paste these into schedule/progress.js.
@@ -469,39 +464,38 @@
     }
     if (e.target.id === 'hwGen') { var kv = $('hwKid').value, wv = Number($('hwWeek').value); $('hwOut').innerHTML = buildHomework(kv, wv).html; return; }
     if (e.target.id === 'hwPrint') { window.print(); return; }
-    if (e.target.id === 'hwAnswer') { var kv2 = $('hwKid').value, wv2 = Number($('hwWeek').value); $('hwOut').innerHTML = answerView(kv2, wv2); initPads($('hwOut')); showPlannerEntries(); return; }
-    var jb = e.target.closest && e.target.closest('[data-judge]');
-    if (jb) { var item = jb.closest('.hw-item'); judged[item.dataset.id] = jb.dataset.judge; item.querySelectorAll('[data-judge]').forEach(function (x) { x.classList.toggle('on', x === jb); }); return; }
-    var cb = e.target.closest && e.target.closest('[data-clear]');
-    if (cb) { var pad = cb.closest('.hw-item').querySelector('canvas'); pad.getContext('2d').clearRect(0, 0, pad.width, pad.height); return; }
+    if (e.target.id === 'hwAnswer') { var kv2 = $('hwKid').value, wv2 = Number($('hwWeek').value); $('hwOut').innerHTML = judgeView(kv2, wv2); initJudge($('hwOut')); showPlannerEntries(); return; }
+    var jq = e.target.closest && e.target.closest('.jq');
+    if (jq && jq.dataset.jid) {
+      var jid = jq.dataset.jid, st = JUDGE.indexOf(judgeState[jid] || '');
+      judgeState[jid] = JUDGE[(st + 1) % JUDGE.length];
+      jq.querySelector('.jb').textContent = JUDGE_MARK[judgeState[jid]] || '';
+      return;
+    }
+    if (e.target.id === 'drawHw') {
+      judgeDrawing = !judgeDrawing; judgeInks.forEach(function (i) { i.setActive(judgeDrawing); });
+      e.target.textContent = judgeDrawing ? '✓ Done drawing' : '✏️ Draw';
+      return;
+    }
     if (e.target.id === 'checkAns') {
       var kv3 = $('hwKid').value, wv3 = Number($('hwWeek').value), pw = S.profiles[kv3];
       pw.weeks[wv3] = pw.weeks[wv3] || {};
-      var items = Array.from(document.querySelectorAll('#hwOut .hw-item'));
-      var right = 0, wrong = 0, skipped = 0, undecided = 0;
-      var answers = items.map(function (it) {
-        var j = judged[it.dataset.id];
-        if (!j) { undecided++; return null; }
-        if (j === 'right') right++; else if (j === 'wrong') wrong++; else skipped++;
-        return { id: it.dataset.id, correct: j === 'right' ? true : j === 'wrong' ? false : null, given: '' };
-      }).filter(Boolean);
-      pw.weeks[wv3].answers = answers;
-      // planner marks: got it (right), shaky (right, needed help), missed (wrong). A skipped item makes no mark; one mark per topic.
       var day = new Date().toISOString().slice(0, 10), byTopic = {}, rank = { missed: 3, shaky: 2, 'got it': 1 };
-      items.forEach(function (it) {
-        var j = judged[it.dataset.id], t = it.dataset.topic;
-        if (!t || !j || j === 'skipped') return;
-        var helped = document.querySelector('[data-help="' + it.dataset.id + '"]').checked;
-        var result = j === 'wrong' ? 'missed' : helped ? 'shaky' : 'got it';
-        if (!byTopic[t] || rank[result] > rank[byTopic[t]]) byTopic[t] = result;
+      var answers = [], right = 0, wrong = 0, skipped = 0, undecided = 0;
+      judgeItems.forEach(function (it) {
+        var st = judgeState[it.id] || '';
+        if (!st) { undecided++; return; }
+        if (st === 'right' || st === 'help') right++; else if (st === 'wrong') wrong++; else skipped++;
+        answers.push({ id: it.id, correct: (st === 'right' || st === 'help') ? true : st === 'wrong' ? false : null, given: '' });
+        if (!it.topic || st === 'skipped') return; // skipped makes no mark; one mark per topic, the worst
+        var result = st === 'wrong' ? 'missed' : st === 'help' ? 'shaky' : 'got it';
+        if (!byTopic[it.topic] || rank[result] > rank[byTopic[it.topic]]) byTopic[it.topic] = result;
       });
+      pw.weeks[wv3].answers = answers;
       pw.weeks[wv3].marks = Object.keys(byTopic).map(function (t) { return { date: day, topic: t, result: byTopic[t] }; });
       save(); showPlannerEntries();
-      $('ansScore').textContent = right + ' right, ' + wrong + ' wrong, ' + skipped + ' skipped' + (undecided ? ', ' + undecided + ' not yet judged' : '') + ' (kept for this child).';
-      sendAnswers(kv3, wv3, answers).then(function (where) {
-        var el = $('ansScore');
-        if (el) el.textContent = el.textContent + ' ' + where;
-      });
+      $('ansScore').textContent = right + ' right, ' + wrong + ' wrong, ' + skipped + ' skipped' + (undecided ? ', ' + undecided + ' not marked' : '') + ' (kept for this child).';
+      sendAnswers(kv3, wv3, answers).then(function (where) { var el = $('ansScore'); if (el) el.textContent = el.textContent + ' ' + where; });
       return;
     }
   });
