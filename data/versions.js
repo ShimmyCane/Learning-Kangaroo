@@ -1,5 +1,6 @@
 // Version tracker: one entry per change, newest first. Shown in each page's settings.
 window.LK_VERSIONS = [
+  { version: "2.0.11", date: "2026-12-14", page: "js/drills.js, templates", summary: "The back of each sheet reserves space for bonus (6 boxes, 25% of the problems) and challenge (1 box, 5%). The questions are supplied elsewhere, so no bonus or challenge text is printed." },
   { version: "2.0.10", date: "2026-12-14", page: "js/drills.js, templates", summary: "Multi-step sheets: one problem in four has brackets (6 of the 24 on each sheet), mixed with the plain ones on both sides." },
   { version: "2.0.9", date: "2026-12-14", page: "js/drills.js, templates/index.html", summary: "Pattern lessons on the back of about two sheets in three: fun, obvious or obscure patterns, no hint. Checked by the template checker." },
   { version: "2.0.8", date: "2026-12-14", page: "library/index.html, sheet.html, past/index.html", summary: "The Library's weekly print block is removed. The digital worksheet has a 10-minute timer (on screen only). The Planner shows next steps for each child, a first draft to be updated periodically." },

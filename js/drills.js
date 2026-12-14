@@ -164,6 +164,7 @@
 .xbox{border:1.6px solid #2b2433;border-radius:6px;padding:5px 8px;font-size:14px;line-height:1.22}
 .xbox.bonus{flex:1}.xbox.challenge{flex:1.5}
 .xlabel{font-size:16px;margin-bottom:2px}
+.slots{display:flex;flex-wrap:wrap;gap:5px}.slot{border:1.2px dashed #2b2433;border-radius:4px;width:34px;height:34px}.slot.challenge{width:90px;height:60px}
 .xnote{font-style:italic;margin-top:3px}
 .xsrc{font-size:11px;margin-top:3px;word-break:break-all}`;
 
@@ -352,12 +353,16 @@
     return { id: p.id, kind: p.kind, text: r.text, answer: r.answer, html: `<div class="xbox pattern"><div class="xlabel">✦ Pattern</div>${esc(r.text)}</div>` };
   }
 
+  // The back of a sheet has space for bonus and challenge questions, which are supplied elsewhere.
+  // Bonus: 25% of the sheet's 24 problems (6). Challenge: 5% (1). The space is blank; no text is printed here.
+  const BONUS_SLOTS = 6, CHALLENGE_SLOTS = 1;
   function extrasBlock(n) {
-    const b = EXTRAS.bonusFor(n), c = EXTRAS.challengeFor(n);
+    const slot = (cls, i) => `<div class="slot ${cls}" aria-label="space ${i + 1}"></div>`;
+    const bonus = Array.from({ length: BONUS_SLOTS }, (_, i) => slot('bonus', i)).join('');
+    const challenge = Array.from({ length: CHALLENGE_SLOTS }, (_, i) => slot('challenge', i)).join('');
     const pat = buildPatternBlock(n);
-    return `<div class="extras"><div class="xbox bonus"><div class="xlabel">◆ Bonus</div>${esc(b.text)}</div>` +
-      `<div class="xbox challenge"><div class="xlabel">★ Challenge: ${esc(c.intro)}</div>${esc(c.text)}` +
-      `<div class="xnote">${esc(c.note)}</div><div class="xsrc">${esc(c.source)}</div></div>` +
+    return `<div class="extras"><div class="xbox bonus"><div class="xlabel">◆ Bonus <small>(${BONUS_SLOTS})</small></div><div class="slots">${bonus}</div></div>` +
+      `<div class="xbox challenge"><div class="xlabel">★ Challenge <small>(${CHALLENGE_SLOTS})</small></div><div class="slots">${challenge}</div></div>` +
       (pat ? pat.html : '') + `</div>`;
   }
   const FAMILY = { add: 0, multi: 1, sub: 2 };

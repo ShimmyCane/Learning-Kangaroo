@@ -41,6 +41,13 @@ for (let n = 1; n <= 10; n++) {
   const br = probs.filter(x => /[()]/.test(x)).length;
   if (probs.length !== 24 || br !== 6) problems.push(`multi-step sheet ${n}: ${br} of ${probs.length} with brackets (need 6 of 24)`);
 }
+// Back pages: room for 6 bonus and 1 challenge (25% and 5% of the 24 problems).
+{
+  for (const [name, sheet] of [['addition', drills.buildAddSheet(4, { framed: true, extras: true })], ['multi-step', drills.buildMultiSheet(4, { extras: true })], ['subtraction', drills.buildSubSheet(4, { extras: true })]]) {
+    const b = (sheet.back.match(/slot bonus/g) || []).length, c = (sheet.back.match(/slot challenge/g) || []).length;
+    if (b !== 6 || c !== 1) problems.push(`${name} back: ${b} bonus and ${c} challenge slots (need 6 and 1)`);
+  }
+}
 // Pattern lessons: on at least half the sheets, with an integer answer for the grown-up.
 {
   let on = 0;
