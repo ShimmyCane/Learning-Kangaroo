@@ -92,7 +92,7 @@
     ? `<p><b>Week ${esc(wk.week)}</b> · starts ${esc(wk.start)}</p>
        <p><b>Focus this week:</b> ${esc(wk.fresh || "consolidation")}</p>
        <p><b>Review items:</b> ${esc(wk.review || "none")}</p>
-       <p>${wk.pdf ? `<a class="btn go" href="${esc(wk.pdf)}" target="_blank" rel="noopener">Print this week's review</a> ` : ""}<a class="btn quiet" href="corner/write.html?track=${track}&set=B&lesson=0">Work on screen</a> <a class="btn quiet" href="review/maker.html">Log marks and homework</a> <a class="btn quiet" href="create/">Make a new worksheet</a></p>
+       <p>${wk.pdf ? `<a class="btn go" href="${esc(wk.pdf)}" target="_blank" rel="noopener">Print this week's review</a> ` : ""}<a class="btn quiet" href="corner/write.html?track=${track}&set=B&lesson=0">Work on screen</a> <a class="btn quiet" href="review/maker.html">Log marks and homework</a> <span class="muted">Making a new worksheet: coming later</span></p>
        ${nx ? `<h3>Next steps</h3><ul class="plain">${nx.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}`
     : "<p class=\"muted\">Nothing planned yet.</p>";
 
