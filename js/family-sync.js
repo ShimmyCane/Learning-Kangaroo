@@ -179,11 +179,15 @@
       session = r.data.session; setState('ok', 'Signed in.'); return true;
     });
   }
+  // Sends a reset link. The same answer comes back whether or not the address has a login, so this cannot be used to check who is in the family.
+  function resetPassword(email) {
+    return loadClient().then(function (c) { return c.auth.resetPasswordForEmail(email); }).then(function (r) { if (r.error) throw new Error(r.error.message); return true; });
+  }
   function signOut() {
     return loadClient().then(function (c) { return c.auth.signOut(); }).then(function () { session = null; setState('device', 'Only on this device.'); });
   }
 
-  var api = { onState: onState, connect: connect, signIn: signIn, signOut: signOut, signedIn: function () { return !!session; },
+  var api = { onState: onState, connect: connect, signIn: signIn, signOut: signOut, resetPassword: resetPassword, signedIn: function () { return !!session; },
     syncAll: syncAll, saveProfile: saveProfile, getProfiles: getProfiles, saveCheckin: saveCheckin,
     syncNotes: syncNotes, saveHomeworkAnswers: saveHomeworkAnswers, getHomeworkAnswers: getHomeworkAnswers,
     actionToRow: actionToRow, rowToAction: rowToAction, pageToRow: pageToRow, rowToPage: rowToPage, WHO: WHO, PROFILE: PROFILE };

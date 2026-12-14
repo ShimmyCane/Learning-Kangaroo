@@ -105,7 +105,7 @@
         <form id="lkSignForm" class="lkSignForm" autocomplete="on">
           <label><small>Email</small><br><input type="email" id="lkSignEmail" autocomplete="username" required style="width:100%"></label>
           <label><small>Password</small><br><input type="password" id="lkSignPass" autocomplete="current-password" required style="width:100%"></label>
-          <p><button class="btn mint" type="submit" id="lkSignIn">Sign in</button></p>
+          <p><button class="btn mint" type="submit" id="lkSignIn">Sign in</button> <button class="btn quiet" type="button" id="lkReset">Forgot password</button></p>
         </form>
         <p><button class="btn" type="button" id="lkSignOut" hidden>Sign out</button></p>
         <p><small id="lkSignMsg" role="status"></small></p>
@@ -136,9 +136,24 @@
         document.getElementById("lkSignPass").value = "";
         if (msg) msg.textContent = "Signed in and checked: the database answered and your notes are saved there.";
       } catch (err) {
-        if (msg) msg.textContent = "Could not sign in or reach the database: " + err.message + ". Check the email and password, then try again.";
+        const m = String(err.message || "");
+        if (/invalid login/i.test(m)) { if (msg) msg.textContent = "That email or password is not right. Check both. If you have forgotten the password, press Forgot password."; }
+        else if (/no database settings/i.test(m)) { if (msg) msg.textContent = "This page has no database settings, so it cannot sign in. Try the home page, or ask for the page to be updated."; }
+        else if (/fetch|network|timed out|could not load/i.test(m)) { if (msg) msg.textContent = "Could not reach the database. Check the connection and try again."; }
+        else { if (msg) msg.textContent = "Could not sign in: " + m + "."; }
       }
       showState();
+    });
+    const resetBtn = document.getElementById("lkReset");
+    if (resetBtn) resetBtn.addEventListener("click", async () => {
+      const email = document.getElementById("lkSignEmail").value.trim();
+      if (!email) { if (msg) msg.textContent = "Type the email first, then press Forgot password."; return; }
+      try {
+        await root.LKFamily.resetPassword(email);
+        if (msg) msg.textContent = "If that email has a login, a reset link is on its way. Check the inbox and spam.";
+      } catch (err) {
+        if (msg) msg.textContent = "Could not send the reset link right now. Try again later.";
+      }
     });
     if (outBtn) outBtn.addEventListener("click", async () => {
       try { await root.LKFamily.signOut(); if (msg) msg.textContent = "Signed out. Notes stay on this device."; }
