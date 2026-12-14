@@ -34,5 +34,16 @@ for (let n = 1; n <= 10; n++) {
   build('addition', 'buildAddSheet', n);
   build('make-tens', 'buildTensSheet', n);
 }
+// Pattern lessons: on at least half the sheets, with an integer answer for the grown-up.
+{
+  let on = 0;
+  for (let n = 1; n <= 60; n++) {
+    const pat = drills.buildPatternBlock(n);
+    if (!pat) continue;
+    on++;
+    if (!Number.isInteger(pat.answer)) problems.push(`pattern on sheet ${n} has no whole-number answer`);
+  }
+  if (on / 60 < 0.5) problems.push(`patterns on ${on} of 60 sheets (need at least half)`);
+}
 if (problems.length) { console.log('❌ ' + problems.length + ' problem(s):'); problems.forEach(p => console.log('  ' + p)); process.exit(1); }
 console.log(`✅ templates build cleanly: ${T.rules.length} rules, ${T.templates.length} templates, 40 sheets built`);

@@ -32,6 +32,26 @@
   <h1 class="title"><a href="./index.html">Learning Kangaroo</a> <small id="sub">…</small></h1>
 </header>
 <main class="wrap">
+  <!-- Digital only: a time limit for the child on screen. Never printed (the class noprint hides it on paper). -->
+  <div class="row noprint" id="timerRow" style="margin-bottom:12px">
+    <button class="btn" id="timerBtn" type="button">⏱ Start a 10-minute timer</button>
+    <span id="timerTxt" aria-live="polite"></span>
+  </div>
+  <script>
+  (function () {
+    var LIMIT_MIN = 10, left = 0, timer = null;
+    var btn = document.getElementById('timerBtn'), txt = document.getElementById('timerTxt');
+    function show() { var m = Math.floor(left / 60), s = left % 60; txt.textContent = 'Time left ' + m + ':' + (s < 10 ? '0' : '') + s; }
+    btn.addEventListener('click', function () {
+      if (timer) { clearInterval(timer); timer = null; btn.textContent = '⏱ Start a ' + LIMIT_MIN + '-minute timer'; txt.textContent = ''; return; }
+      left = LIMIT_MIN * 60; show(); btn.textContent = '⏱ Stop the timer';
+      timer = setInterval(function () {
+        left -= 1; show();
+        if (left <= 0) { clearInterval(timer); timer = null; txt.textContent = 'Time is up. Finish the question you are on.'; btn.textContent = '⏱ Start a ' + LIMIT_MIN + '-minute timer'; }
+      }, 1000);
+    });
+  })();
+  </script>
   <div class="row noprint" style="margin-bottom:12px">
     <a class="btn" id="prev">◀</a>
     <button class="btn go" id="print" type="button">🖨️ Print (two-sided)</button>
