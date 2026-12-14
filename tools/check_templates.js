@@ -1,7 +1,7 @@
 // Checks the templates against the sheet builders, sheet by sheet.
 // 1. Every rule in data/templates.js parses, and each id is unique.
 // 2. No template uses a rule listed under "cannot" for that sheet.
-// 3. The builders (js/drills.js) build every sheet of the multi-step, subtraction and addition templates with no
+// 3. The builders (js/drills.js) build every sheet of the multi-step, subtraction, addition and make-tens kinds with no
 //    build checks. The builders read their hidden rules from the data, so a rule that cannot be met shows up here.
 // Run: node tools/check_templates.js
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -32,6 +32,7 @@ for (let n = 1; n <= 10; n++) {
   build('multi-step', 'buildMultiSheet', n);
   build('subtraction', 'buildSubSheet', n);
   build('addition', 'buildAddSheet', n);
+  build('make-tens', 'buildTensSheet', n);
 }
 if (problems.length) { console.log('❌ ' + problems.length + ' problem(s):'); problems.forEach(p => console.log('  ' + p)); process.exit(1); }
-console.log(`✅ templates build cleanly: ${T.rules.length} rules, ${T.templates.length} templates, 30 sheets built`);
+console.log(`✅ templates build cleanly: ${T.rules.length} rules, ${T.templates.length} templates, 40 sheets built`);

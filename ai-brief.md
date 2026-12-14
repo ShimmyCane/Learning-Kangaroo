@@ -22,6 +22,7 @@ Four doors on the home page: **create** worksheets, **templates** and rules, **r
 
 - `node tools/check_sheets.js`: every sheet, the answer letters, the fingerprints. `--update` only for an intended change to a printed sheet.
 - `node tools/check_templates.js`: the templates build cleanly.
+- `node tools/check_pages.js`: every page's script and style paths exist, and the database settings load before the sync.
 - `node tools/check_giveaways.js`: a person reads each warning (numeric answers printed in their own question).
 
 ## Where things live
@@ -33,6 +34,11 @@ Four doors on the home page: **create** worksheets, **templates** and rules, **r
 - Notes from the Settings panel go to `lkg_notes` (status open, done or archived). Read them before building: they are the family's current requests. Mark a note done only once its work is committed.
 - Sheet kinds for the sheet maker (`create/sheet-maker.html`): Addition, Multi-step, Subtraction, and Make tens (cards, `buildTensSheet` in `js/drills.js`). Sheets are built on screen from a number, not stored as files.
 - Archive: `archive/v1-2026-12-13/` (the previous site, read-only).
+
+## Guards and skills
+
+- Hook (`.claude/settings.json`, script `tools/hook_check.js`): after each edit it runs the checks that cover that file, and sends a failure back to the session.
+- Skills in `.claude/skills/`: `ship-change` (checks, version, commit, draft PR, merge on request), `family-notes` (read the database notes, build, mark done after commit), `add-worksheet-kind` (the steps for a new kind).
 
 ## Git and PRs
 
