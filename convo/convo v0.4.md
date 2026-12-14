@@ -33,3 +33,12 @@ No child's name is written in the repo.
 - **Hints:** no hint. The child sees the question only. The answer is kept for the grown-up in the data (`buildPatternBlock` in `js/drills.js`).
 - **Kind of pattern:** fun, obvious or obscure. Seven patterns in the bank so far; each has a kind.
 - **Which subject first:** not decided. Framework only: the actual worksheet depends on whether it reviews old work or adds new work. Review sheets are not given pattern boxes yet.
+
+## Points and credits (older track's printed sets)
+
+- **Basic questions:** 1 point each, the basics for a set capped at 10 points.
+- **Challenge questions:** 5 points each, no cap.
+- **Bonus questions:** none on these older sets (the older sets do not have the bonus questions).
+- **Credits:** 1 for every 50 points, counted across all the sets entered.
+
+Status: the form is built on the older track's Planner section (version 2.0.14, not merged). Entries are kept on the device only. You said it does not need implementing: decide whether to keep it, park it, or remove it. Open questions: does "one point per basic right" match what you meant, should credits count across all sets or per set, and should the points be saved to the database?
