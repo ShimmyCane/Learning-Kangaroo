@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/look.css">
+<title>Templates and rules · Learning Kangaroo</title>
+<style>
+  table.rules { width:100%; border-collapse: collapse; font-size: 15px; }
+  table.rules th, table.rules td { text-align:left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.rules th { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  select, input[type=text] { font: 15px system-ui; border:1px solid var(--line); border-radius:12px; padding:7px 10px; background:#fff; color: var(--ink); width: 100%; }
+  .sample { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .warn { border:1px dashed var(--warm); background: #fff6f0; border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr 2fr auto; gap:8px; align-items:end; }
+  @media (max-width: 680px) { .grid2 { grid-template-columns: 1fr; } }
+  .bad { color:#c0584a; font-weight:600; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><div><a href="../index.html" style="text-decoration:none"><h1>Learning Kangaroo</h1></a><p class="lead">Set how a sheet is made: the number range, the mix, the hidden rule.</p></div></header>
+  <nav class="doors-nav">
+    <a href="../index.html">Home</a>
+    <a href="../create/">1 Create</a>
+    <a href="./" class="on">2 Templates</a>
+    <a href="../review/">3 Review</a>
+    <a href="../past/">4 Past</a>
+    <a href="../library/">Library</a>
+    <a href="../research/">Research</a>
+  </nav>
+
+  <h2>Hidden rules, sheet by sheet</h2>
+  <p class="muted">Each sheet has one hidden rule: every answer on it follows the rule, and the child is asked to find it. The examples are real answers from 1 to 99 that follow the rule.</p>
+  <div id="tpls"></div>
+
+  <h2>Rules</h2>
+  <div class="panel">
+    <table class="rules" id="rules"></table>
+    <div class="grid2" style="margin-top:14px">
+      <label>Id<input type="text" id="newId" placeholder="ends-in-2"></label>
+      <label>Name<input type="text" id="newLabel" placeholder="every answer ends in 2"></label>
+      <label>Test (on v, the answer)<input type="text" id="newTest" placeholder="v % 10 === 2"></label>
+      <button class="btn" id="addRule" type="button">Add rule</button>
+    </div>
+    <p id="addMsg" class="muted"></p>
+  </div>
+
+  <h2>Save</h2>
+  <div class="panel">
+    <p>Changes stay on this page until you reload. Download the file to keep them.</p>
+    <div class="links"><button class="btn quiet" id="approveAll" type="button">Approve all templates</button> <button class="btn ok" id="download" type="button">Download templates.js</button> <small id="reviewMsg" class="muted"></small></div>
+    <div class="warn"><b>How it is used.</b> The sheets follow these rules the next time they are made. Some rule choices cannot make a sheet, and the page says so next to the rule.</div>
+  </div>
+</main>
+<script src="../data/templates.js"></script>
+<script>
+(function () {
+  const T = JSON.parse(JSON.stringify(window.LK_TEMPLATES));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fnOf = r => { try { return new Function("v", "return (" + r.test + ");"); } catch (e) { return null; } };
+  const ruleById = id => T.rules.find(r => r.id === id);
+  const samples = r => { const f = fnOf(r); if (!f) return "does not parse"; const out = []; for (let v = 1; v <= 99 && out.length < 6; v++) if (f(v)) out.push(v); return out.join(", ") || "none"; };
+
+  const blocked = (tid, sheet, rid) => { const c = (window.LK_TEMPLATES.cannot || []).find(x => x.template === tid && x.sheet === sheet && x.rule === rid); return c ? `<div class="bad">Cannot be built: ${esc(c.why)}</div>` : ""; };
+  // Notes go to the same notes list as the settings panel, marked with the template they belong to.
+  const notesFor = tid => (window.LKSettings ? LKSettings.load() : []).filter(n => n.page && n.page.endsWith("· " + tid));
+  function addNote(tid, text) {
+    const t = T.templates.find(x => x.id === tid); const now = new Date().toISOString();
+    const notes = LKSettings.load();
+    notes.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), text, page: "templates/index.html · " + tid, version: (window.LK_VERSIONS || [{ version: "" }])[0].version, date: now.slice(0, 10), status: "open", updated_at: now });
+    LKSettings.save(notes); return t;
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("button[data-addnote]"); if (!b) return;
+    const ta = document.querySelector("textarea[data-note=\"" + b.dataset.addnote + "\"]"); const text = ta.value.trim(); if (!text) return;
+    addNote(b.dataset.addnote, text); renderTemplates();
+  });
+  document.addEventListener("change", e => {
+    const c = e.target; if (!c.matches || !c.matches("input[data-review]")) return;
+    T.templates.find(x => x.id === c.dataset.review).reviewed = c.checked;
+    const left = T.templates.filter(x => !x.reviewed).length;
+    document.getElementById("reviewMsg").textContent = left ? left + " not reviewed yet." : "All templates reviewed. Download to keep it.";
+  });
+  function renderTemplates() {
+    const box = document.getElementById("tpls"); box.innerHTML = "";
+    T.templates.forEach(t => {
+      const sec = document.createElement("div"); sec.className = "panel";
+      const mine = notesFor(t.id);
+      let html = `<h3>${esc(t.name)}</h3>` +
+        `<label class="review"><input type="checkbox" data-review="${esc(t.id)}"${t.reviewed ? " checked" : ""}> Reviewed and solid</label>` +
+        `<p class="muted">${esc(t.numbers)}</p>`;
+      if (t.note) html += `<p class="muted">${esc(t.note)}</p>`;
+      if (t.hidden_rules) {
+        html += `<table class="rules"><tr><th>Sheet</th><th>Hidden rule</th><th>Answers that follow it</th></tr>`;
+        t.hidden_rules.forEach((rid, i) => {
+          const opts = T.rules.map(r => `<option value="${esc(r.id)}"${r.id === rid ? " selected" : ""}>${esc(r.label)}</option>`).join("");
+          const r = ruleById(rid);
+          html += `<tr><td>${i + 1}</td><td><select data-t="${esc(t.id)}" data-i="${i}">${opts}</select></td>` +
+                  `<td class="sample">${r ? esc(samples(r)) : '<span class="bad">unknown rule</span>'}${blocked(t.id, i + 1, rid)}</td></tr>`;
+        });
+        html += `</table>`;
+      } else {
+        html += `<p class="muted">No hidden rule for this template.</p>`;
+      }
+      html += `<div class="notes"><h4>Notes on ${esc(t.name)}</h4>` +
+        `<textarea rows="2" data-note="${esc(t.id)}" aria-label="Note on ${esc(t.name)}" placeholder="What to change in this template?"></textarea>` +
+        `<button class="btn quiet" type="button" data-addnote="${esc(t.id)}">Add note</button>` +
+        `<ul class="plain">${mine.length ? mine.map(n => `<li><small>${esc(n.date)} · ${esc(n.status)}</small> ${esc(n.text)}</li>`).join("") : "<li><small>No notes yet.</small></li>"}</ul></div>`;
+      sec.innerHTML = html; box.appendChild(sec);
+    });
+    box.querySelectorAll("select").forEach(s => s.addEventListener("change", () => {
+      const t = T.templates.find(x => x.id === s.dataset.t);
+      t.hidden_rules[+s.dataset.i] = s.value; renderTemplates();
+    }));
+  }
+
+  function renderRules() {
+    const tb = document.getElementById("rules");
+    tb.innerHTML = `<tr><th>Id</th><th>Name</th><th>Test</th><th>Examples</th></tr>` + T.rules.map(r => {
+      const ok = !!fnOf(r);
+      return `<tr><td>${esc(r.id)}</td><td>${esc(r.label)}</td><td><code>${esc(r.test)}</code></td>` +
+             `<td class="${ok ? "sample" : "bad"}">${ok ? esc(samples(r)) : "does not parse"}</td></tr>`;
+    }).join("");
+  }
+
+  document.getElementById("addRule").addEventListener("click", () => {
+    const id = document.getElementById("newId").value.trim(), label = document.getElementById("newLabel").value.trim(), test = document.getElementById("newTest").value.trim();
+    const msg = document.getElementById("addMsg");
+    if (!id || !label || !test) { msg.textContent = "Fill in all three fields."; return; }
+    if (ruleById(id)) { msg.textContent = "That id is already used. Ids are never reused."; return; }
+    const r = { id, label, test };
+    if (!fnOf(r)) { msg.textContent = "The test does not parse as JavaScript on v."; return; }
+    T.rules.push(r); msg.textContent = "Added. Download to keep it.";
+    renderRules(); renderTemplates();
+  });
+
+  document.getElementById("approveAll").addEventListener("click", () => { T.templates.forEach(t => { t.reviewed = true; }); document.getElementById("reviewMsg").textContent = "All templates reviewed. Download to keep it."; renderTemplates(); });
+  document.getElementById("download").addEventListener("click", () => {
+    const text = "// Templates: the rules each sheet family follows, as data. The generators in js/drills.js use the same\n" +
+      "// rules; tools/check_templates.js fails if this file and the code disagree.\n" +
+      "window.LK_TEMPLATES = " + JSON.stringify(T, null, 2) + ";\n";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/javascript" }));
+    a.download = "templates.js"; a.click();
+  });
+
+  renderTemplates(); renderRules();
+})();
+</script>
+<script src="../data/versions.js"></script>
+<script src="../js/family-sync.js"></script>
+<script src="../js/settings.js"></script>
+<script>LKSettings.mount();</script>
+</body>
+</html>

@@ -29,17 +29,17 @@
 ## Round 3 (2026-11-10)
 
 - [x] Earlier sheets archived (retired, reached from ⚙️ Settings → Archive)
-- [x] 18 new sheets in: Joey J7–J15 (kindergarten), Roo R7–R15 (grade 2)
+- [x] 18 new sheets in: Joey J7–J15 (level A), Roo R7–R15 (level B)
 - [ ] Fix the flagged questions (see the PR description)
-- [ ] Print one K and one grade 2 sheet, try them, mark the results
+- [ ] Print one K and one level B sheet, try them, mark the results
 
 ## Round 2 (2026-11-10)
 
-- [x] Old J1–J3 / R1–R3 moved to level `tk` (TK and younger), reached from ⚙️ Settings
-- [x] New sheets: Joey at kindergarten (J4–J6), Roo at grade 2 (R4–R6)
+- [x] Old J1–J3 / R1–R3 moved to level `tk` (Starter (level 0)), reached from ⚙️ Settings
+- [x] New sheets: Joey at level A (J4–J6), Roo at level B (R4–R6)
 - [x] Research notes in `research/math-kangaroo-levels.md` (past papers were not reachable: network blocked)
 - [ ] Allow mathkangaroo.org and kaplandm.github.io, then read 2–3 real Levels 1–2 papers for approach (no copying)
-- [ ] Print one K and one grade 2 sheet, try them, mark the results
+- [ ] Print one K and one level B sheet, try them, mark the results
 
 ## Now
 

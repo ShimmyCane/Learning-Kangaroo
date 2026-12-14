@@ -1,0 +1,37 @@
+// Checks the templates against the sheet builders, sheet by sheet.
+// 1. Every rule in data/templates.js parses, and each id is unique.
+// 2. No template uses a rule listed under "cannot" for that sheet.
+// 3. The builders (js/drills.js) build every sheet of the multi-step, subtraction and addition templates with no
+//    build checks. The builders read their hidden rules from the data, so a rule that cannot be met shows up here.
+// Run: node tools/check_templates.js
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const root = path.join(__dirname, '..');
+const ctx = { window: {} };
+vm.runInNewContext(fs.readFileSync(path.join(root, 'data', 'templates.js'), 'utf8'), ctx);
+const T = ctx.window.LK_TEMPLATES;
+const drills = require(path.join(root, 'js', 'drills.js'));
+const problems = [];
+
+const ids = new Set();
+for (const r of T.rules) {
+  if (ids.has(r.id)) problems.push(`duplicate rule id ${r.id}`);
+  ids.add(r.id);
+  try { new Function('v', 'return (' + r.test + ');'); } catch (e) { problems.push(`rule ${r.id} does not parse`); }
+}
+for (const t of T.templates) {
+  (t.hidden_rules || []).forEach((rid, i) => {
+    if (!ids.has(rid)) problems.push(`${t.id} sheet ${i + 1}: unknown rule ${rid}`);
+    for (const c of T.cannot || []) if (c.template === t.id && c.sheet === i + 1 && c.rule === rid) problems.push(`${t.id} sheet ${i + 1}: ${rid} cannot be built (${c.why})`);
+  });
+}
+const build = (name, fn, n) => {
+  const out = drills[fn](n, { extras: true });
+  if (out.checks && out.checks.length) problems.push(`${name} sheet ${n}: build checks failed: ${out.checks.slice(0, 3).join('; ')}`);
+};
+for (let n = 1; n <= 10; n++) {
+  build('multi-step', 'buildMultiSheet', n);
+  build('subtraction', 'buildSubSheet', n);
+  build('addition', 'buildAddSheet', n);
+}
+if (problems.length) { console.log('❌ ' + problems.length + ' problem(s):'); problems.forEach(p => console.log('  ' + p)); process.exit(1); }
+console.log(`✅ templates build cleanly: ${T.rules.length} rules, ${T.templates.length} templates, 30 sheets built`);

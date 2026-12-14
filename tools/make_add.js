@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Learning Kangaroo: bake the ten addition worksheets into printable PDFs in drills/.
    Sheets 1–3: two-digit sums with no carrying. Sheets 4–10: two-digit sums, half carrying.
-   The back has 3- and 4-digit sums and a challenge of four-step problems. No answer key.
+   The back has 3- and 4-digit sums. No answer key.
    Usage: node tools/make_add.js  (writes addition-01.pdf … addition-10.pdf) */
 const fs = require('fs');
 const path = require('path');

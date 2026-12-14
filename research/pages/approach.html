@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Kangaroo · How we learn maths</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/app.css">
+<style>
+  /* Three colours (ink, paper, one accent per section) and two type voices (handwriting for headings, plain sans for reading). */
+  .ap { max-width: 980px; margin: 0 auto; padding: 0 6px 48px; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .ap h2 { font: 32px/1.1 var(--hand); margin: 0 0 6px; }
+  .ap h3 { font: 22px/1.2 var(--hand); margin: 0 0 4px; }
+  .sec { background: #fff; border: var(--line); border-radius: 22px 22px 22px 8px; box-shadow: var(--pop); padding: 18px 20px; margin: 22px 0; }
+  .sec .lead { margin: 0 0 12px; max-width: 760px; }
+  .a1 { border-top: 12px solid #7cc4ff; } .a2 { border-top: 12px solid #3fae84; } .a3 { border-top: 12px solid #f2c94c; }
+  .a4 { border-top: 12px solid #b39ddb; } .a5 { border-top: 12px solid #ff9e8a; }
+  .toggle { display: inline-flex; border: var(--line); border-radius: 999px; overflow: hidden; box-shadow: var(--pop); background: #fff; }
+  .toggle button { font: 700 16px var(--ui); border: 0; background: none; padding: 8px 18px; cursor: pointer; color: var(--ink); min-height: 44px; }
+  .toggle button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .toggle button:focus-visible, .btn:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
+  .motto { font: 30px/1.25 var(--hand); text-align: center; margin: 10px auto 4px; max-width: 820px; }
+  svg text { font-family: "Playpen Sans", system-ui, sans-serif; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .card { border: 2px solid var(--ink); border-radius: 16px; padding: 12px 14px; background: var(--paper); }
+  .card b { display: block; font-size: 17px; margin-bottom: 4px; }
+  .card .check { margin-top: 6px; font-size: 15px; }
+  .card .check::before { content: "Check: "; font-weight: 700; }
+  table.map { border-collapse: collapse; width: 100%; font-size: 15px; }
+  table.map th, table.map td { border: 2px solid var(--ink); padding: 8px; text-align: center; }
+  table.map th { background: var(--paper); font-weight: 700; }
+  table.map td.k { text-align: left; font-weight: 700; }
+  .legend { font-size: 15px; margin-top: 8px; }
+  .qs { columns: 2 280px; column-gap: 26px; padding-left: 20px; }
+  .qs li { break-inside: avoid; margin: 0 0 8px; }
+  .note-ill { font-size: 13px; opacity: .75; margin-top: 4px; }
+  body.student [data-view="teacher"], body.teacher [data-view="student"] { display: none !important; }
+  @media print {
+    @page { size: letter portrait; margin: .45in; }
+    body { background: #fff; }
+    header.top, .noprint { display: none !important; }
+    .sec { box-shadow: none; break-inside: avoid; margin: 10px 0; padding: 10px 14px; }
+    .ap { font-size: 13px; }
+    .ap h2 { font-size: 22px; }
+    .motto { font-size: 22px; }
+    body.student main.ap { zoom: .86; }
+    body.student .sec svg { max-height: 1.2in; }
+    body.student .motto { font-size: 18px; margin: 0 auto; }
+    body.student .sec { margin: 6px 0; padding: 6px 12px; }
+    body.student .sec .lead { margin-bottom: 4px; }
+    body.student .grid3 { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    body.student .card { padding: 5px 8px; }
+    body.student .note-ill { display: none; }
+    body.student .qs { columns: 2; margin: 0; }
+    body.student .qs li { margin-bottom: 2px; }
+  }
+</style>
+</head>
+<body class="teacher">
+<header class="top">
+  <a class="btn" href="../../index.html">← Home</a>
+  <a class="btn" href="../../past/chest.html">🧰 Skill chest</a>
+  <a class="btn" href="../../review/plan.html">⚙️ Settings and planning</a>
+  <h1 class="title">How we learn maths <small>The approach, in pictures. For teachers, parents and students.</small></h1>
+</header>
+<main class="ap">
+  <div class="noprint" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0 4px">
+    <div class="toggle" role="group" aria-label="Who is reading">
+      <button type="button" id="tTeacher" aria-pressed="true">For teachers and parents</button>
+      <button type="button" id="tStudent" aria-pressed="false">For students</button>
+    </div>
+    <button class="btn" type="button" id="printBtn">🖨️ Print this view</button>
+    <span style="font-size:15px">The student view prints as a one-page poster.</span>
+  </div>
+
+  <p class="motto">Practise it until it disappears. Draw it until it makes sense. Turn it into an equation until you can check the machine.</p>
+
+  <!-- 1. The three moves -->
+  <section class="sec a1">
+    <h2 data-view="teacher">Three moves for every skill</h2>
+    <h2 data-view="student">Three moves for every new skill</h2>
+    <p class="lead" data-view="teacher">Fluency frees attention, pictures keep the meaning, and formulating keeps the person in charge. All three are needed; none replaces the others.</p>
+    <p class="lead" data-view="student">Every skill you learn goes through these three moves. Each one makes the next one easier.</p>
+    <div id="moves"></div>
+  </section>
+
+  <!-- 2. The cycle -->
+  <section class="sec a2">
+    <h2>The cycle of one skill</h2>
+    <p class="lead" data-view="teacher">Picture first, so the procedure means something. Then practice, so it costs nothing. Then spaced review, so it stays. Then use it inside real problems, which sends you back to the picture when it breaks.</p>
+    <p class="lead" data-view="student">See it, practise it, come back to it, use it. If it goes wrong, go back to the picture.</p>
+    <div id="cycle"></div>
+  </section>
+
+  <!-- 3. Spacing -->
+  <section class="sec a3">
+    <h2>Why reviews are spaced out</h2>
+    <p class="lead" data-view="teacher">Each review comes later than the last: 3, 7, 14, 30 and 60 days. Memory fades a little between them, and pulling it back is what makes it last (Bjork's "desirable difficulty"). A review that feels slightly hard is working.</p>
+    <p class="lead" data-view="student">You forget a little between reviews, and that is good: remembering it again makes it stick for longer each time.</p>
+    <div id="curve"></div>
+    <p class="note-ill">Illustration of the idea, not measured data. The review days are the ones the planner uses.</p>
+  </section>
+
+  <!-- 4. The path -->
+  <section class="sec a4" data-view="teacher">
+    <h2>The path: five steps, five strands</h2>
+    <p class="lead">Our own order, not a grade standard. Patterns, symbols and shapes start early and run beside arithmetic. Every step has word problems that turn into equations.</p>
+    <div id="map"></div>
+    <p class="legend" id="legend">● built · ◐ partly built · ○ to build. The full plan is in <code>schedule/curriculum.md</code>.</p>
+  </section>
+
+  <!-- 5. Watch for / good habits -->
+  <section class="sec a5">
+    <h2 data-view="teacher">Watch for: the counterpoints</h2>
+    <h2 data-view="student">Good habits</h2>
+    <p class="lead" data-view="teacher">Every part of the approach has a serious objection. Each card names the risk and the check that keeps it honest. The full argument is in <code>philosophy.md</code>.</p>
+    <p class="lead" data-view="student">Things that help you learn, not just finish.</p>
+    <div class="grid3" id="cards"></div>
+  </section>
+
+  <!-- 6. Questions -->
+  <section class="sec a1">
+    <h2 data-view="teacher">Questions still to answer</h2>
+    <h2 data-view="student">Questions to ask yourself</h2>
+    <ul class="qs" id="questions"></ul>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var INK = '#3b3248';
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+  // 1. Three moves: three circles joined by arrows, each with a word and a line.
+  var MOVES = [
+    { t: 'Practise', teacher: 'until it costs no attention', student: 'until it feels easy', c: '#cfe8ff' },
+    { t: 'Draw', teacher: 'so the steps keep their meaning', student: 'so you can see why it works', c: '#c8f0e0' },
+    { t: 'Formulate', teacher: 'story to equation; check the answer', student: 'turn the story into maths', c: '#ffe58f' }
+  ];
+  function moves(view) {
+    var w = 900, s = '<svg viewBox="0 0 ' + w + ' 230" width="100%" role="img" aria-label="Practise, draw, formulate">';
+    s += '<defs><marker id="ar" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="' + INK + '"/></marker></defs>';
+    MOVES.forEach(function (m, i) {
+      var cx = 150 + i * 300;
+      s += '<circle cx="' + cx + '" cy="95" r="84" fill="' + m.c + '" stroke="' + INK + '" stroke-width="3"/>';
+      s += '<text x="' + cx + '" y="78" text-anchor="middle" font-size="20" fill="' + INK + '">' + (i + 1) + '</text>';
+      s += '<text x="' + cx + '" y="108" text-anchor="middle" font-size="26" fill="' + INK + '">' + m.t + '</text>';
+      s += '<text x="' + cx + '" y="205" text-anchor="middle" font-size="17" fill="' + INK + '">' + esc(m[view]) + '</text>';
+      if (i < 2) s += '<line x1="' + (cx + 90) + '" y1="95" x2="' + (cx + 206) + '" y2="95" stroke="' + INK + '" stroke-width="3" marker-end="url(#ar)"/>';
+    });
+    return s + '</svg>';
+  }
+
+  // 2. Cycle: four stages on a circle, arrows between them.
+  var CYCLE = [
+    { t: 'See it', teacher: 'the picture (skill chest)', student: 'look at the picture' },
+    { t: 'Practise', teacher: 'the sheets, untimed', student: 'do the sheet' },
+    { t: 'Come back', teacher: 'spaced review, 3 to 60 days', student: 'review it later' },
+    { t: 'Use it', teacher: 'inside word problems', student: 'use it in a story' }
+  ];
+  function cycle(view) {
+    var cx = 450, cy = 175, rx = 300, ry = 120, s = '<svg viewBox="0 0 900 360" width="100%" role="img" aria-label="See it, practise, come back, use it">';
+    s += '<defs><marker id="ar2" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="' + INK + '"/></marker></defs>';
+    s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="none" stroke="' + INK + '" stroke-width="2" stroke-dasharray="6 6"/>';
+    CYCLE.forEach(function (c, i) {
+      var a = -Math.PI / 2 + i * Math.PI / 2, x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a);
+      var a2 = a + Math.PI / 4, ax = cx + rx * Math.cos(a2), ay = cy + ry * Math.sin(a2);
+      var tx = -rx * Math.sin(a2), ty = ry * Math.cos(a2), tl = Math.hypot(tx, ty); tx /= tl; ty /= tl;
+      s += '<path d="M ' + (ax - 14 * tx) + ' ' + (ay - 14 * ty) + ' L ' + (ax + 14 * tx) + ' ' + (ay + 14 * ty) + '" stroke="' + INK + '" stroke-width="3" marker-end="url(#ar2)"/>';
+      s += '<rect x="' + (x - 108) + '" y="' + (y - 34) + '" width="216" height="68" rx="16" fill="#c8f0e0" stroke="' + INK + '" stroke-width="3"/>';
+      s += '<text x="' + x + '" y="' + (y - 6) + '" text-anchor="middle" font-size="22" fill="' + INK + '">' + (i + 1) + '. ' + c.t + '</text>';
+      s += '<text x="' + x + '" y="' + (y + 20) + '" text-anchor="middle" font-size="14" fill="' + INK + '">' + esc(c[view]) + '</text>';
+    });
+    s += '<text x="' + cx + '" y="' + (cy + 6) + '" text-anchor="middle" font-size="16" fill="' + INK + '">' + (view === 'teacher' ? 'stuck? back to 1' : 'stuck? look again') + '</text>';
+    return s + '</svg>';
+  }
+
+  // 3. Spacing: an illustrative curve; memory resets at each review and fades more slowly after.
+  var REVIEWS = [3, 7, 14, 30, 60];
+  function curve() {
+    var W = 900, H = 260, L = 60, R = 20, T = 20, B = 50, days = 75;
+    var x = function (d) { return L + (W - L - R) * d / days; }, y = function (p) { return T + (H - T - B) * (1 - p); };
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Memory fades between reviews and lasts longer after each one">';
+    s += '<line x1="' + L + '" y1="' + y(0) + '" x2="' + (W - R) + '" y2="' + y(0) + '" stroke="' + INK + '" stroke-width="2"/>';
+    s += '<line x1="' + L + '" y1="' + y(0) + '" x2="' + L + '" y2="' + T + '" stroke="' + INK + '" stroke-width="2"/>';
+    s += '<text x="' + (L + 8) + '" y="' + (T + 4) + '" font-size="13" fill="' + INK + '">how well you remember</text>';
+    s += '<text x="' + (W - R) + '" y="' + (H - 12) + '" text-anchor="end" font-size="13" fill="' + INK + '">days after learning</text>';
+    var pts = [], last = 0, stab = 2.2, k = 0;
+    for (var d = 0; d <= days; d += 0.25) {
+      if (k < REVIEWS.length && d >= REVIEWS[k]) { last = REVIEWS[k]; stab *= 2.3; k++; }
+      pts.push(x(d).toFixed(1) + ',' + y(Math.exp(-(d - last) / stab)).toFixed(1));
+    }
+    s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + INK + '" stroke-width="3"/>';
+    REVIEWS.forEach(function (r) {
+      s += '<line x1="' + x(r) + '" y1="' + y(0) + '" x2="' + x(r) + '" y2="' + y(1) + '" stroke="#e0a800" stroke-width="2" stroke-dasharray="5 4"/>';
+      s += '<text x="' + x(r) + '" y="' + (y(0) + 18) + '" text-anchor="middle" font-size="14" fill="' + INK + '">day ' + r + '</text>';
+    });
+    return s + '</svg>';
+  }
+
+  // 4. The path map: steps by strands. Mirrors schedule/curriculum.md.
+  var STRANDS = ['Arithmetic', 'Patterns', 'Symbols and letters', 'Shapes and geometry', 'Reading to equations'];
+  var STEPS = [
+    ['1 · Basics', '✓', '○', '○', '○', '◐'],
+    ['2 · Times and shares', '○', '○', '○', '○', '○'],
+    ['3 · Bigger and first geometry', '◐', '○', '○', '○', '○'],
+    ['4 · Algebra and angles', '◐', '○', '○', '○', '○'],
+    ['5 · Trigonometry and combined', '○', '○', '○', '○', '○']
+  ];
+  function mark(c) {
+    var fill = c === '✓' ? INK : 'none', half = c === '◐' ? '<path d="M9 1 A8 8 0 0 1 9 17 Z" fill="' + INK + '"/>' : '';
+    return '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="' + fill + '" stroke="' + INK + '" stroke-width="2"/>' + half + '</svg>';
+  }
+  function map() {
+    var h = '<table class="map"><thead><tr><th>Step</th>' + STRANDS.map(function (s) { return '<th>' + s + '</th>'; }).join('') + '</tr></thead><tbody>';
+    STEPS.forEach(function (r) { h += '<tr><td class="k">' + r[0] + '</td>' + r.slice(1).map(function (c) { return '<td aria-label="' + ({ '✓': 'built', '◐': 'partly built', '○': 'to build' })[c] + '">' + mark(c) + '</td>'; }).join('') + '</tr>'; });
+    return h + '</tbody></table>';
+  }
+
+  // 5. Cards: counterpoints for teachers, habits for students.
+  var TEACHER = [
+    ['Timed drill can build anxiety', 'Keep the sheets untimed. Watch for avoidance, not just errors.'],
+    ['Fluency can hide misunderstanding', 'Ask "why does that work?", not only "what is the answer?"'],
+    ['Letters read as labels ("3a = three apples")', 'Say "the apple stands for a number" every time; move to boxes and letters soon.'],
+    ['Hidden rules are artifacts of the sheet', 'Use the rule to check answers after working them out, never to produce them.'],
+    ['Generated problems are uniform', 'Keep a place for single, hand-chosen problems that need a new idea.'],
+    ['Logging effort can become the goal', 'Show effort as the story behind a skill. Never compare siblings\' logs.'],
+    ['Spacing helps facts more than concepts', 'Mix problem types so the method has to be chosen, not given.'],
+    ['A parent sees the progress they hope for', 'Get a second view: a contest result, an outside test, another adult.'],
+    ['Reading load hides maths ability', 'Judge reading and maths separately when a word problem goes wrong.']
+  ];
+  var STUDENT = [
+    ['Work it out first', 'Then use the sheet\'s secret rule to check your answers.'],
+    ['Stuck is normal', 'Look at the picture again, then try one small step.'],
+    ['Say it out loud', 'If you can explain it, you really know it.'],
+    ['Mistakes are clues', 'Find what went wrong: a borrow, a carry, a line-up.'],
+    ['Draw it', 'A quick sketch in the margin counts as thinking.'],
+    ['Ask "why?"', '"Why does it always work?" is the start of real maths.']
+  ];
+  function cards(view) {
+    var list = view === 'teacher' ? TEACHER : STUDENT;
+    return list.map(function (c) { return '<div class="card"><b>' + esc(c[0]) + '</b>' + (view === 'teacher' ? '<div class="check">' + esc(c[1]) + '</div>' : esc(c[1])) + '</div>'; }).join('');
+  }
+
+  // 6. Questions.
+  var QT = [
+    'How will we know it is working, beyond right and wrong? (Explaining, new problems, catching errors.)',
+    'What does the child want to learn, and where does she get to choose?',
+    'Is the log recording the kind of mistake, or only that there was one?',
+    'Does she explain her reasoning out loud?',
+    'How long should she stay stuck before a hint?',
+    'When does she use a calculator or an AI tool, and how will that change?',
+    'Where does "why does it always work?" (proof) come in?',
+    'Where are space and shape (folding, rotating, building)?',
+    'When is a skill done? What counts as mastery?',
+    'How do two children\'s paths avoid becoming a comparison?',
+    'What is the smallest weekly routine that still works?',
+    'How should another family or teacher adapt the tracker to their child?'
+  ];
+  var QS = [
+    'Can I explain how I got this answer?',
+    'Does my answer make sense? Is it about the right size?',
+    'What did I do differently on the ones I got wrong?',
+    'Can I draw a picture of this sum?',
+    'What is the secret rule on this sheet, and why does it work?',
+    'What would I like to learn next?'
+  ];
+
+  function render(view) {
+    document.body.className = view;
+    el('tTeacher').setAttribute('aria-pressed', view === 'teacher');
+    el('tStudent').setAttribute('aria-pressed', view === 'student');
+    el('moves').innerHTML = moves(view);
+    el('cycle').innerHTML = cycle(view);
+    el('curve').innerHTML = curve();
+    el('map').innerHTML = map();
+    el('legend').innerHTML = mark('✓') + ' built · ' + mark('◐') + ' partly built · ' + mark('○') + ' to build. The full plan is in <code>schedule/curriculum.md</code>.';
+    el('cards').innerHTML = cards(view);
+    el('questions').innerHTML = (view === 'teacher' ? QT : QS).map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('');
+    try { history.replaceState(null, '', '#' + view); } catch (e) {}
+  }
+  el('tTeacher').addEventListener('click', function () { render('teacher'); });
+  el('tStudent').addEventListener('click', function () { render('student'); });
+  el('printBtn').addEventListener('click', function () { window.print(); });
+  render(location.hash === '#student' ? 'student' : 'teacher');
+})();
+</script>
+<script src="../../js/config.js"></script>
+<script src="../../data/versions.js"></script>
+<script src="../../js/family-sync.js"></script>
+<script src="../../js/settings.js"></script>
+<script src="../../js/app.js"></script>
+<script>APP.init();</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 # Learning Kangaroo — Schematic
 
 **Track:** A. Family play. The worksheets are the product; the pages pick, check, print and record results.
-**Status:** Round 2 — 12 worksheets, 48 questions. Joey at kindergarten (J4–J6), Roo at grade 2 (R4–R6). The round 1 sheets (J1–J3, R1–R3, TK and younger) are kept behind ⚙️ Settings (`?level=tk`). Not printed or tried yet.
+**Status:** Round 2 — 12 worksheets, 48 questions. Joey at level A (J4–J6), Roo at level B (R4–R6). The round 1 sheets (J1–J3, R1–R3, Starter (level 0)) are kept behind ⚙️ Settings (`?level=tk`). Not printed or tried yet.
 **Platform:** plain HTML/CSS/JS, no build, GitHub Pages (inside Felix-Maze for now). Letter portrait, black and white, two-sided.
 **Conversation:** `convo/convo v0.1.md`
 
@@ -18,16 +18,16 @@ Practice in the style of the Math Kangaroo contest: a picture, a little story, f
 
 ## Subjects (folders on the home page)
 
-The home page groups worksheets into subject folders, closed at first and remembered per device: **Math**, **English**, **Chinese**, **Japanese**. Inside each, Joey and Roo are open; the older math tracks (Wallaby, Flyer, Boomer) sit inside Math, collapsed. A search box finds a worksheet by title, code or track. Bulk print and the answer key are grouped by subject too.
+The home page groups worksheets into subject folders, closed at first and remembered per device: **Math**, **English**, **Chinese**, **Japanese**. Inside each, Joey and Roo are open; the older math tracks (Level C, Level D, Level E) sit inside Math, collapsed. A search box finds a worksheet by title, code or track. Bulk print and the answer key are grouped by subject too.
 
-| Subject | Joey (younger, kindergarten) | Roo (older, grade 2) | Data file |
+| Subject | Joey (younger, level A) | Roo (older, level B) | Data file |
 |---|---|---|---|
 | Math | J | R | `data/questions.js` |
 | English | EJ1–EJ3: sounds, rhymes, word meanings, simple grammar | ER1–ER3: spelling, grammar, short reading | `data/questions-english.js` |
 | Chinese | CJ1–CJ3: first characters, numbers, greetings | CR1–CR3: radicals, measure words, short reading | `data/questions-chinese.js` |
-| Japanese | JJ, JR, JW, JF, JB, JU (kindergarten to grade 6): hiragana, katakana, kanji words, particles, verb forms, manga sound words, sayings, short readings; ten sheets each | same | `data/questions-japanese.js` |
+| Japanese | JJ, JR, JW, JF, JB, JU (level A to level F): hiragana, katakana, kanji words, particles, verb forms, manga sound words, sayings, short readings; ten sheets each | same | `data/questions-japanese.js` |
 
-**Higher tiers** (English and Chinese): Wallaby (grade 3), Flyer (grade 4), Boomer (grade 5), Euro (grade 6), ten worksheets each, easiest question first and a reading or logic question last. Chinese prompts mix English and Chinese; pinyin is given at Wallaby and Flyer and mostly dropped at Boomer and Euro, where poems, idioms and joining words appear.
+**Higher tiers** (English and Chinese): level C, level D, level E, level F, ten worksheets each, easiest question first and a reading or logic question last. Chinese prompts mix English and Chinese; pinyin is given at Level C and Level D and mostly dropped at Level E and Level F, where poems, idioms and joining words appear.
 
 Chinese is **simplified characters with pinyin**. The language sheets use the same format (one picture or passage, five choices A–E, 3 / 4 / 4 / 5 points). A passage or a list of words goes in the `bigtext` picture. Subject and track come from `LKG.TRACKS` and `LKG.trackOf(sheet)` in `js/kangaroo.js`.
 

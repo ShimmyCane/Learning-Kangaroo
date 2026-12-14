@@ -5,6 +5,8 @@
 (function (root) {
   "use strict";
   const C = root.APP_CONFIG || {};
+  // The site's root folder, whatever folder this page is in: js/app.js sits one level below it.
+  const SITE = (document.currentScript && document.currentScript.src) ? new URL("../", document.currentScript.src).href : "";
   const KEY = (C.prefix || "app") + ".reviews";
 
   // ---------- errors: opt-in panel at the bottom ----------
@@ -83,7 +85,7 @@
     const toSend = [];
     for (const r of remote) {
       const l = merged.get(keyOf(r));
-      if (!l || (l.synced && r.updated_at > l.updated_at)) merged.set(keyOf(r), Object.assign(pick(r), { synced: true }));
+      if (!l || (r.updated_at || "") > (l.updated_at || "")) merged.set(keyOf(r), Object.assign(pick(r), { synced: true }));
       else if (!l.synced) toSend.push(l);
     }
     const remoteKeys = new Set(remote.map(keyOf));
@@ -127,7 +129,6 @@
 
   // ---------- ⚙️ drawer ----------
   function init(extra = "") {
-    const here = location.pathname.split("/").pop() || "index.html";
     const links = C.links || [];
     document.body.insertAdjacentHTML("beforeend", `
       <button class="gear noprint" id="gear" aria-label="Settings">⚙️</button>
@@ -135,7 +136,8 @@
         <h2>Settings</h2>
         <div id="drawerExtra">${extra}</div>
         <h3>Pages</h3>
-        <ul>${links.filter(([h]) => h !== here).map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join("")}</ul>
+        <ul>${links.filter(([h]) => new URL(SITE + h, location.href).pathname !== location.pathname).map(([h, t]) => `<li><a href="${SITE + h}">${t}</a></li>`).join("")}</ul>
+        ${window.LKSettings ? window.LKSettings.html("") : ""}
         <h3>Database</h3>
         <p><small id="syncMsg">${esc(sync.message)}</small></p>
         <form id="signForm" class="row" hidden>
@@ -154,6 +156,7 @@
       <pre class="errors noprint" id="errors" hidden></pre>`);
     const top = document.querySelector(".top");
     if (top && !document.getElementById("pill")) top.insertAdjacentHTML("beforeend", `<span class="chip noprint" id="pill">💾 this device</span>`);
+    if (window.LKSettings) window.LKSettings.wire(document.getElementById("drawer"));
     const drawer = document.getElementById("drawer"), form = document.getElementById("signForm");
     const refreshForm = () => { form.hidden = !!sync.session || !ok(); document.getElementById("signOut").hidden = !sync.session; };
     document.getElementById("gear").addEventListener("click", () => { drawer.hidden = !drawer.hidden; if (!drawer.hidden) refreshForm(); });

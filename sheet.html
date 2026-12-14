@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-bold.css">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="./css/app.css">
 <title>Learning Kangaroo Worksheet</title>
 <style>
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -17,18 +17,30 @@
   .panel h3 { font: 24px var(--hand); margin: 0 0 6px; }
   .reasons { display: flex; flex-wrap: wrap; gap: 8px; }
   .reasons .btn[data-reason="good"] { background: var(--mint); border-color: var(--mint-dark); }
+  /* Answers on the worksheet: the choice boxes are tappable; the tints show on screen only, never on paper. */
+  rect.tap { cursor: pointer; }
+  rect.tap.on { fill: #ffe58f; }
+  rect.tap.ok { fill: #c8f0e0; }
+  rect.tap.no { fill: #ffd6cf; }
+  @media print { rect.tap.on, rect.tap.ok, rect.tap.no { fill: none !important; } }
+  .paper { user-select: none; -webkit-user-select: none; }
+  @media print { canvas.ink { display: none !important; } }
 </style>
 </head>
 <body>
 <header class="top">
-  <h1 class="title"><a href="index.html">Learning Kangaroo</a> <small id="sub">…</small></h1>
+  <h1 class="title"><a href="./index.html">Learning Kangaroo</a> <small id="sub">…</small></h1>
 </header>
 <main class="wrap">
   <div class="row noprint" style="margin-bottom:12px">
     <a class="btn" id="prev">◀</a>
     <button class="btn go" id="print" type="button">🖨️ Print (two-sided)</button>
     <a class="btn" id="next">▶</a>
-    <a class="btn mint" id="answers">✅ Answers</a>
+    <button class="btn ok" id="checkOn" type="button">✔ Check my answers</button>
+    <a class="btn mint" id="answers">✅ Answers (for the grown-up)</a>
+    <span id="checkMsg" class="muted"></span>
+    <button class="btn quiet" id="draw" type="button" aria-pressed="false">✏️ Draw</button>
+    <button class="btn quiet" id="clearDraw" type="button">Clear drawing</button>
   </div>
   <div class="two">
     <div><h3>Front</h3><div class="paper" id="p1"></div></div>
@@ -42,16 +54,20 @@
     <div class="row" style="margin-top:8px"><button class="btn" id="unflag" type="button" hidden>✅ It's fine now</button></div>
   </div>
 </main>
-<script src="js/kangaroo.js"></script>
-<script src="data/questions.js"></script>
-<script src="data/questions-english.js"></script>
-<script src="data/questions-chinese.js"></script>
-<script src="data/questions-english-2.js"></script>
-<script src="data/questions-chinese-2.js"></script>
-<script src="data/questions-japanese.js"></script>
-<script src="js/config.js"></script>
-<script src="js/app.js"></script>
-<script src="js/bank.js"></script>
+<script src="./js/kangaroo.js"></script>
+<script src="./data/questions.js"></script>
+<script src="./data/questions-english.js"></script>
+<script src="./data/questions-chinese.js"></script>
+<script src="./data/questions-english-2.js"></script>
+<script src="./data/questions-chinese-2.js"></script>
+<script src="./data/questions-japanese.js"></script>
+<script src="./js/config.js"></script>
+<script src="./data/versions.js"></script>
+<script src="./js/family-sync.js"></script>
+<script src="./js/ink.js"></script>
+<script src="./js/settings.js"></script>
+<script src="./js/app.js"></script>
+<script src="./js/bank.js"></script>
 <script>
   (function () {
     const { esc } = APP;
@@ -62,9 +78,45 @@
     document.getElementById("sub").textContent = "#LK-" + s.code + " · " + BANK.trackName(s) + " · " + s.title;
     document.getElementById("p1").innerHTML = LKG.page(s, 1);
     document.getElementById("p2").innerHTML = LKG.page(s, 2);
-    document.getElementById("prev").href = "sheet.html?code=" + all[(i - 1 + all.length) % all.length].code;
-    document.getElementById("next").href = "sheet.html?code=" + all[(i + 1) % all.length].code;
-    document.getElementById("answers").href = "answers.html" + (s.retired ? "?level=archive" : "") + "#LK-" + s.code;
+    document.getElementById("prev").href = "./sheet.html?code=" + all[(i - 1 + all.length) % all.length].code;
+    document.getElementById("next").href = "./sheet.html?code=" + all[(i + 1) % all.length].code;
+    // Answers on the worksheet: each choice box is tappable. The boxes are the 126 x 78 rectangles the page draws,
+    // five per question, in order A to E. Checking colours the chosen box green (right) or red (wrong), then records the result.
+    const who = BANK.whoOf(s), chosen = {};
+    const boxes = [];
+    [["p1", 1], ["p2", 2]].forEach(([id, n]) => {
+      const svg = document.querySelector("#" + id + " svg"); if (!svg) return;
+      const rects = Array.from(svg.querySelectorAll("rect")).filter(r => r.getAttribute("width") === "126" && r.getAttribute("height") === "78");
+      rects.forEach((r, k) => {
+        const qi = (n - 1) * 2 + Math.floor(k / 5), letter = ["A", "B", "C", "D", "E"][k % 5];
+        r.classList.add("tap"); r.dataset.qi = qi; r.dataset.l = letter; boxes.push(r);
+      });
+    });
+    const boxesOf = qi => boxes.filter(r => +r.dataset.qi === qi);
+    document.querySelector(".two").addEventListener("click", e => {
+      const r = e.target.closest && e.target.closest("rect.tap"); if (!r) return;
+      const qi = +r.dataset.qi; chosen[qi] = r.dataset.l;
+      boxesOf(qi).forEach(x => { x.classList.remove("ok", "no"); x.classList.toggle("on", x === r); });
+    });
+    document.getElementById("checkOn").addEventListener("click", () => {
+      let right = 0, wrong = 0, skipped = 0;
+      s.questions.forEach((q, qi) => {
+        const pick = chosen[qi], mine = boxesOf(qi);
+        let score;
+        mine.forEach(x => x.classList.remove("ok", "no"));
+        if (!pick) { score = null; skipped++; }
+        else if (pick === q.answer) { score = 1; right++; mine.filter(x => x.dataset.l === pick).forEach(x => x.classList.add("ok")); }
+        else { score = 0; wrong++; mine.filter(x => x.dataset.l === pick).forEach(x => x.classList.add("no")); }
+        APP.addReview({ code: q.id, kind: "result", who, score });
+      });
+      document.getElementById("checkMsg").textContent = right + " right · " + wrong + " wrong · " + skipped + " skipped. Saved for this child.";
+    });
+    // Drawing on the sheet: off by default so taps reach the questions. Draw turns it on; strokes are not printed or stored.
+    const inks = [document.getElementById("p1"), document.getElementById("p2")].map(h => LKInk.attach(h));
+    let drawing = false;
+    document.getElementById("draw").addEventListener("click", e => { drawing = !drawing; inks.forEach(i => i.setActive(drawing)); e.currentTarget.setAttribute("aria-pressed", String(drawing)); e.currentTarget.textContent = drawing ? "✓ Done drawing" : "✏️ Draw"; });
+    document.getElementById("clearDraw").addEventListener("click", () => inks.forEach(i => i.clear()));
+    document.getElementById("answers").href = "./past/answers.html" + (s.retired ? "?level=archive" : "") + "#LK-" + s.code;
     document.getElementById("print").addEventListener("click", () => { APP.addReview({ code: s.code, kind: "printed" }); APP.printPages(LKG.pages(s), { duplex: true, flip }); });
     function render() {
       const flag = APP.openFlags().find(f => f.code === s.code);

@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="../css/app.css">
+<title>Learning Kangaroo</title>
+<style>
+  .quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 4px 0 6px; }
+  .quick .btn { width: 100%; }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0 6px; }
+  .tools input { flex: 1 1 240px; font: 700 18px var(--ui); color: var(--ink); background: #fff; border: var(--line); border-radius: 14px; padding: 10px 14px; box-shadow: var(--pop); min-height: 48px; }
+  .folder { margin: 16px 0; background: #fff; border: var(--line); border-radius: 22px 22px 22px 8px; box-shadow: var(--pop); }
+  .folder > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 14px 18px; min-height: 64px; border-radius: inherit; }
+  .folder > summary::-webkit-details-marker { display: none; }
+  .folder > summary .ico { font-size: 38px; line-height: 1; }
+  .folder > summary h2 { font: 34px/1 var(--hand); margin: 0; }
+  .folder > summary .sub { flex: 1 1 220px; font-weight: 600; opacity: .8; }
+  .folder > summary .arrow { margin-left: auto; font-size: 24px; transition: transform .15s; }
+  .folder[open] > summary .arrow { transform: rotate(90deg); }
+  .folder[data-s="math"] > summary { background: var(--sky); }
+  .folder[data-s="english"] > summary { background: var(--mint); }
+  .folder[data-s="chinese"] > summary { background: var(--peach); }
+  .folder[data-s="japanese"] > summary { background: var(--lavender); }
+  .folder[open] > summary { border-bottom: var(--line); border-radius: 19px 19px 0 0; }
+  .folder .inner { padding: 4px 18px 18px; }
+  .track { margin-top: 12px; border-top: 2px dashed #d9cdb0; padding-top: 6px; }
+  .track:first-child { border-top: 0; }
+  .track > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 48px; font: 28px var(--hand); }
+  .track > summary::-webkit-details-marker { display: none; }
+  .track > summary small { font: 600 15px var(--ui); opacity: .75; }
+  .track > summary::before { content: "▸"; font-size: 20px; transition: transform .15s; }
+  .track[open] > summary::before { transform: rotate(90deg); }
+  .cards { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin-top: 8px; }
+  .none { font-weight: 700; padding: 18px; text-align: center; }
+  .setgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 8px 0 4px; }
+  .setgrid .btn { width: 100%; }
+
+  /* Home, after the approved prototype (prototype/home.html). Scoped to .home so the question bank keeps its own styles. */
+  .home { --ink2:#3b3248; --muted:#7a7289; --line2:#e4dccb; --accent:#3fae84; max-width: 760px; margin: 0 auto; }
+  .home .hh h1 { font: 40px/1.1 var(--hand); margin: 4px 0 0; font-weight: 500; }
+  .home .hh p { color: var(--muted); margin: 4px 0 20px; }
+  .home .now { background: var(--ink); color:#fff; border-radius: 18px; padding: 20px 22px; }
+  .home .now .label { font-size: 13px; letter-spacing:.06em; text-transform: uppercase; opacity:.75; }
+  .home .now h2 { font: 26px/1.2 var(--hand); font-weight:500; margin: 6px 0 12px; color:#fff; }
+  .home .now .hrow { display:flex; flex-wrap:wrap; gap:10px; }
+  .home .hb { display:inline-block; text-decoration:none; color: var(--ink2); background:#fff; border-radius: 999px; padding: 9px 16px; font-weight:600; font-size: 15px; }
+  .home .hb.quiet { background: transparent; color:#fff; border: 1.5px solid rgba(255,255,255,.5); }
+  .home h3.lbl { font: 14px/1 system-ui; text-transform: uppercase; letter-spacing:.08em; color: var(--muted); margin: 30px 0 8px; font-weight:600; }
+  .home ol.steps { list-style:none; padding:0; margin:0; border:1px solid var(--line2); border-radius:16px; overflow:hidden; background:#fff; }
+  .home ol.steps li { display:grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items:center; padding: 14px 16px; border-top:1px solid var(--line2); }
+  .home ol.steps li:first-child { border-top:0; }
+  .home .dot { width: 14px; height:14px; border-radius:999px; border:2px solid var(--accent); }
+  .home .dot.part { background: linear-gradient(90deg, var(--accent) 50%, #fff 50%); }
+  .home .dot.todo { border-color: #cfc6b3; }
+  .home .step b { font-weight:600; color: var(--ink2); }
+  .home .step small { display:block; color: var(--muted); font-size: 14px; }
+  .home .go { color: var(--accent); font-weight:600; text-decoration:none; font-size:15px; white-space:nowrap; }
+  .home .go.off { color: #b0a894; }
+  .home .tools { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap:10px; }
+  .home .tools a { display:block; border:1px solid var(--line2); border-radius:14px; padding:14px 16px; text-decoration:none; color:var(--ink2); background:#fff; }
+  .home .tools a b { display:block; font-weight:600; }
+  .home .tools a span { color: var(--muted); font-size:14px; }
+  .home details.box { border:1px solid var(--line2); border-radius:14px; background:#fff; padding: 0 16px; margin-top: 10px; }
+  .home details.box summary { cursor:pointer; padding: 14px 0; font-weight:600; list-style:none; display:flex; justify-content:space-between; gap: 12px; }
+  .home details.box summary::-webkit-details-marker { display:none; }
+  .home details.box summary span { color: var(--muted); font-weight:400; font-size:14px; }
+  .home details.box ul { margin: 0 0 14px; padding-left: 18px; }
+  .home details.box li { margin: 6px 0; }
+  .home .foot { margin-top: 34px; color: var(--muted); font-size: 14px; }
+
+  /* Same graphics as the worksheet maker (maker.html): flat cream paper, thin warm lines,
+     no outlines or offset shadows, Playpen Sans headings, dark pill buttons. */
+  body.flat-home { background: #fffdf6; background-image: none; color: var(--ink2, #3b3248); }
+  .home { max-width: 920px; padding: 22px 18px 60px; }
+  .home .hh h1 { font: 38px/1.1 "Playpen Sans", system-ui, sans-serif; font-weight: 500; }
+  .home .hh p { color: #7a7289; font-size: 16px; margin: 2px 0 18px; }
+  .home h3.lbl { font: 600 14px/1 system-ui; letter-spacing: .08em; color: #7a7289; margin: 24px 0 10px; }
+  .home .now { background: #fff; color: var(--ink2); border: 1px solid #e4dccb; border-radius: 18px; padding: 16px 18px; }
+  .home .now .label { color: #7a7289; opacity: 1; font-size: 14px; }
+  .home .now h2 { color: var(--ink2); font: 24px/1.25 "Playpen Sans", system-ui, sans-serif; font-weight: 500; margin: 4px 0 12px; }
+  .home .hb, .home .hb.quiet { background: #3b3248; color: #fff; border: 0; border-radius: 999px; padding: 9px 16px; font: 600 15px system-ui; }
+  .home .hb.quiet { background: #fff; color: #3b3248; border: 1px solid #e4dccb; }
+  .home ol.steps, .home .tools a, .home details.box { border: 1px solid #e4dccb; border-radius: 18px; box-shadow: none; }
+  .home .dot { border-color: #3fae84; }
+  .home .go { color: #3fae84; }
+  .home .tools a { padding: 12px 14px; }
+  .home .tools a b, .home .step b { font-family: "Playpen Sans", system-ui, sans-serif; font-weight: 500; font-size: 18px; }
+  .home .tools a span { color: #7a7289; }
+  .home .folder { border: 1px solid #e4dccb; border-radius: 18px; box-shadow: none; }
+  .home .folder > summary { background: #fff; border-radius: 18px; }
+  .home .folder[open] > summary { border-bottom: 1px solid #e4dccb; border-radius: 17px 17px 0 0; }
+  .home .folder[data-s] > summary { background: #fff; }
+  .home .folder > summary h2 { font: 24px/1 "Playpen Sans", system-ui, sans-serif; font-weight: 500; }
+  .home .folder > summary .ico { font-size: 28px; }
+  .home .folder > summary .sub { color: #7a7289; font-size: 14px; }
+  .home .chip { background: #fff; border: 1px solid #e4dccb; box-shadow: none; font-weight: 600; font-size: 13px; }
+  .home .chip.sun { background: #f6f2e8; }
+  .home .card { border: 1px solid #e4dccb; border-radius: 14px; box-shadow: none; background: #fff; }
+  .home .track > summary { font: 22px "Playpen Sans", system-ui, sans-serif; }
+  .home .btn { background: #3b3248; color: #fff; border: 0; border-radius: 999px; box-shadow: none; font-weight: 600; }
+  .home .btn.mint { background: #3fae84; }
+  .home .btn.go { background: #3b3248; }
+  .home input { border: 1px solid #e4dccb; border-radius: 12px; box-shadow: none; font-weight: 400; }
+  .home details.box summary { font-weight: 600; }
+  /* Not reviewed yet: greyed out, description and preview hidden, until it is moved to solid in data/library-status.js */
+  .card.locked { filter: grayscale(1); opacity: .5; cursor: not-allowed; box-shadow: none; pointer-events: none; }
+  .card.locked .pick input { pointer-events: auto; width: 20px; height: 20px; vertical-align: middle; }
+  .card .pick { display: block; font-size: 13px; color: var(--ink, #3b3248); margin-bottom: 6px; }
+</style>
+</head>
+<body class="flat-home">
+<main class="wrap home">
+  <header class="hh">
+    <h1>Learning Kangaroo</h1>
+    <p>worksheet maker</p>
+    <p>Worksheets, homework and the record of how it went.</p>
+  </header>
+
+  <section class="now" aria-label="Print now">
+    <div class="label">Print this week</div>
+    <h2>Review, weeks 2 to 9, plus the addition and subtraction packages</h2>
+    <div class="hrow">
+      <a class="hb" href="../drills/package-review.pdf">Print the review package</a>
+      <a class="hb" href="../drills/package-addition.pdf">Addition package</a>
+      <a class="hb" href="../drills/package-subtraction.pdf">Subtraction package</a>
+      <a class="hb quiet" href="../pack.html">Choose others</a>
+    </div>
+  </section>
+
+  <h3 class="lbl">The path</h3>
+  <ol class="steps">
+    <li><span class="dot part" aria-label="partly built"></span><div class="step"><b>1 · Basics</b><small>Addition, subtraction, multi-step. Patterns and boxes next.</small></div><a class="go" href="../create/sheet-maker.html">Open</a></li>
+    <li><span class="dot todo" aria-label="to build"></span><div class="step"><b>2 · Times and shares</b><small>Multiplication, division, growing patterns, one letter.</small></div><span class="go off">to build</span></li>
+    <li><span class="dot part" aria-label="partly built"></span><div class="step"><b>3 · Bigger numbers and shapes</b><small>Three-digit work is on the backs. Rectangles and symmetry next.</small></div><a class="go" href="../create/sheet-maker.html">Open</a></li>
+    <li><span class="dot part" aria-label="partly built"></span><div class="step"><b>4 · Algebra and angles</b><small>Four-digit addition is built. Subtraction and brackets next.</small></div><a class="go" href="../create/sheet-maker.html">Open</a></li>
+    <li><span class="dot todo" aria-label="to build"></span><div class="step"><b>5 · Trigonometry</b><small>After step 4 is solid.</small></div><span class="go off">to build</span></li>
+  </ol>
+
+  <h3 class="lbl">Tools</h3>
+  <div class="tools">
+    <a href="../past/notebook.html"><b>Teaching notebook</b><span>What I did, and whether it helped</span></a>
+    <a href="../past/scrapbook.html"><b>Family scrapbook</b><span>Pages in our own words</span></a>
+    <a href="../past/chest.html"><b>Skill chest</b><span>Each skill, as a picture</span></a>
+    <a href="../research/pages/approach.html"><b>How we learn maths</b><span>The approach, for teachers and students</span></a>
+    <a href="../review/plan.html"><b>Plan and settings</b><span>How to change the plan</span></a>
+  </div>
+
+  <h3 class="lbl">Question bank</h3>
+  <details class="box">
+    <summary>Maths, English, Chinese, Japanese <span>Contest-style sheets with answers</span></summary>
+    <div class="qb">
+    <p><span class="chip sun" id="count">…</span></p>
+  <div class="quick">
+    <a class="btn go" id="packLink" href="../pack.html">🖨️ Print in bulk</a>
+    <a class="btn mint" id="answersLink" href="../past/answers.html">✅ Answers and results</a>
+    <a class="btn" href="../review/plan.html">⚙️ Settings and planning</a>
+  </div>
+  <div class="tools noprint">
+    <input id="find" type="search" placeholder="Find a worksheet" aria-label="Find a worksheet">
+    <button class="btn" id="openAll" type="button">Open all</button>
+    <button class="btn" id="closeAll" type="button">Close all</button>
+  </div>
+  <div class="tools noprint" id="reviewBar">
+    <button class="btn" id="reviewToggle" type="button">Review and approve</button>
+    <button class="btn ok" id="approveBtn" type="button" hidden>Approve selected</button>
+    <button class="btn quiet" id="downloadStatus" type="button" hidden>Download library-status.js</button>
+    <small id="reviewMsg"></small>
+  </div>
+  <p class="note" id="levelNote"></p>
+  <div id="tracks"></div>
+
+    </div>
+    <p class="note"><a href="./roman.html">Roman numerals</a> have their own page.</p>
+  </details>
+
+  <h3 class="lbl">Older drill sets</h3>
+  <details class="box">
+    <summary>Subtraction sets A, B and C, and the maker <span>Printable sets</span></summary>
+    <ul>
+      <li><a href="../drills/subtraction-set-A.pdf">Set A</a> · <a href="../drills/subtraction-set-B.pdf">Set B</a> · <a href="../drills/subtraction-set-C.pdf">Set C</a></li>
+      <li><a href="../create/sheet-maker.html">Drills page and the sheet maker</a></li>
+      <li><a href="../drills/story-arc1.pdf">Story 1</a> · <a href="../drills/story-arc2.pdf">Story 2</a></li>
+    </ul>
+  </details>
+
+  <p class="foot">About the style: Math Kangaroo (Kangourou des Mathématiques) began in France in 1991, inspired by the Australian Mathematics Competition, and is now held in many countries. Its questions use pictures, a little story and five choices. The English and Chinese worksheets borrow that format only. Every question here is our own.</p>
+  <p class="foot">Settings and the family sign-in are in the ⚙️ button on every page.</p>
+</main>
+<script src="../js/kangaroo.js"></script>
+<script src="../data/questions.js"></script>
+<script src="../data/questions-english.js"></script>
+<script src="../data/questions-chinese.js"></script>
+<script src="../data/questions-english-2.js"></script>
+<script src="../data/questions-chinese-2.js"></script>
+<script src="../data/questions-japanese.js"></script>
+<script src="../js/config.js"></script>
+<script src="../data/versions.js"></script>
+<script src="../js/family-sync.js"></script>
+<script src="../js/settings.js"></script>
+<script src="../js/app.js"></script>
+<script src="../data/library-status.js"></script>
+<script src="../js/bank.js"></script>
+<script>
+  (function () {
+    const { esc } = APP;
+    APP.init();
+    const KEY = "lkg.folders";                   // which folders are open, remembered on this device
+    const SHOWN = ["J", "R", "EJ", "ER", "CJ", "CR"]; // the Joey and Roo tracks open when a folder is opened
+    const folders = APP.store.get(KEY, {});
+    const isOpen = (k, dflt) => k in folders ? folders[k] : dflt;
+    const remember = (k, v) => { folders[k] = v; APP.store.set(KEY, folders); };
+    let term = "";
+    const hit = s => !term || [s.code, s.title, BANK.trackName(s), BANK.subjectOf(s)].join(" ").toLowerCase().includes(term);
+    // Review and approve: the reviewer ticks worksheets, approves them in one go, and downloads the updated status file.
+    const APPROVED_KEY = "lk.approved.v1";
+    const approvedLocal = () => { try { return JSON.parse(localStorage.getItem(APPROVED_KEY)) || []; } catch (e) { return []; } };
+    const dataSolid = () => (window.LK_STATUS && window.LK_STATUS.solid) || [];
+    const isSolid = code => dataSolid().includes(code) || approvedLocal().includes(code);
+    let reviewMode = false; const picked = new Set();
+    function render() {
+      try {
+        const view = BANK.viewOf(APP.param("level")), all = BANK.sheets(view), q = view === "current" ? "" : "?level=" + view;
+        document.getElementById("packLink").href = "../pack.html" + q;
+        document.getElementById("answersLink").href = "../past/answers.html" + q;
+        document.getElementById("levelNote").textContent = view === "archive"
+          ? "Archived worksheets: earlier sets, kept for reference. Printing and results still work. Back to the current ones: 🏠 Home in ⚙️ Settings."
+          : "Open a subject, then pick Joey (level A) or Roo (level B). The higher tiers (level C, Level D, Level E, Level F) are folded inside each subject. Retired sets are in ⚙️ Settings → 🗄️ Archive.";
+        document.getElementById("count").textContent = all.length + " worksheets · " + all.length * 4 + " questions";
+        const groups = BANK.bySubject(all), shown = all.filter(hit);
+        const box = document.getElementById("tracks"); box.innerHTML = "";
+        if (term && !shown.length) { box.innerHTML = '<p class="none">No worksheet matches that.</p>'; return; }
+        groups.forEach(g => {
+          const mine = g.sheets.filter(hit); if (!mine.length) return;
+          const tracks = Object.keys(LKG.TRACKS).filter(t => LKG.TRACKS[t].subject === g.key && mine.some(s => BANK.trackOf(s) === t));
+          const f = document.createElement("details"); f.className = "folder"; f.dataset.s = g.key;
+          f.open = term ? true : isOpen(g.key, false);
+          f.innerHTML = `<summary><span class="ico">${g.info.icon}</span><h2>${esc(g.info.name)}</h2><span class="sub">${esc(g.info.about)}</span><span class="chip sun">${g.sheets.length} worksheets</span><span class="arrow">▸</span></summary><div class="inner"></div>`;
+          const inner = f.querySelector(".inner");
+          tracks.forEach(t => {
+            const list = mine.filter(s => BANK.trackOf(s) === t), info = LKG.TRACKS[t], key = g.key + "/" + t;
+            const d = document.createElement("details"); d.className = "track"; d.dataset.t = t;
+            d.open = term ? true : isOpen(key, SHOWN.includes(t));
+            d.innerHTML = `<summary>🦘 ${esc(info.name)} <small>${esc(info.about)} · ${list.length} worksheets</small></summary><div class="cards"></div>`;
+            const cards = d.querySelector(".cards");
+            list.forEach(s => {
+              const solid = isSolid(s.code);
+              const a = document.createElement("a"); a.className = "card";
+              if (solid) a.href = "../sheet.html?code=" + s.code; else { a.classList.add("locked"); a.setAttribute("aria-disabled", "true"); a.title = "Not reviewed yet"; }
+              if (!solid) { a.innerHTML = (reviewMode ? `<label class="pick"><input type="checkbox" data-code="${s.code}"${picked.has(s.code) ? " checked" : ""}> approve</label>` : "") + `<b>${esc(s.title)}</b><div class="meta"><span>#LK-${s.code}</span><span class="t">not reviewed yet</span></div>`; cards.append(a); return; }
+              a.innerHTML = `${APP.isFlagged(s.code) ? '<span class="flag">🚩</span>' : ""}<img alt=""><b>${esc(s.title)}</b><div class="meta"><span>#LK-${s.code}</span><span class="t">4 questions</span></div>`;
+              cards.append(a);
+              APP.lazyThumb(a.querySelector("img"), s.code, () => LKG.page(s, 1), 360);
+            });
+            d.addEventListener("toggle", () => { if (!term) remember(key, d.open); });
+            inner.append(d);
+          });
+          f.addEventListener("toggle", () => { if (!term) remember(g.key, f.open); });
+          box.append(f);
+        });
+      } catch (e) { APP.logError("home: " + e.message); }
+    }
+    // Review bar: tick worksheets, approve them together, and download the status file to keep them.
+    const bar = { t: document.getElementById("reviewToggle"), a: document.getElementById("approveBtn"), d: document.getElementById("downloadStatus"), m: document.getElementById("reviewMsg") };
+    const refreshBar = () => { bar.t.textContent = reviewMode ? "Stop reviewing" : "Review and approve"; bar.a.hidden = !reviewMode; bar.d.hidden = !reviewMode; bar.a.textContent = "Approve selected (" + picked.size + ")"; };
+    bar.t.addEventListener("click", () => { reviewMode = !reviewMode; picked.clear(); bar.m.textContent = ""; refreshBar(); render(); });
+    document.getElementById("tracks").addEventListener("change", e => {
+      const c = e.target; if (!c.matches || !c.matches("input[data-code]")) return;
+      if (c.checked) picked.add(c.dataset.code); else picked.delete(c.dataset.code);
+      refreshBar();
+    });
+    bar.a.addEventListener("click", () => {
+      const n = picked.size;
+      localStorage.setItem(APPROVED_KEY, JSON.stringify([...new Set([...approvedLocal(), ...picked])]));
+      picked.clear(); bar.m.textContent = n + " approved on this device. Download the file to keep them in the data.";
+      refreshBar(); render();
+    });
+    bar.d.addEventListener("click", () => {
+      const all = [...new Set([...dataSolid(), ...approvedLocal()])].sort();
+      const text = "// Library status. A worksheet shows in full only once it is reviewed and solid.\n// Anything in the curriculum that has not been reviewed yet is greyed out, with its description hidden,\n// until it is moved into \"solid\" below (after a review). Retire, don't delete: codes are never reused.\nwindow.LK_STATUS = {\n  solid: " + JSON.stringify(all) + ",\n  note: \"Reviewed and approved. Add a code here after it has been reviewed.\"\n};\n";
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/javascript" })); a.download = "library-status.js"; a.click();
+    });
+    document.getElementById("find").addEventListener("input", e => { term = e.target.value.trim().toLowerCase(); render(); });
+    const setAll = v => { document.querySelectorAll(".folder, .track").forEach(d => { d.open = v; }); };
+    document.getElementById("openAll").addEventListener("click", () => setAll(true));
+    document.getElementById("closeAll").addEventListener("click", () => setAll(false));
+    APP.onReviews = render;
+    render();
+  })();
+</script>
+</body>
+</html>

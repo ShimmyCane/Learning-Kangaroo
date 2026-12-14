@@ -121,13 +121,10 @@
       }
       const rev = g.review(L, 13);
       for (const q of rev) if (q.a - q.b !== q.answer || !RULES[q.lesson](q.a, q.b)) checks.push(`lesson ${L} review`);
-      const bon = g.bonus();
       const backCells = [
         ...rev.map((q, i) => (i < 4 ? vsum(q).replace(/<\/div>$/, pic(q) + '</div>') : vsum(q))),
-        `<div class="cell hz"><div class="text"><b>🌶️ Challenge</b></div></div>`,
-        ...bon.map(t => `<div class="cell hz"><div class="text">${esc(t)}</div></div>`),
       ];
-      problems += fr.length + rev.length + bon.length;
+      problems += fr.length + rev.length;
       lessons.push({
         L, name: NAMES[L],
         front: `<div class="page"><div class="grid">${fr.map(vsum).join('')}</div></div>`,
@@ -198,12 +195,9 @@
     for (const q of front.concat(back)) {
       if (q.a - q.b !== q.answer || q.answer % 10 !== d || q.b < 10) checks.push(q.a + '-' + q.b);
     }
-    const bon = makeGen(seed).bonus();
     const frontHtml = '<div class="page"><div class="grid">' + front.map(vsum).join('') + '</div></div>';
     const backCells = [
       ...back.map((q, i) => (i < 4 ? vsum(q).replace(/<\/div>$/, pic(q) + '</div>') : vsum(q))),
-      '<div class="cell hz"><div class="text"><b>🌶️ Challenge</b></div></div>',
-      ...bon.map(t => '<div class="cell hz"><div class="text">' + esc(t) + '</div></div>'),
     ];
     const backHtml = '<div class="page"><div class="grid">' + backCells.join('') + '</div></div>';
     return { d, front: frontHtml, back: backHtml, checks };
@@ -288,6 +282,19 @@
   // ---- Extras on a back page (data/extras.js): one bonus (◆) and one challenge (★) per sheet number ----
   // Only the bonus text and the challenge's intro, text, note and source are printed. The bonus note and answers stay off the page.
   const EXTRAS = root.LKExtras || (typeof module !== 'undefined' && module.exports ? require('../data/extras.js') : null);
+  // The hidden rules come from data/templates.js: window.LK_TEMPLATES in the browser, read from the file in Node.
+  const TEMPLATES = root.LK_TEMPLATES || (typeof module !== 'undefined' && module.exports ? loadTemplates() : null);
+  function loadTemplates() {
+    const fs = require('fs'), path = require('path'), vm = require('vm');
+    const ctx = { window: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'data', 'templates.js'), 'utf8'), ctx);
+    return ctx.window.LK_TEMPLATES;
+  }
+  // The hidden-rule functions for a template, one per sheet, in order.
+  function rulesFor(id) {
+    const t = TEMPLATES.templates.find(x => x.id === id);
+    return t.hidden_rules.map(rid => { const r = TEMPLATES.rules.find(x => x.id === rid); return new Function('v', 'return (' + r.test + ');'); });
+  }
   function extrasBlock(n) {
     const b = EXTRAS.bonusFor(n), c = EXTRAS.challengeFor(n);
     return `<div class="extras"><div class="xbox bonus"><div class="xlabel">◆ Bonus</div>${esc(b.text)}</div>` +
@@ -355,18 +362,7 @@
 
   // The rule behind each multi-step sheet. Every answer on the sheet (front and back) satisfies it.
   // The sheet only asks the child to find it: the rule itself is never printed.
-  const MULTI_RULES = [
-    v => v % 2 === 0,      // 1: every answer is even
-    v => v % 10 === 5,     // 2: every answer ends in 5
-    v => v < 50,           // 3: every answer is under 50
-    v => v % 10 === 0,     // 4: every answer is a multiple of 10
-    v => v % 10 === 7,     // 5: every answer ends in 7
-    v => v > 50,           // 6: every answer is over 50
-    v => v % 2 === 1,      // 7: every answer is odd
-    v => v % 10 === 9,     // 8: every answer ends in 9
-    v => v >= 20 && v <= 40, // 9: every answer is from 20 to 40
-    v => v % 10 === 3,     // 10: every answer ends in 3
-  ];
+  const MULTI_RULES = rulesFor('multi-step'); // one per sheet, from data/templates.js
 
   function buildMultiSheet(n, opts) {
     opts = opts || {};
@@ -416,8 +412,7 @@
   // the child to find it.
   // Subtraction rules: the multi-step list, except sheet 4. "Multiple of 10" cannot be met with borrowing
   // (the ones digits match, so nothing borrows), so sheet 4 asks for answers that end in 1 instead.
-  const SUB_RULES = MULTI_RULES.slice();
-  SUB_RULES[3] = v => v % 10 === 1;
+  const SUB_RULES = rulesFor('subtraction'); // sheet 4 is "ends in 1" (see data/templates.js)
   const SUB_PUZZLE = 'Puzzle: what do all the answers share?';
   const subVsum = (q, wide) => `<div class="cell"${wide ? ' style="align-items:center"' : ''}><div class="sum${wide ? ' wide' : ''}"><div>${q.a}</div><div class="bot"><span class="op">−</span>${q.b}</div><div class="rule"></div></div></div>`;
 
@@ -518,6 +513,7 @@
         const key = q.t ? q.t : `${q.a}${q.op}${q.b}`;
         if (used.has(key)) continue;
         used.add(key);
+        q.topic = e.topic;
         if (kind === 'multi') multi.push(q); else vertical.push(q);
         got++;
       }
@@ -542,7 +538,7 @@
       backHtml = frame(`Scratch work · week ${week}`, '', blurb, false, 'grid');
     }
     // The key: each item with its answer, so an on-screen sheet can check the child's answers.
-    var items = { vertical: vertical.map(function (q) { return { label: q.a + ' ' + q.op + ' ' + q.b, answer: q.answer }; }), multi: multi.map(function (q) { return { label: q.t, answer: q.v }; }) };
+    var items = { vertical: vertical.map(function (q) { return { label: q.a + ' ' + q.op + ' ' + q.b, answer: q.answer, topic: q.topic }; }), multi: multi.map(function (q) { return { label: q.t, answer: q.v, topic: q.topic }; }) };
     return { week, front: frontHtml, back: backHtml, checks, sizes: { vertical: vertical.length, multi: multi.length }, items: items };
   }
   const CAP_VERTICAL = 24, CAP_MULTI = 12;
@@ -574,7 +570,7 @@
     const back = frame(`Show your working · sheet ${n}`, '<div class="early-work">Use this space to show how you got each answer. Draw, count, or write it out.</div>', blurbFor('add', n + 1, {}), false, 'early-front');
     return { n, front, back, checks, sums };
   }
-  const api = { buildEarlySheet, EARLY_CSS, buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, blurbFor, titleCard, buildReviewSheet, frame, flagRow, extrasBlock, CSS, NAMES, RULES };
+  const api = { MULTI_RULES, SUB_RULES, buildEarlySheet, EARLY_CSS, buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, blurbFor, titleCard, buildReviewSheet, frame, flagRow, extrasBlock, CSS, NAMES, RULES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LKDrills = api;
 })(typeof self !== 'undefined' ? self : this);

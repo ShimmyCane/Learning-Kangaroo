@@ -7,5 +7,5 @@ window.APP_CONFIG = {
   url: "https://twvqvutrcobedvuhnzxq.supabase.co",
   key: "sb_publishable_eqUo8HEdEB1hMQM4CpSVqA_9i6b0qCo",
   timeoutMs: 8000,
-  links: [["index.html", "🏠 Home"], ["pack.html", "🖨️ Print in bulk"], ["answers.html", "✅ Answers and results"], ["index.html?level=archive", "🗄️ Archive: earlier worksheets"], ["answers.html?level=archive", "🗄️ Archive: answers and results"], ["format.html", "🧩 How to add questions"], ["roman.html", "🏛️ Roman numerals (presenting)"], ["notebook.html", "📓 Teaching notebook"], ["scrapbook.html", "📔 Family scrapbook"], ["planning.html", "🗓️ Planning guide"], ["approach.html", "🧭 How we learn maths"], ["chest.html", "🧰 Skill chest"], ["../index.html", "🌀 Felix Maze"]]
+  links: [["index.html", "🏠 Home"], ["pack.html", "🖨️ Print in bulk"], ["past/answers.html", "✅ Answers and results"], ["library/index.html?level=archive", "🗄️ Archive: earlier worksheets"], ["past/answers.html?level=archive", "🗄️ Archive: answers and results"], ["templates/format.html", "🧩 How to add questions"], ["library/roman.html", "🏛️ Roman numerals (presenting)"], ["past/notebook.html", "📓 Teaching notebook"], ["past/scrapbook.html", "📔 Family scrapbook"], ["review/plan.html", "🗓️ Planning guide"], ["research/pages/approach.html", "🧭 How we learn maths"], ["past/chest.html", "🧰 Skill chest"], ["../index.html", "🌀 Felix Maze"]]
 };

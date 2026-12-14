@@ -142,6 +142,30 @@
   }
 
   // Sign in with the family account (the same one the reviews use). Nothing is sent until then.
+  // Notes for improvement (lkg_notes). Local notes and remote notes are merged by local_id; the newest updated_at wins.
+  function syncNotes(local) {
+    if (!session) return Promise.reject(new Error('not signed in'));
+    var toRow = function (n) { return { local_id: n.id, note_text: n.text || '', page: n.page || '', version: n.version || '', note_date: n.date || null, status: n.status || 'open', updated_at: n.updated_at || new Date().toISOString() }; };
+    var fromRow = function (r) { return { id: r.local_id, text: r.note_text || '', page: r.page || '', version: r.version || '', date: r.note_date || '', status: r.status || 'open', updated_at: r.updated_at }; };
+    return loadClient().then(function (c) {
+      return withTimeout(c.from('lkg_notes').select('*')).then(function (res) {
+        if (res.error) throw new Error(res.error.message);
+        var byId = {};
+        (local || []).forEach(function (n) { byId[n.id] = Object.assign({ updated_at: new Date(0).toISOString() }, n); });
+        (res.data || []).forEach(function (r) {
+          var rn = fromRow(r), ln = byId[rn.id];
+          if (!ln || (rn.updated_at || "") > (ln.updated_at || "")) byId[rn.id] = rn;
+        });
+        var merged = Object.keys(byId).map(function (k) { return byId[k]; });
+        var upload = merged.filter(function (n) { var r = (res.data || []).find(function (x) { return x.local_id === n.id; }); return !r || (n.updated_at || "") > (r.updated_at || ""); }).map(toRow);
+        if (!upload.length) return merged;
+        return withTimeout(c.from('lkg_notes').upsert(upload, { onConflict: 'local_id' })).then(function (u) {
+          if (u.error) throw new Error(u.error.message);
+          return merged;
+        });
+      });
+    });
+  }
   function connect() {
     return loadClient().then(function (c) { return c.auth.getSession(); }).then(function (r) {
       session = r.data && r.data.session;
@@ -161,7 +185,7 @@
 
   var api = { onState: onState, connect: connect, signIn: signIn, signOut: signOut, signedIn: function () { return !!session; },
     syncAll: syncAll, saveProfile: saveProfile, getProfiles: getProfiles, saveCheckin: saveCheckin,
-    saveHomeworkAnswers: saveHomeworkAnswers, getHomeworkAnswers: getHomeworkAnswers,
+    syncNotes: syncNotes, saveHomeworkAnswers: saveHomeworkAnswers, getHomeworkAnswers: getHomeworkAnswers,
     actionToRow: actionToRow, rowToAction: rowToAction, pageToRow: pageToRow, rowToPage: rowToPage, WHO: WHO, PROFILE: PROFILE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LKFamily = api;

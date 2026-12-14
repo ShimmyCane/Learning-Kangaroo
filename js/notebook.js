@@ -163,7 +163,7 @@
   function toProgress(entries, profile) {
     entries = live(entries);
     return entries.filter(e => isAction(e) && e.profile === profile && e.topic && e.result)
-      .map(e => ({ date: e.date, topic: e.topic, result: e.result, minutes: Number(e.minutes) || undefined, note: e.note || '' }));
+      .map(e => ({ date: e.date, topic: e.topic, result: e.result, minutes: Number(e.minutes) || undefined }));
   }
 
   const api = { AUTHORS, PROMPTS, STICKERS, isAction, isPage, months, PROFILES, KINDS, RESULTS, ERRORS, MOODS, VERDICTS, REVISIT_AFTER, WINDOW, days, labelOf, revisitQueue, blindSpots, summary, toProgress };

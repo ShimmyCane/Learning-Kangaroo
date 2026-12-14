@@ -49,7 +49,7 @@ Skill chest:      6 tools (borrowing, carrying, groups, sharing, boxes, patterns
 
 - A horizontal or vertical **path of five steps**. The current step is highlighted; each strand shows built (✓), partly built (◐) or to build (○).
 - **Print cards** for packages and review weeks, each with a thumbnail of page one and the one-line goal from the plan ("borrow from ten").
-- A **Question bank** section keeps the Kangaroo-style sheets, with answers, grouped by level (Joey to Euro), not by folder.
+- A **Question bank** section keeps the Kangaroo-style sheets, with answers, grouped by level (Joey to Level F), not by folder.
 - Parents see the plan and forecast on `plan.html`. The child sees the chest.
 
 ## Visual presentation

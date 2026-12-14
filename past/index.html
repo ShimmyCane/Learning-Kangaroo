@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/look.css">
+<title>Past worksheets · Learning Kangaroo</title>
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><div><a href="../index.html" style="text-decoration:none"><h1>Learning Kangaroo</h1></a><p class="lead">What was printed and done, per child, over time.</p></div></header>
+  <nav class="doors-nav">
+    <a href="../index.html">Home</a>
+    <a href="../create/" class="">1 Create</a>
+    <a href="../templates/" class="">2 Templates</a>
+    <a href="../review/" class="">3 Review</a>
+    <a href="../past/" class="on">4 Past</a>
+    <a href="../library/">Library</a>
+    <a href="../research/">Research</a>
+  </nav>
+  <h2>Per child</h2>
+  <div class="doors">
+    <a class="door" href="notebook.html"><b>Joey's and Roo's notebook</b><span>What was done, what was seen, and whether it helped.</span></a>
+    <a class="door" href="scrapbook.html"><b>Family scrapbook</b><span>Dated pages, in our own words.</span></a>
+    <a class="door" href="answers.html"><b>Answers and results</b><span>The marks for each sheet, with totals.</span></a>
+    <a class="door" href="chest.html"><b>Skill chest</b><span>Each skill, as a picture.</span></a>
+  </div>
+
+  <h2>Timeline, per child</h2>
+  <p class="muted">Newest first. Notebook entries, marks on sheets and printing, from this device. Undated week records are at the bottom.</p>
+  <div class="doors" id="timeline"></div>
+  <h2>Weeks</h2>
+  <div class="panel" id="weeks"><p class="muted">No week records yet.</p></div>
+</main>
+<script src="../data/versions.js"></script>
+<script src="../js/family-sync.js"></script>
+<script src="../js/settings.js"></script>
+<script>LKSettings.mount();</script>
+<script>
+(function () {
+  // Where each record is kept on this device. Marks say "younger" / "older"; the notebook and the maker say "joey" / "roo".
+  const CHILDREN = [["joey", "younger", "Joey (younger)"], ["roo", "older", "Roo (older)"]];
+  const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+  const notebook = (read("lkg.notebook.v1", { entries: [] }).entries || []);
+  const marks = read("lkg.reviews", []);
+  const maker = read("lkg.maker.v1", null);
+  const items = {};
+  CHILDREN.forEach(([id]) => { items[id] = []; });
+  notebook.forEach(e => { if (!e || e.deleted || !items[e.profile]) return; items[e.profile].push({ date: e.date || "", text: "Notebook · " + (e.kind || "") + (e.topic ? " · " + e.topic : "") + (e.result ? " · " + e.result : "") }); });
+  marks.forEach(m => {
+    const c = CHILDREN.find(x => x[1] === m.who); if (!c || !m.code) return;
+    const day = (m.updated_at || "").slice(0, 10);
+    if (m.kind === "printed") items[c[0]].push({ date: day, text: "Printed " + m.code });
+    else if (m.kind === "result") items[c[0]].push({ date: day, text: m.code + " · " + (m.score === 1 ? "right" : m.score === 0 ? "wrong" : "skipped") });
+  });
+  document.getElementById("timeline").innerHTML = CHILDREN.map(([id, , label]) => {
+    const list = items[id].sort((x, y) => (x.date < y.date ? 1 : -1));
+    return "<section class=\"door\"><b>" + esc(label) + "</b>" + (list.length
+      ? "<ul class=\"plain\">" + list.slice(0, 60).map(i => "<li><small>" + esc(i.date || "undated") + "</small> " + esc(i.text) + "</li>").join("") + "</ul>"
+      : "<span>Nothing recorded yet on this device.</span>") + "</section>";
+  }).join("");
+  const kids = maker && maker.profiles ? maker.profiles : {};
+  const rows = [];
+  CHILDREN.forEach(([id, , label]) => {
+    const p = kids[id]; if (!p || !p.weeks) return;
+    Object.keys(p.weeks).sort((a, b) => a - b).forEach(k => {
+      const w = p.weeks[k] || {}; const ans = w.answers || [];
+      const right = ans.filter(x => x.correct === true).length, marked = ans.filter(x => x.correct !== null && x.correct !== undefined).length;
+      rows.push("<li><b>" + esc(label) + "</b> · week " + esc(k) + (w.printed ? " · printed" : "") + (marked ? " · " + right + " of " + marked + " right on screen" : "") + (w.feedback ? " · feeling: " + esc(w.feedback) : "") + "</li>");
+    });
+  });
+  if (rows.length) document.getElementById("weeks").innerHTML = "<ul class=\"plain\">" + rows.join("") + "</ul>";
+})();
+</script>
+</body>
+</html>

@@ -37,4 +37,4 @@ Our own order, not a grade standard. Five steps run from the basics to trigonome
 ## Notes for the planner
 
 - The review plan in `schedule/topics.js` tracks arithmetic topics only. Add a topic for each new strand when its first package exists.
-- The Kangaroo levels (Joey, Roo, Wallaby, Flyer, Boomer, Euro) still set the difficulty of the question sheets. They are not the path.
+- The Kangaroo levels (Joey, Roo, Level C, Level D, Level E, Level F) still set the difficulty of the question sheets. They are not the path.

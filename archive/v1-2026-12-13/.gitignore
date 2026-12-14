@@ -1,0 +1,4 @@
+private/
+
+# Agent working copies (local tooling, not project files)
+.claude/worktrees/
