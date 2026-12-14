@@ -4,7 +4,7 @@ Purpose: Math Kangaroo-style worksheets for the kids, our own questions, two tra
 
 - Design: `schematic.md` · Process (write → check → review → print): `process.md` · Quality check: `qc.md` · Goals: `todo.md`
 - Q&A history: `convo/` (never compact; start a new version instead)
-- AI notes: `04 AI/brief.md` and `04 AI/lessons.md`
+- AI notes: `ai-brief.md` (start here), then `lessons-learned.md`
 - Shared conventions: the Index repo's root `CLAUDE.md` (public repo, privacy) and its `02 Refs/Skills/`
 
 How to run: open `index.html` (works from the file or GitHub Pages). One worksheet: `sheet.html?code=J1`. Answer key and results: `past/answers.html`.

@@ -1,0 +1,46 @@
+# Learning Kangaroo: brief for AI sessions
+
+One place to start. Read this first; then `lessons-learned.md` (what has worked and what has not), `process.md` (how a sheet or review is built) and `qc.md` (the quality list for each sheet).
+
+## What it is
+
+Learning and family: printable worksheets, a review plan, and the record of how each child is doing. Two children, labelled by track: **Joey** (younger) and **Roo** (older). Worksheets are our own questions in a contest style, in four subjects: Math, English, Chinese and Japanese. Levels are letters: **A** (Joey), **B** (Roo), then **C** to **F** for the higher tiers. Expect more levels later; for now they are letters all the way through.
+
+Four doors on the home page: **create** worksheets, **templates** and rules, **review** (the schedule and marks), and **past** worksheets (per child). Plus the library, research and feedback.
+
+## Rules that do not bend
+
+- **Privacy.** No child's name beyond the track labels, no ages, no school or grade in the repo. Children's details live on the device or in the family database.
+- **No answers on the kids' pages.** The key is for the grown-up (the Answers link). Tapping a box on a sheet shows right or wrong, never the correct letter.
+- **Every question has `calc`**, the answer worked out, and the checker proves the letter matches it.
+- **Our own questions**, never copied from a real paper. The style is attributed on the home page.
+- **Retire, don't delete.** A replaced question or sheet gets `retired: true`; ids are never reused.
+- **Plain words for families.** Pages a parent or child reads say what to do, not how the code works.
+- **Sketching, not typing, for the child.** Written answers are drawn on the worksheet; the grown-up taps right, wrong, or skipped.
+
+## Checks to run
+
+- `node tools/check_sheets.js`: every sheet, the answer letters, the fingerprints. `--update` only for an intended change to a printed sheet.
+- `node tools/check_templates.js`: the templates build cleanly.
+- `node tools/check_giveaways.js`: a person reads each warning (numeric answers printed in their own question).
+
+## Where things live
+
+- Questions: `data/questions*.js`. Templates (hidden rules): `data/templates.js`. Library status: `data/library-status.js`. Versions: `data/versions.js`.
+- Scripts that draw and mark: `js/drills.js`, `js/kangaroo.js`, `js/ink.js` (drawing on a sheet), `js/settings.js` (the settings panel on every page), `js/family-sync.js` (the database).
+- Database: the Family project, app `learning-kangaroo`, tables `lkg_*` (see `supabase/`). Access is family-only from migration 007.
+- Archive: `archive/v1-2026-12-13/` (the previous site, read-only).
+
+## Git and PRs
+
+Work on a `claude/...` branch. Commit and push only when asked. Open a draft pull request after pushing. Never force-push, rewrite, or amend someone else's branch; merge the base into the branch instead. End commit messages and pull-request descriptions with the attribution lines.
+
+## Open decisions (do not act without the owner)
+
+1. Apply the tap-to-answer overlay's database migration so it can save.
+2. Add "needed help" to the sheet page's check, as the homework has.
+3. Add a drawing space on printed sheets for questions where the child writes the answer.
+
+## Older notes
+
+`04 AI/brief.md` and `04 AI/lessons.md` are the November round. They are kept for history; their lessons are now in `lessons-learned.md`.
