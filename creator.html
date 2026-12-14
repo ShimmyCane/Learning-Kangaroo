@@ -6,47 +6,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/look.css">
 <title>Make a worksheet · Learning Kangaroo</title>
-<style>
-  /* Page layout only. The sheets draw their own look (LKDrills.CSS, added by the script).
-     Class names here avoid the sheet's names (card, title, rule, line, head, foot, name, grid). */
-  .box { border: 1px solid var(--line); border-radius: 18px; background: #fff; padding: 16px 18px; margin-top: 12px; }
-  .ctl { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 6px 0 10px; }
-  .ctl label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); font-weight: 600; }
-  select, textarea { font: 16px system-ui, sans-serif; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; min-height: 44px; }
-  textarea { width: 100%; min-height: 110px; }
-  button.btn { font: 600 15px system-ui, sans-serif; cursor: pointer; }
-  button.btn:disabled { opacity: .4; cursor: not-allowed; }
-  .row2 { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0; }
-  .msg { min-height: 1.6em; margin: 8px 0 0; font-size: 15px; }
-  .ok { color: #2f7d5b; }
-  .bad { color: #a33a2c; font-weight: 600; }
-  .rulebox { background: var(--soft); border-radius: 14px; padding: 10px 14px; margin: 10px 0; font-size: 15px; }
-  .fit { position: relative; width: 100%; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 10px; margin: 6px 0 4px; }
-  .fitin { position: absolute; left: 0; top: 0; width: 8.5in; transform-origin: 0 0; }
-  .sheetline { font-size: 17px; margin: 6px 0; }
-  .lst { list-style: none; padding: 0; margin: 6px 0 0; }
-  .lst > li { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); }
-  .lst small { color: var(--muted); }
-  .acts { display: flex; flex-wrap: wrap; gap: 6px; }
-  .acts .btn { margin: 0; }
-  .hist { color: var(--muted); font-size: 13px; margin-top: 2px; }
-  .fbbox { width: 100%; margin-top: 8px; }
-  [hidden] { display: none !important; }
-  .flip label { display: flex; gap: 8px; align-items: baseline; margin: 4px 0; }
-  #printArea { display: none; }
-  @media print {
-    @page { size: letter portrait; margin: 0; }
-    html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
-    body > *:not(#printArea) { display: none !important; }
-    #printArea { display: block; }
-    .print-sheet { width: 8.5in; height: 11in; margin: 0; overflow: hidden; break-after: page; page-break-after: always; }
-    .print-sheet:last-child { break-after: auto; page-break-after: auto; }
-    .print-sheet .page { break-after: auto; page-break-after: auto; }
-    .print-sheet.rot180 { transform: rotate(180deg); }
-  }
-</style>
 </head>
-<body>
+<body class="pg-creator">
 <main class="wrap">
   <header class="top"><div><a href="index.html" style="text-decoration:none"><h1>Learning Kangaroo</h1></a><p class="lead" id="who">Make a worksheet</p></div></header>
   <nav class="doors-nav" aria-label="Pages">

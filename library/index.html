@@ -6,22 +6,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/look.css">
 <title>Library · Learning Kangaroo</title>
-<style>
-  /* The i for each worksheet type: a small round button. Its note shows on hover (mouse), or on click or tap. */
-  .types { list-style: none; margin: 0; padding: 0; }
-  .types li { border-top: 1px solid var(--line); }
-  .types li:first-child { border-top: 0; }
-  .type-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 6px 0; }
-  .type-name { font: 20px/1.3 "Playpen Sans", system-ui, sans-serif; }
-  .info-wrap { position: relative; flex: 0 0 auto; }
-  .info { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; padding: 0; font: italic 700 19px/1 Georgia, serif; display: inline-flex; align-items: center; justify-content: center; }
-  .info:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .pop { display: none; position: absolute; right: 0; top: calc(100% + 8px); z-index: 5; width: min(320px, 78vw); background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(59,50,72,.12); font-size: 15px; line-height: 1.4; }
-  .info-wrap.on .pop { display: block; }
-  @media (hover: hover) { .info-wrap:hover .pop { display: block; } }
-</style>
 </head>
-<body>
+<body class="pg-library-index">
 <main class="wrap">
   <header class="top"><div><a href="../index.html" style="text-decoration:none"><h1>Learning Kangaroo</h1></a><p class="lead">Worksheets, homework and the record of how it went.</p></div></header>
   <nav class="doors-nav">

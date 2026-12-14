@@ -7,45 +7,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/look.css">
 <title>Review · Learning Kangaroo</title>
-<style>
-  /* Review page only. Each sheet is drawn inside its own shadow root, so the sheet's styles stay inside it. */
-  [hidden] { display: none !important; }
-  .rv-home { text-decoration: none; }
-  .rv-help { font-size: 18px; margin: 4px 0 8px; }
-  .rv-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-  .rv-msg { margin: 8px 0 0; min-height: 1.2em; }
-  .rv-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px 14px; margin: 6px 0 4px; }
-  .rv-thumb { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-  .rv-thumb:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
-  .rv-box { position: relative; display: block; overflow: hidden; aspect-ratio: 816 / 1056; background: #fff; border: 1.5px solid var(--line); border-radius: 8px; box-shadow: 0 2px 6px rgba(59, 50, 72, .08); }
-  .rv-thumb:hover .rv-box { border-color: var(--accent); }
-  .rv-thumb.is-approved .rv-box { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
-  .rv-scale { position: absolute; left: 0; top: 0; display: block; width: 816px; height: 1056px; transform-origin: 0 0; transform: scale(var(--s, 0.2)); pointer-events: none; }
-  .rv-tag { margin-left: auto; padding: 2px 9px; border-radius: 999px; background: var(--accent); color: #fff; font: 700 12px/1.4 system-ui, sans-serif; }
-  .rv-cap { display: flex; align-items: center; gap: 6px; margin-top: 5px; font: 600 14px/1.3 system-ui, sans-serif; }
-  .rv-cap em { font-style: normal; font-size: 12px; color: #a4531f; }
-  .rv-dialog { width: min(1120px, 96vw); max-width: 96vw; max-height: 94vh; margin: auto; padding: 0; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); color: var(--ink); box-shadow: 0 18px 50px rgba(59, 50, 72, .28); }
-  .rv-dialog::backdrop { background: rgba(59, 50, 72, .5); }
-  .rv-dialog[open] { display: flex; flex-direction: column; }
-  .rv-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; background: #fff; border-bottom: 1px solid var(--line); border-radius: 18px 18px 0 0; }
-  .rv-title { flex: 1 1 200px; min-width: 0; }
-  .rv-title b { display: block; font: 500 22px/1.2 "Playpen Sans", system-ui, sans-serif; }
-  .rv-title small { color: var(--muted); font-size: 14px; }
-  .rv-top .btn { margin: 0; }
-  .rv-warn { margin: 0; padding: 8px 14px; background: #fff3e8; color: #8a4a1f; font-size: 15px; border-bottom: 1px solid var(--line); }
-  .rv-pair { flex: 1 1 auto; min-height: 0; overflow: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px; align-content: start; }
-  .rv-pair figure { margin: 0; min-width: 0; }
-  .rv-pair figcaption { margin-bottom: 6px; color: var(--muted); font: 600 13px/1.2 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
-  .rv-big { position: relative; overflow: hidden; aspect-ratio: 816 / 1056; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 14px rgba(59, 50, 72, .12); }
-  @media (max-width: 699px) {
-    .rv-dialog { width: 100vw; max-width: 100vw; max-height: 100vh; max-height: 100dvh; height: 100vh; height: 100dvh; margin: 0; border: 0; border-radius: 0; }
-    .rv-top { border-radius: 0; }
-    .rv-pair { grid-template-columns: 1fr; }
-    .rv-pair figure { width: 100%; max-width: 560px; margin: 0 auto; }
-  }
-</style>
 </head>
-<body>
+<body class="pg-review-index">
 <main class="wrap">
   <header class="top"><div><a href="../index.html" class="rv-home"><h1>Learning Kangaroo</h1></a><p class="lead">Review: check each sheet, then approve it.</p></div></header>
   <nav class="doors-nav">
@@ -292,7 +255,7 @@
     $('viewSub').textContent = item.code + ' · sheet ' + (current + 1) + ' of ' + items.length;
     var warn = $('viewWarn');
     warn.hidden = sheet.checks.length === 0;
-    warn.textContent = sheet.checks.length ? 'A check failed on this sheet (' + sheet.checks.length + '). Look again before you approve.' : '';
+    warn.textContent = sheet.checks.length ? 'A check failed on this sheet (' + sheet.checks.length + '). It cannot be approved until it is redone.' : '';
     drawBig($('bigFront'), sheet.front);
     drawBig($('bigBack'), sheet.back || '<div class="page"></div>');
     refreshDialogButton();
@@ -300,6 +263,9 @@
   function refreshDialogButton() {
     var key = items[current].key, btn = $('approveOne');
     var fromFile = savedInFile().indexOf(key) >= 0, ok = isApproved(key);
+    var failed = sheetFor(items[current]).checks.length > 0;
+    // A sheet with a failed check is not approved: it is redone first, then reviewed again.
+    if (failed && !ok && !fromFile) { btn.disabled = true; btn.className = 'btn quiet'; btn.textContent = 'Redo first: a check failed'; return; }
     btn.disabled = fromFile;
     btn.className = ok ? 'btn quiet' : 'btn ok';
     btn.textContent = fromFile ? 'Approved (in the saved file)' : ok ? 'Approved. Tap to undo' : 'Approve';
@@ -321,7 +287,11 @@
   });
   $('prev').addEventListener('click', function () { step(-1); });
   $('next').addEventListener('click', function () { step(1); });
-  $('approveOne').addEventListener('click', function () { toggleApproved(items[current].key); });
+  $('approveOne').addEventListener('click', function () {
+    var key = items[current].key;
+    if (!isApproved(key) && sheetFor(items[current]).checks.length) { say('This sheet has a failed check. Redo it, then approve it.'); return; }
+    toggleApproved(key);
+  });
   $('closeView').addEventListener('click', function () { viewer.close(); });
   viewer.addEventListener('click', function (e) { if (e.target === viewer) viewer.close(); });   // a tap on the grey outside closes it
   viewer.addEventListener('close', function () { if (returnTo) returnTo.focus(); returnTo = null; });
