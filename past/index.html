@@ -60,17 +60,21 @@
   document.getElementById("btnJoey").textContent = TRACKS[0].name;
   document.getElementById("btnRoo").textContent = TRACKS[1].name;
 
+  // Each child's page: Past (what was done), This week (what to print now), Ahead (what is scheduled).
+  const TODAY = new Date().toISOString().slice(0, 10);
+  const weekRow = w => {
+    const print = w.pdf ? `<a class="btn go" href="../${esc(w.pdf)}" target="_blank" rel="noopener">🖨️ Print review</a>` : "<span class=\"muted\">no review yet</span>";
+    return `<div class="wk" style="border-top:1px solid #e4dccb;padding:10px 0"><div><b>Week ${esc(w.week)}</b> · starts ${esc(w.start)}</div><div><small>New:</small> ${esc(w.fresh || "consolidation")}</div><div><small>Review this week:</small> ${esc(w.review || "—")}</div><div style="margin-top:6px">${print}</div></div>`;
+  };
   const html = TRACKS.map(t => {
-    // The plan: one row per week, with the review sheet to print.
-    const rows = (plans[t.who] || []).map(w => {
-      const print = w.pdf ? `<a class="btn go" href="../${esc(w.pdf)}" target="_blank" rel="noopener">🖨️ Print review</a>` : "<span class=\"muted\">no review yet</span>";
-      return `<div class="wk" style="border-top:1px solid #e4dccb;padding:10px 0"><div><b>Week ${esc(w.week)}</b> · starts ${esc(w.start)}</div><div><small>New:</small> ${esc(w.fresh || "consolidation")}</div><div><small>Review this week:</small> ${esc(w.review || "—")}</div><div style="margin-top:6px">${print}</div></div>`;
-    }).join("");
-    const plan = rows
-      ? `<div class="weeks">${rows}</div>`
-      : "<p class=\"muted\">No plan yet.</p>";
+    const weeksAll = plans[t.who] || [];
+    // The current week is the last plan week that has started; before the plan starts, the first week.
+    let cur = weeksAll.findIndex(w => w.start > TODAY) - 1;
+    if (cur < 0) cur = weeksAll.length && weeksAll[0].start > TODAY ? 0 : Math.max(0, weeksAll.length - 1);
+    const thisWeek = weeksAll[cur];
+    const ahead = weeksAll.slice(cur + 1);
 
-    // What was done: notebook entries and marks.
+    // Past: notebook entries and marks for this child.
     const items = [];
     notebook.forEach(e => { if (e && !e.deleted && e.profile === t.id) items.push({ date: e.date || "", text: "Notebook · " + (e.kind || "") + (e.topic ? " · " + e.topic : "") + (e.result ? " · " + e.result : "") }); });
     marks.forEach(m => {
@@ -83,7 +87,6 @@
     const done = items.length
       ? "<ul class=\"plain\">" + items.slice(0, 40).map(i => "<li><small>" + esc(i.date || "undated") + "</small> " + esc(i.text) + "</li>").join("") + "</ul>"
       : "<p class=\"muted\">Nothing recorded yet on this device.</p>";
-
     const p = kids[t.id];
     const weeks = [];
     if (p && p.weeks) Object.keys(p.weeks).sort((a, b) => a - b).forEach(k => {
@@ -91,14 +94,18 @@
       const right = ans.filter(x => x.correct === true).length, marked = ans.filter(x => x.correct !== null && x.correct !== undefined).length;
       weeks.push("<li>Week " + esc(k) + (w.printed ? " · printed" : "") + (marked ? " · " + right + " of " + marked + " right on screen" : "") + (w.feedback ? " · feeling: " + esc(w.feedback) : "") + "</li>");
     });
+    const points = t.who === "older" ? `<h4>Points and credits</h4><p class="muted"><small>Basic questions: 1 point each, up to 10 a set. Challenge: 5 points each, no limit. One credit for every 50 points.</small></p><form id="pointsForm" class="points"><label>Lesson <input id="ptSet" value="B1" size="4"></label> <label>Basic right <input id="ptBasic" type="number" min="0" value="0" size="4"></label> <label>Challenge right <input id="ptChallenge" type="number" min="0" value="0" size="4"></label> <button class="btn" type="submit">Add</button></form><div id="ptOut"></div><ul class="plain" id="ptList"></ul>` : "";
+
+    const sessions = (window.LK_SESSIONS || {})[t.who] || [];
+    const aheadSessions = sessions.length ? `<h4>Saturdays</h4><ul class="plain">${sessions.map(x => `<li><b>${esc(x.label)}</b><div>${x.prints.map(p => `<a class="btn go" href="../${esc(p.pdf)}" target="_blank" rel="noopener">🖨️ ${esc(p.text)}</a>`).join(" ")}</div></li>`).join("")}</ul>` : "";
+    const nx = (window.LK_NEXT || {})[t.who];
+    const next = nx ? `<h4>Next steps</h4><p class="muted"><small>Updated ${esc(nx.updated)} · ${esc(nx.source)}</small></p><ul class="plain">${nx.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : "";
 
     return `<section class="panel child" id="${t.id}"><h2>${esc(t.name)}</h2>` +
-      (t.who === "older" ? `<h3>Points and credits</h3><p class="muted"><small>Basic questions: 1 point each, up to 10 a set. Challenge: 5 points each, no limit. One credit for every 50 points.</small></p><form id="pointsForm" class="points"><label>Lesson <input id="ptSet" value="B1" size="4"></label> <label>Basic right <input id="ptBasic" type="number" min="0" value="0" size="4"></label> <label>Challenge right <input id="ptChallenge" type="number" min="0" value="0" size="4"></label> <button class="btn" type="submit">Add</button></form><div id="ptOut"></div><ul class="plain" id="ptList"></ul>` : "") +
-      (() => { const list = (window.LK_SESSIONS || {})[t.who] || []; if (!list.length) return ""; return `<h3>Saturdays</h3><ul class="plain">${list.map(x => `<li><b>${esc(x.label)}</b><div>${x.prints.map(p => `<a class="btn go" href="../${esc(p.pdf)}" target="_blank" rel="noopener">🖨️ ${esc(p.text)}</a>`).join(" ")}</div></li>`).join("")}</ul>`; })() +
-      (() => { const n = (window.LK_NEXT || {})[t.who]; if (!n) return ""; return `<h3>Next steps</h3><p class="muted"><small>Updated ${esc(n.updated)} · ${esc(n.source)}</small></p><ul class="plain">${n.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`; })() +
-      `<h3>Plan and print</h3>${plan}` +
-      `<h3>Done</h3>${done}` +
-      (weeks.length ? `<h3>Weeks on screen</h3><ul class="plain">${weeks.join("")}</ul>` : "") +
+      `<h3>Past</h3>${done}` +
+      (weeks.length ? `<h4>Weeks on screen</h4><ul class="plain">${weeks.join("")}</ul>` : "") + points +
+      `<h3>This week</h3>${thisWeek ? weekRow(thisWeek) : "<p class=\"muted\">No plan yet.</p>"}` +
+      `<h3>Ahead</h3>${aheadSessions}${ahead.map(weekRow).join("") || "<p class=\"muted\">Nothing scheduled after this week.</p>"}${next}` +
       "</section>";
   }).join("");
   document.getElementById("children").innerHTML = html;
