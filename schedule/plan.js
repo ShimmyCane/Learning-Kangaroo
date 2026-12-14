@@ -17,7 +17,13 @@ function weekOf(date) {
   return Math.floor(days / 7) + 1;
 }
 
-function buildPlan() {
+// The topics one child follows: the shared ones (no track) and the ones tagged for that track.
+// With no track given, every topic (used by the make-packages tool).
+function forTrack(track) {
+  return cfg.topics.filter(t => !track || !t.track || t.track === track);
+}
+
+function buildPlan(track) {
   const weeks = [];
   for (let k = 1; k <= cfg.weeks; k++) weeks.push({ week: k, start: weekStart(k), newTopics: [], reviews: {}, deferred: [] });
   const bump = (k, topic, count, from, days) => {
@@ -27,7 +33,7 @@ function buildPlan() {
     w.reviews[topic.id].from.push(`${from} +${days}d`);
   };
   const log = progress.entries || [];
-  for (const t of cfg.topics) {
+  for (const t of forTrack(track)) {
     if (t.mastered) continue;
     const firstWeek = t.learned ? weekOf(t.learned) : t.week;
     const learnedDate = t.learned || weekStart(t.week);
@@ -71,9 +77,9 @@ function reviewCounts(week) {
 }
 
 // Status per topic: when first learned, marks logged, the last result, and the next scheduled review.
-function status(today) {
+function status(today, track) {
   const log = progress.entries || [];
-  return cfg.topics.map(t => {
+  return forTrack(track).map(t => {
     const learned = t.learned || weekStart(t.week);
     const marks = log.filter(x => x.topic === t.id).sort((a, b) => a.date.localeCompare(b.date));
     const last = marks[marks.length - 1];
@@ -82,4 +88,4 @@ function status(today) {
   });
 }
 
-module.exports = { buildPlan, reviewCounts, weekStart, weekOf, addDays, status, cfg, CAP };
+module.exports = { buildPlan, forTrack, reviewCounts, weekStart, weekOf, addDays, status, cfg, CAP };
