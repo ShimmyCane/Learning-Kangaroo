@@ -17,3 +17,5 @@ See also convo/convo v0.2.md (latest state).
 **Open questions:** `convo/convo v0.1.md`.
 
 **State (2026-12-13, convo v0.2):** math worksheets built by script (addition, multi-step, subtraction, review, story, packages); blurb bank of 280 lines; spaced-review planner and log; planning guide; curriculum by five steps with strands; skill chest. Next: symbols and algebra early, then patterns, shapes, multiplication and division. Open items are in convo/convo v0.2.md.
+
+> Superseded by `ai-brief.md` at the repo root. Kept for history.

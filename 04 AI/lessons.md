@@ -61,3 +61,5 @@
 **Asking and acting**
 - **Act on clear instructions; state the reading of ambiguous ones.** "Third set" became a new ten-sheet set; "fly things" became flags. The summary says which reading was taken.
 - **Use dates the user gives, not invented ones.** The subtraction start was given (7 December); other learned dates were left as planned weeks and flagged.
+
+> Its lessons are now in `lessons-learned.md`. Kept for history; see `ai-brief.md`.
