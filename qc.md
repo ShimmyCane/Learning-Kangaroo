@@ -10,3 +10,4 @@
 - [ ] Prints well in black and white, two-sided; nothing heavy that shows through.
 - [ ] Points fit: 3 = one step, 4 = two steps or a careful look, 5 = a trick or a pattern.
 - [ ] `node tools/check_giveaways.js` has been read: no numeric answer is printed in its own question text. A few warnings are deliberate traps (a different quantity that happens to match the answer); note those as read.
+- [ ] `node tools/check_printed.js` passes: the printed PDF matches its approved copy, and every challenge item is still there (9 in each of sets B and C). A rebuilt sheet needs a person's check before `--approve`.

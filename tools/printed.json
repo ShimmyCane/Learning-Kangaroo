@@ -1,0 +1,218 @@
+{
+  "drills/addition-01.pdf": {
+    "sha256": "895e3114fa55e7114868b6833e5d14762ffb25346df62111ff5c3c09e3b1bfb9"
+  },
+  "drills/addition-02.pdf": {
+    "sha256": "3f4d785b828436154fd2ccf8faf92db4268c18c4e1ba56df133c4b6a2f831ef0"
+  },
+  "drills/addition-03.pdf": {
+    "sha256": "59a7fe3ab2469cc55c9960264def1f1c3871934c2be3b1b323b673fd90926b08"
+  },
+  "drills/addition-04.pdf": {
+    "sha256": "c24a96b59de0c02905e0bc7d1ab978917f7c99357770eb9d274d100069d8fb14"
+  },
+  "drills/addition-05.pdf": {
+    "sha256": "c316b9bc3e365de80b959c0afd7df8a4b0dcfd559edda93b4c9567cfbe36cfea"
+  },
+  "drills/addition-06.pdf": {
+    "sha256": "c64e91b17672e28b878681ca8e32e47c5619b96834243c5dffd35655d18fe77a"
+  },
+  "drills/addition-07.pdf": {
+    "sha256": "82c2c47be48e018ee55354b89572c4df870adc770e6059a5e17786c14ce2a6e7"
+  },
+  "drills/addition-08.pdf": {
+    "sha256": "63a870825f9bf757e6042c5640c69727e16385e5b9a4b3f0d6bf8989d9da38ff"
+  },
+  "drills/addition-09.pdf": {
+    "sha256": "698847619c3723bb4272d1c61e99ffd093876768ede0f679aa5b3a8ed8190d8d"
+  },
+  "drills/addition-10.pdf": {
+    "sha256": "0bae159d24bb2c0783a2b7516145ef025c42dde1ec667c4fa843e03729c35eff"
+  },
+  "drills/multi-step-01.pdf": {
+    "sha256": "a8fc23306989caee4a7f414f2a468798688beebd921b8d38086e29e5ac37efb4"
+  },
+  "drills/multi-step-02.pdf": {
+    "sha256": "c73494603ade1c229ba2f5d71629c350d42e44f19d90a7a235da15ca8192dee1"
+  },
+  "drills/multi-step-03.pdf": {
+    "sha256": "df934c6d3e2641487fcea003e6441998438ff632e09c0dd364349ac94fe1098f"
+  },
+  "drills/multi-step-04.pdf": {
+    "sha256": "d074f1ee17cf06f130e7e8ef5926fd76c308184a4223d1ecba63ddb37e355105"
+  },
+  "drills/multi-step-05.pdf": {
+    "sha256": "40804850819e2f7c104108e4b92933c63e3abd015144d6eed41a0a8355cbfe3a"
+  },
+  "drills/multi-step-06.pdf": {
+    "sha256": "4528e24a6d5a2e25b4afe8915d36b150ff7b35f8436ddc513f0a69e9afdbc86e"
+  },
+  "drills/multi-step-07.pdf": {
+    "sha256": "3cafc852bb4d57fd04f5c1742f702535968aeb5b92957707d1da4442c04e0d85"
+  },
+  "drills/multi-step-08.pdf": {
+    "sha256": "5148061b8fabd2167d54133bb95ae4f0a574c70f15b70ea6899cf8b3083d6a7d"
+  },
+  "drills/multi-step-09.pdf": {
+    "sha256": "4ec5cbacde0ef4439834f6dea4ac9f355539b34a66435dc99bf34df9363ca90f"
+  },
+  "drills/multi-step-10.pdf": {
+    "sha256": "deec999b6e12583d773c5ad0589a30fe6b8b3b2e54db9b443fb6343e5aa5a810"
+  },
+  "drills/package-addition.pdf": {
+    "sha256": "c9533e37503ba5e3b1e20e8886ac624709aaffe80076ccc6f76ac9968a3e8ea8"
+  },
+  "drills/package-multi-step.pdf": {
+    "sha256": "3d002bc639f7a3c6efb57e4eb839d63f974d05a2b1c9bc7b561b3cc2f9491b2a"
+  },
+  "drills/package-review.pdf": {
+    "sha256": "87ff4f91f41fe660bf017ca6618a54c42231767f76fd17b115ea42124c49154c"
+  },
+  "drills/package-subtraction.pdf": {
+    "sha256": "ebd1728c13b27f209d59de335a3125dc0ddc4efd98785d47f791d0b705ad886e"
+  },
+  "drills/review-week-02-older.pdf": {
+    "sha256": "98cd5834f34167456b68392efe0c1b7962e21fe75178ebab9c647bc6deae659f"
+  },
+  "drills/review-week-02-younger.pdf": {
+    "sha256": "729a53f452b93a0114398502964e9ef0a4869092f41ed9e831cb310f0715fd93"
+  },
+  "drills/review-week-03-older.pdf": {
+    "sha256": "c8ff7a3a71bc031de56bcaaef1855d3424860c7263ce0b225591c504cb8955aa"
+  },
+  "drills/review-week-03-younger.pdf": {
+    "sha256": "b7c54a57e4ad25bdf761cd11e1d73cb69b57353627df95f1a1fcbeb8675ab2b6"
+  },
+  "drills/review-week-04-older.pdf": {
+    "sha256": "054babdd6858530ae6e47660c289592e5104ff0cadff185b062ce7d42c15aee6"
+  },
+  "drills/review-week-04-younger.pdf": {
+    "sha256": "48ceec7fce58d901af913c5b5643b623a37b5e7ad1ef8bb8b6490d26bf1ed67a"
+  },
+  "drills/review-week-05-older.pdf": {
+    "sha256": "f6639d0a4fc81c6eb52288bdb345f4c6f42c340c712a07986a3380f61175e13a"
+  },
+  "drills/review-week-05-younger.pdf": {
+    "sha256": "fdf008cae2165d124e17b6abe7caf4bbc2c0cec82d62f29815870476b48e6d9f"
+  },
+  "drills/review-week-06-older.pdf": {
+    "sha256": "37c1ba8c206d27a235694d06ce3527d639ab5f615c72d59f3979e25e97f0a2b8"
+  },
+  "drills/review-week-06-younger.pdf": {
+    "sha256": "8f6beb90c6dfe57eede16c2d4db36cfe4966fe39b813ecb146290f610801f40e"
+  },
+  "drills/review-week-06.pdf": {
+    "sha256": "7a357e77d432d234e5e3d46fb071418849bce499edf35098838c85aa9ab9c6ca"
+  },
+  "drills/review-week-07-older.pdf": {
+    "sha256": "b065e2406b92d72251f8897b5e5df55366fbc454b5d7b823c9406ae3904ed6fd"
+  },
+  "drills/review-week-07-younger.pdf": {
+    "sha256": "bb46e101ee71091bcd9379e9231f0790ebef25b45f9b86facfa3ef6c043357ac"
+  },
+  "drills/review-week-07.pdf": {
+    "sha256": "1ceb8ab1de215cdfcb58f3421b1e118435121d2453cd2ea2c3ab9531df265a6b"
+  },
+  "drills/review-week-08-older.pdf": {
+    "sha256": "b21ac2a614f59f1371680b653e26e9f357bca8df60c218d3d24205ae1cdf0ba1"
+  },
+  "drills/review-week-08-younger.pdf": {
+    "sha256": "12ae1f3130b84e37ed45b76f6a5729a060c55964d6f1ad082517e9df95e0c843"
+  },
+  "drills/review-week-08.pdf": {
+    "sha256": "cfa1145f74be7c3d92d2e6e985f3c73f32628532fd57e1e664525a3619dbc5f6"
+  },
+  "drills/review-week-09-older.pdf": {
+    "sha256": "8950ea28a1705149025b8ce75bb2864ac00d71611680c6ef0946072843159a65"
+  },
+  "drills/review-week-09-younger.pdf": {
+    "sha256": "dfc0ef72b6bde678cbfcf7e796579a16e683ad342dbf415738984983484a27f3"
+  },
+  "drills/review-week-09.pdf": {
+    "sha256": "d171f8df1ed849943991507f1d5b00ca1a04e3a8bb679a1eb9971d3c2aa0e793"
+  },
+  "drills/story-arc1.pdf": {
+    "sha256": "a27e5b0018cf2e3fad47ab9c004c7c229222b1b50c2c01fec7b46e41d2a8f47a"
+  },
+  "drills/story-arc2.pdf": {
+    "sha256": "92d0f2eaaa7eee1f7415d1e00befb03e0e6d5b65cb9e871af7621bfa89b62555"
+  },
+  "drills/subtraction-ones-0.pdf": {
+    "sha256": "30f5df0145e6c97e27a315052791109f868e350b869cf27fc4f575bbef6c61ad"
+  },
+  "drills/subtraction-ones-1.pdf": {
+    "sha256": "1fc577415e2d45f1993ec1507b6946bf1ab764ae8dab2125695b1d3788482c5c"
+  },
+  "drills/subtraction-ones-2.pdf": {
+    "sha256": "f6ebd5e44695eadaf14a6aa7a221931d88635e612fd63efe3d8288a5ba04e81e"
+  },
+  "drills/subtraction-ones-3.pdf": {
+    "sha256": "b6ca94ca4e3dff922b18bfef63c450c1bc7a28e0ba2080a7691bc1177c39a9a5"
+  },
+  "drills/subtraction-ones-4.pdf": {
+    "sha256": "22ac8beb1b50f51de4ae9a3be80fdc23fa6ccc23dff0d30039f5fce1c0c98852"
+  },
+  "drills/subtraction-ones-5.pdf": {
+    "sha256": "a5cc9464b4aa9a42bc91cf1a62ad9a560525669323e51374e3875dfe005f67e0"
+  },
+  "drills/subtraction-ones-6.pdf": {
+    "sha256": "bcaf5546410c0e460743f441885de340afbdf972e95ab6b054bd5ed623de8493"
+  },
+  "drills/subtraction-ones-7.pdf": {
+    "sha256": "bfe6b439de80817ac10c6f17f3f95303c4dafe32c6daf5d712f98b84dafd7944"
+  },
+  "drills/subtraction-ones-8.pdf": {
+    "sha256": "2547835ead74cb05f7ef918c8b847acffa225d5ae7b5a65df1e4670b9066f4bd"
+  },
+  "drills/subtraction-ones-9.pdf": {
+    "sha256": "9448884271e07e893cc839eef302dbc8e3b3230bf03308c5b47fd0b2c060c29e"
+  },
+  "drills/subtraction-set-A.pdf": {
+    "sha256": "bf7d56eb616e32d1ac986b2b1be27b7a463329f8b172ab256d82e05395d9ca4d",
+    "challenge": 0
+  },
+  "drills/subtraction-set-B.pdf": {
+    "sha256": "33bf6457f104919afc197e2d348f81d35be4ada0537d35241bd8c0c52600fd03",
+    "challenge": 9
+  },
+  "drills/subtraction-set-C.pdf": {
+    "sha256": "63ea513d485bf35ecfe9082177ebd0532ad560504b761cd22674234fb70f922b",
+    "challenge": 9
+  },
+  "drills/subtraction-sheet-01.pdf": {
+    "sha256": "773d584b8e4e0f6ca23d85df004b0afe80b9a685a387b0ed77854f152e04faa3"
+  },
+  "drills/subtraction-sheet-02.pdf": {
+    "sha256": "79cfab34bb7deab499aa7d530ae08af752830a508df47f306894c55d4caf5770"
+  },
+  "drills/subtraction-sheet-03.pdf": {
+    "sha256": "651ea4b1170d4742b23a0eef885134b1736f71a1ae5d855e7ccbfb5997f3bc63"
+  },
+  "drills/subtraction-sheet-04.pdf": {
+    "sha256": "0f5a05aa69e78818653e679db16c024f034a9587fd2ff0fe34b766e58160f9f2"
+  },
+  "drills/subtraction-sheet-05.pdf": {
+    "sha256": "e576201d9d9622174f07cdc462f854933209bdbd5d528a888893b3a1de6bd94a"
+  },
+  "drills/subtraction-sheet-06.pdf": {
+    "sha256": "57bbd6027493ccad0802a48dc9fb8a72ced280a275c58d4659b2ba33ffe32173"
+  },
+  "drills/subtraction-sheet-07.pdf": {
+    "sha256": "10b7c482bd5724257082d093afcc617da94dd6fbe02e1957e8746bc3b61671fa"
+  },
+  "drills/subtraction-sheet-08.pdf": {
+    "sha256": "0eb2a9a821f43d55c4b139e510a197ca6bae2d6fbb36468918407c8dd5c515d5"
+  },
+  "drills/subtraction-sheet-09.pdf": {
+    "sha256": "69d2e7a713ca49d812c91e4a8a9d384ca7f615e2e595ed217e4fedb29160f020"
+  },
+  "drills/subtraction-sheet-10.pdf": {
+    "sha256": "3643a2211f648932469efcdba79b38b04dce1b00af38aaa1be1960fe69e9d2d6"
+  },
+  "drills/test-early-addition-01.pdf": {
+    "sha256": "cbe539eb23b36655242cfa7c4a6471d1ed44592cfcb12030ec75e0059882d9e6"
+  },
+  "drills/test-early-addition-02.pdf": {
+    "sha256": "a8c03c43e31ebaf09a14d6f53adabe71a71bf8bb9a402c49450ed41c32f1558c"
+  }
+}

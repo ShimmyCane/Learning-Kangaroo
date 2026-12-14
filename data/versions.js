@@ -1,5 +1,6 @@
 // Version tracker: one entry per change, newest first. Shown in each page's settings.
 window.LK_VERSIONS = [
+  { version: "2.0.15", date: "2026-12-14", page: "drills/subtraction-set-B.pdf, drills/subtraction-set-C.pdf", summary: "Sets B and C are restored to the versions built on 13 December, with their challenge items. Every printed worksheet is now checked against its approved copy." },
   { version: "2.0.14", date: "2026-12-14", page: "past/index.html, js/points.js", summary: "Points and credits for the older track's printed sets: basic questions 1 point each, up to 10 a set; challenge 5 points each, no limit; one credit for every 50 points." },
   { version: "2.0.13", date: "2026-12-14", page: "schedule/topics.js, schedule/plan.js, past/index.html", summary: "Saturday sessions come from the planner, not by hand: for the older track only, set B in week 2 and set C in week 3, each with that week's reviews. The younger track has none." },
   { version: "2.0.12", date: "2026-12-14", page: "past/index.html, data/next-steps.js", summary: "The older track's Planner shows its Saturdays: Saturday 19 December, subtraction set B with the week 2 reviews; Saturday 26 December, subtraction set C with the week 3 reviews." },
