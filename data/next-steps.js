@@ -14,6 +14,16 @@ window.LK_NEXT = {
   older: {
     updated: "2026-12-14",
     source: "First draft, from the plan and the family's notes (the note asked for two-digit addition and four-step work). To be replaced by the periodic LLM update.",
+    sessions: [
+      { date: "2026-12-19", label: "Saturday 19 December", print: [
+        { text: "Subtraction set B", pdf: "drills/subtraction-set-B.pdf" },
+        { text: "Reviews: addition, subtraction and four-step + and − (week 2)", pdf: "drills/review-week-02-older.pdf" }
+      ] },
+      { date: "2026-12-26", label: "Saturday 26 December", print: [
+        { text: "Subtraction set C", pdf: "drills/subtraction-set-C.pdf" },
+        { text: "Reviews: the other review topics (week 3)", pdf: "drills/review-week-03-older.pdf" }
+      ] }
+    ],
     items: [
       "Four-step + and −: starts this week; review sheets follow in weeks 3 and 4.",
       "Two-digit addition with carrying: starts this week; the family noted it as a weak spot.",

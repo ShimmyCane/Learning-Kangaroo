@@ -92,6 +92,7 @@
     });
 
     return `<section class="panel child" id="${t.id}"><h2>${esc(t.name)}</h2>` +
+      (() => { const n = (window.LK_NEXT || {})[t.who]; if (!n || !n.sessions) return ""; return `<h3>Saturdays</h3><ul class="plain">${n.sessions.map(x => `<li><b>${esc(x.label)}</b><div>${x.print.map(p => `<a class="btn go" href="../${esc(p.pdf)}" target="_blank" rel="noopener">🖨️ ${esc(p.text)}</a>`).join(" ")}</div></li>`).join("")}</ul>`; })() +
       (() => { const n = (window.LK_NEXT || {})[t.who]; if (!n) return ""; return `<h3>Next steps</h3><p class="muted"><small>Updated ${esc(n.updated)} · ${esc(n.source)}</small></p><ul class="plain">${n.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`; })() +
       `<h3>Plan and print</h3>${plan}` +
       `<h3>Done</h3>${done}` +
