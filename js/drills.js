@@ -510,7 +510,7 @@
   const REVIEW_KIND = {
     add2_nocarry: 'add', add2_carry: 'add', add34: 'add',
     sub2_noborrow: 'sub', sub2_borrow: 'sub', sub3: 'sub',
-    multi_plain: 'multi', multi_brackets: 'multi',
+    multi_plain: 'multi', multi_brackets: 'multi', multi_four_step: 'multi',
   };
   const reviewVsum = q => `<div class="cell"><div class="sum${q.wide ? ' wide' : ''}"><div>${q.a}</div><div class="bot"><span class="op">${q.op}</span>${q.b}</div><div class="rule"></div></div></div>`;
 
@@ -537,6 +537,8 @@
       sub2_borrow: () => { const b = ri(10, 89), a = ri(b + 1, 99); return (a % 10) < (b % 10) ? { op: '−', a, b, answer: a - b } : null; },
       sub3: () => { const b = ri(100, 899), a = b + ri(1, 99); return { op: '−', a, b, answer: a - b, wide: true }; },
       multi_plain: () => { const P = MULTI_PLAIN[ri(0, MULTI_PLAIN.length - 1)](num25(), num25(), num25(), num25()); return P.steps.every(s => s >= 0 && s <= 99) ? { t: P.t, v: P.steps[P.steps.length - 1] } : null; },
+      // Four numbers, three steps: the same problems as multi_plain, tracked separately for the older track.
+      multi_four_step: () => make.multi_plain(),
       multi_brackets: () => { const P = MULTI_BRACKETS[ri(0, MULTI_BRACKETS.length - 1)](num25(), num25(), num25(), num25()); return P.steps.every(s => s >= 0 && s <= 99) ? { t: P.t, v: P.steps[P.steps.length - 1] } : null; },
     };
 

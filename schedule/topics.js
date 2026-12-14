@@ -2,6 +2,8 @@
    `week` is the plan week in which the topic is first learned (week 1 starts on `start`).
    Edit `week` or add `learned` (a date, YYYY-MM-DD) when the real date is known.
    Set `mastered: true` to stop its reviews. Do not delete an entry: keep the history.
+   `track` (optional): 'older' or 'younger' when the topic is for one track only; left out means both. The names of the
+   children are kept in the database (table lkg_children), never here.
    Works in Node (module.exports) and in the browser (window.LKTopics). */
 (function (root) {
 var TOPICS = {
@@ -24,6 +26,7 @@ var TOPICS = {
     { id: 'multi_plain', label: 'Multi-step + and −, mostly one-digit', week: 6, kind: 'multi', worksheet: 'multi-step-01' },
     { id: 'multi_brackets', label: 'Multi-step with brackets', week: 7, kind: 'multi', worksheet: 'multi-step-01 (back)' },
     { id: 'sub3', label: 'Three-digit subtraction', week: 8, kind: 'vertical', worksheet: 'subtraction-sheet-01 (back)' },
+    { id: 'multi_four_step', label: 'Four-step + and − (older track)', week: 2, track: 'older', kind: 'multi', worksheet: 'multi-step (sheets 1–10)' },
   ],
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = TOPICS;
