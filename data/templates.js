@@ -40,6 +40,11 @@ window.LK_TEMPLATES = {
       note: "The rule is never printed. The child finds it."
     },
     {
+      id: "make-tens", reviewed: false, name: "Make tens (cards)", sheets: 10, hidden_rules: null,
+      numbers: "Cards from 1 to 9; two to ten cards a problem; every problem makes at least one ten. Two problems on the front, one on the back.",
+      note: "No hidden rule. The child groups the cards into tens, writes how many tens and what is left, then the total."
+    },
+    {
       id: "review", reviewed: false, name: "Review (spaced)", sheets: null, hidden_rules: null,
       numbers: "Questions due from the review plan, placed in the week they fall due.",
       note: "Intervals 3, 7, 14, 30 and 60 days; a shaky or missed mark adds a review two days later."

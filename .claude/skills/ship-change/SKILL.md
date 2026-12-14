@@ -20,6 +20,7 @@ Work through these steps in order. Stop at the first failure and report it.
 6. **Push.** `git push -u origin <current branch>`. Never force-push. If the branch's PR is already merged, pushing to it is still fine; open a new PR for the new commits.
 7. **Draft PR.** Only if no open PR exists for the branch. Title in plain words, body with what changed and the checks run, ending with the Claude Code footer. Create it as a draft.
 8. **Merge only when the user asks.** Then: mark ready (`POST repos/ShimmyCane/Learning-Kangaroo/pulls/<n>/ccr/ready_for_review`), then squash-merge with `PUT .../pulls/<n>/merge` using the head SHA. If it reports conflicts, merge main into the branch (no rebase), resolve, commit, push, and try again.
-9. **Report.** Say what was merged or pushed, the commit or PR number, and what is still untested (for example a live sign-in, which cannot be checked from the sandbox).
+9. **Close the notes.** After the merge, every family note this change addressed is set to `done` in `lkg_notes` (see the family-notes skill). Notes that are only answered in `convo/`, or not built yet, stay open.
+10. **Report.** Say what was merged or pushed, the commit or PR number, and what is still untested (for example a live sign-in, which cannot be checked from the sandbox).
 
 Do not merge, push to main, or open a PR unless the user asked in this conversation.

@@ -3,6 +3,8 @@
    The database log-in stays in the drawer that app.js builds. Pages without that drawer get one from mount().
    Notes are kept on this device (localStorage) until the database step. Works in the browser (window.LKSettings). */
 (function (root) {
+  // Where the site's folder is, from this script's own address (so links work from any folder).
+  var BASE = (document.currentScript && document.currentScript.src || '').replace(/js\/settings\.js.*$/, '');
   "use strict";
   const KEY = "lk.notes.v1";
   const STATUSES = [["open", "Open"], ["done", "Done"], ["archived", "Archived"]];
@@ -38,7 +40,14 @@
       <div class="lk-sync"><button type="button" class="btn quiet" data-lk="sync">Sync notes</button> <small data-lk="sync-msg"></small></div>
       <ul class="plain lk-notes" data-lk="notes"></ul>
       <h3>Version tracker</h3>
-      <ul class="plain">${versions().slice(0, 8).map(x => `<li><b>${esc(x.version)}</b> · ${esc(x.date)} · ${esc(x.page)}<br><small>${esc(x.summary)}</small></li>`).join("")}</ul>`;
+      <ul class="plain">${versions().slice(0, 8).map(x => `<li><b>${esc(x.version)}</b> · ${esc(x.date)} · ${esc(x.page)}<br><small>${esc(x.summary)}</small></li>`).join("")}</ul>
+      <h3>Earlier versions and retired worksheets</h3>
+      <ul class="plain">
+        <li><a href="${BASE}archive/v1-2026-12-13/index.html">Version 1 · the site before the reimagining (13 Dec)</a></li>
+        <li><a href="${BASE}library/index.html?level=archive">Retired worksheets</a></li>
+        <li><a href="${BASE}archive/prototype-2026-12-14/">Prototypes (14 Dec)</a></li>
+        <li><a href="${BASE}archive/notes-2026-12-14/">Older design notes (14 Dec)</a></li>
+      </ul>`;
   }
 
   // Sends the notes to the database and takes back the merged list. Only when signed in; otherwise the notes stay on this device.

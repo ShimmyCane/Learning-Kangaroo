@@ -265,8 +265,8 @@
       // Cover-style frame: title and name slot on the front, title on the back, a blurb at the bottom right,
       // and wider side margins for scratch work.
       const blurb = blurbFor('add', n, opts);
-      const frontHtml = frame(`Two-digit addition · sheet ${n}`, frontGrid, blurb, true, undefined, undefined, flagRow(n));
-      const backHtml = frame(`Three- and four-digit addition · sheet ${n}`, backGrid, blurb, false, undefined, undefined, undefined, opts.extras ? extrasBlock(n) : undefined);
+      const frontHtml = frame(`LK-DA${n} · Two-digit addition · sheet ${n}`, frontGrid, blurb, true, undefined, undefined, flagRow(n));
+      const backHtml = frame(`LK-DA${n} · Three- and four-digit addition · sheet ${n}`, backGrid, blurb, false, undefined, undefined, undefined, opts.extras ? extrasBlock(n) : undefined);
       return { n, front: frontHtml, back: backHtml, checks };
     }
     const frontHtml = '<div class="page"><div class="grid">' + frontGrid + '</div></div>';
@@ -308,8 +308,8 @@
     const backGrid = problems.slice(2).map((p, i) => cell(p, i + 2)).join('');
     const css = '<style>.tens-cell{padding:14px 0;border-bottom:1px dashed #bbb}.tens-q{font-size:20px;margin:6px 0}.tens-q b{font-size:24px}</style>';
     const blurb = opts.blurb || '';
-    const front = css + frame(`Make tens · sheet ${n}`, frontGrid, blurb, true, undefined, undefined, undefined);
-    const back = frame(`Make tens · sheet ${n}, back`, backGrid, blurb, false);
+    const front = css + frame(`LK-DT${n} · Make tens · sheet ${n}`, frontGrid, blurb, true, undefined, undefined, undefined);
+    const back = frame(`LK-DT${n} · Make tens · sheet ${n}, back`, backGrid, blurb, false);
     return { n, front, back, checks };
   }
 
@@ -378,7 +378,7 @@
     const name = withName ? '<div class="name">Name <span class="line"></span></div>' : '';
     return `<div class="page roomy"><div class="head"><div><div class="title">${esc(title)}</div>${puzzle ? `<div class="sub">${esc(puzzle)}</div>` : ""}</div>${name}</div>` +
       `<div class="${gridClass || 'grid'}">${gridHtml}</div>${extrasHtml || ''}` +
-      `<div class="foot">${flagHtml || '<div></div>'}<div class="blurb">${esc(blurb)}</div></div></div>`;
+      `<div class="foot">${flagHtml || '<div class="pagemade">' + (withName ? 'Page 1 of 2' : 'Page 2 of 2') + ' · made ' + new Date().toISOString().slice(0, 10) + '</div>'}<div class="blurb">${esc(blurb)}</div></div></div>`;
   }
 
   // ---- Multi-step + and − worksheets, numbered 1–10 (two-sided, no answer key) ----
@@ -438,8 +438,8 @@
     const cell = q => `<div class="cell hz"><div class="prob">${esc(q.t)} = <span class="ans"></span></div></div>`;
     const blurb = blurbFor('multi', n, opts);
     const puzzle = 'Puzzle: what do all the answers share?';
-    const frontHtml = frame(`Multi-step + and − · sheet ${n}`, plain.map(cell).join(''), blurb, true, 'two', puzzle, flagRow(n));
-    const backHtml = frame(`Multi-step with brackets · sheet ${n}`, brackets.map(cell).join(''), blurb, false, 'two', puzzle, undefined, opts.extras ? extrasBlock(n) : undefined);
+    const frontHtml = frame(`LK-DM${n} · Multi-step + and − · sheet ${n}`, plain.map(cell).join(''), blurb, true, 'two', puzzle, flagRow(n));
+    const backHtml = frame(`LK-DM${n} · Multi-step with brackets · sheet ${n}`, brackets.map(cell).join(''), blurb, false, 'two', puzzle, undefined, opts.extras ? extrasBlock(n) : undefined);
     return { n, front: frontHtml, back: backHtml, checks };
   }
 
@@ -499,8 +499,8 @@
     for (const q of back) if (q.a - q.b !== q.answer) checks.push(`back ${q.a}-${q.b}`);
 
     const blurb = blurbFor('sub', n, opts);
-    const frontHtml = frame(`Two-digit subtraction · sheet ${n}`, front.map(q => subVsum(q)).join(''), blurb, true, 'grid', SUB_PUZZLE, flagRow(n));
-    const backHtml = frame(`Three-digit subtraction · sheet ${n}`, back.map(q => subVsum(q, true)).join(''), blurb, false, 'two', SUB_PUZZLE, undefined, opts.extras ? extrasBlock(n) : undefined);
+    const frontHtml = frame(`LK-DS${n} · Two-digit subtraction · sheet ${n}`, front.map(q => subVsum(q)).join(''), blurb, true, 'grid', SUB_PUZZLE, flagRow(n));
+    const backHtml = frame(`LK-DS${n} · Three-digit subtraction · sheet ${n}`, back.map(q => subVsum(q, true)).join(''), blurb, false, 'two', SUB_PUZZLE, undefined, opts.extras ? extrasBlock(n) : undefined);
     return { n, front: frontHtml, back: backHtml, checks };
   }
 
@@ -570,13 +570,13 @@
 
     const blurb = blurbFor('review', week, opts);
     const frontGrid = vertical.map(q => reviewVsum(q)).join('');
-    const frontHtml = frame(`Review · week ${week}`, frontGrid, blurb, true, 'grid', undefined, flagRow(week));
+    const frontHtml = frame(`LK-DR${week} · Review · week ${week}`, frontGrid, blurb, true, 'grid', undefined, flagRow(week));
     let backHtml;
     if (multi.length) {
       const cells = multi.map(q => `<div class="cell hz"><div class="prob">${esc(q.t)} = <span class="ans"></span></div></div>`).join('');
-      backHtml = frame(`Review · week ${week} · multi-step`, cells, blurb, false, 'two');
+      backHtml = frame(`LK-DR${week} · Review · week ${week} · multi-step`, cells, blurb, false, 'two');
     } else {
-      backHtml = frame(`Scratch work · week ${week}`, '', blurb, false, 'grid');
+      backHtml = frame(`LK-DR${week} · Scratch work · week ${week}`, '', blurb, false, 'grid');
     }
     // The key: each item with its answer, so an on-screen sheet can check the child's answers.
     var items = { vertical: vertical.map(function (q) { return { label: q.a + ' ' + q.op + ' ' + q.b, answer: q.answer, topic: q.topic }; }), multi: multi.map(function (q) { return { label: q.t, answer: q.v, topic: q.topic }; }) };
@@ -607,8 +607,8 @@
     }
     for (const q of sums) if (q.a + q.b !== q.answer || (q.a % 10) + (q.b % 10) > 9) checks.push('early ' + q.a + '+' + q.b);
     const cells = sums.map(q => `<div class="early-cell"><div class="early-sum"><div>${q.a}</div><div class="bot"><span class="op">+</span>${q.b}</div><div class="rule"></div></div></div>`).join('');
-    const front = frame(`Addition, early · sheet ${n}`, cells, blurbFor('add', n, {}), true, 'early-front', undefined, flagRow(n));
-    const back = frame(`Show your working · sheet ${n}`, '<div class="early-work">Use this space to show how you got each answer. Draw, count, or write it out.</div>', blurbFor('add', n + 1, {}), false, 'early-front');
+    const front = frame(`LK-DE${n} · Addition, early · sheet ${n}`, cells, blurbFor('add', n, {}), true, 'early-front', undefined, flagRow(n));
+    const back = frame(`LK-DE${n} · Show your working · sheet ${n}`, '<div class="early-work">Use this space to show how you got each answer. Draw, count, or write it out.</div>', blurbFor('add', n + 1, {}), false, 'early-front');
     return { n, front, back, checks, sums };
   }
   const api = { MULTI_RULES, SUB_RULES, buildEarlySheet, EARLY_CSS, buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, buildTensSheet, blurbFor, titleCard, buildReviewSheet, frame, flagRow, extrasBlock, CSS, NAMES, RULES };

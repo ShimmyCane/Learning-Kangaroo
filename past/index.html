@@ -14,8 +14,7 @@
     <a href="../index.html">Home</a>
     <a href="../create/" class="">1 Create</a>
     <a href="../templates/" class="">2 Templates</a>
-    <a href="../review/" class="">3 Review</a>
-    <a href="../past/" class="on">4 Planner</a>
+    <a href="../past/" class="on">3 Planner</a>
     <a href="../library/">Library</a>
     <a href="../research/">Research</a>
   </nav>
@@ -23,7 +22,7 @@
     <a class="door" href="#joey"><b id="btnJoey">Joey</b><span>Younger track: plan, print and results.</span></a>
     <a class="door" href="#roo"><b id="btnRoo">Roo</b><span>Older track: plan, print and results.</span></a>
   </div>
-  <p class="muted">More detail: <a href="notebook.html">notebook</a> · <a href="scrapbook.html">scrapbook</a> · <a href="answers.html">answers and results</a> · <a href="chest.html">skill chest</a></p>
+  <p class="muted"><a href="#all">Show both children</a> · <a href="../review/maker.html">Log marks and homework</a> · More detail: <a href="notebook.html">notebook</a> · <a href="scrapbook.html">scrapbook</a> · <a href="answers.html">answers and results</a> · <a href="chest.html">skill chest</a></p>
   <div id="children"></div>
 </main>
 <script src="../data/versions.js"></script>
@@ -63,10 +62,10 @@
     // The plan: one row per week, with the review sheet to print.
     const rows = (plans[t.who] || []).map(w => {
       const print = w.pdf ? `<a class="btn go" href="../${esc(w.pdf)}" target="_blank" rel="noopener">🖨️ Print review</a>` : "<span class=\"muted\">no review yet</span>";
-      return `<tr><td>Week ${esc(w.week)}</td><td>${esc(w.start)}</td><td>${esc(w.fresh || "consolidation")}</td><td>${esc(w.review || "—")}</td><td>${print}</td></tr>`;
+      return `<div class="wk" style="border-top:1px solid #e4dccb;padding:10px 0"><div><b>Week ${esc(w.week)}</b> · starts ${esc(w.start)}</div><div><small>New:</small> ${esc(w.fresh || "consolidation")}</div><div><small>Review this week:</small> ${esc(w.review || "—")}</div><div style="margin-top:6px">${print}</div></div>`;
     }).join("");
     const plan = rows
-      ? `<div class="scroll"><table class="plan"><thead><tr><th>Week</th><th>Starts</th><th>New</th><th>Review this week</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+      ? `<div class="weeks">${rows}</div>`
       : "<p class=\"muted\">No plan yet.</p>";
 
     // What was done: notebook entries and marks.
@@ -98,6 +97,11 @@
       "</section>";
   }).join("");
   document.getElementById("children").innerHTML = html;
+  // One child at a time. The choice is in the address (#joey, #roo); #all shows both.
+  const show = which => document.querySelectorAll("section.child").forEach(sec => { sec.hidden = !(which === "all" || sec.id === which); });
+  const pick = () => { const h = location.hash.slice(1); show(h === "roo" || h === "all" ? h : "joey"); };
+  window.addEventListener("hashchange", pick);
+  pick();
 })();
 </script>
 </body>
