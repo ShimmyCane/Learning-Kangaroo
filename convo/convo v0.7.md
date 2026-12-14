@@ -38,3 +38,12 @@
 ## Research: study links
 
 The research was done. None of the nine topics has a link yet. The sandbox cannot open the sites the search found (khanacademy.org, mathsisfun.com, thinktv.pbslearningmedia.org), so no link could be checked. To finish: allow those hosts in the environment settings, and the research can be run again.
+
+## To-do (kept for when there is time, D4)
+
+- Move the page-specific inline style blocks into `css/look.css`, one page at a time, and check each page at phone width (notebook and scrapbook overflow the phone width now).
+- Research study links once the sandbox can reach the education sites (see above).
+- Scenes: draw a scene and save it to the family database (the child page's open note). Not built.
+- Versions: each small fix goes up by one patch number (2.1.2, 2.1.3, ...), bumped by hand.
+- Creator follow-ups from the form (C10 printing, C12 storage): check the printed output once on a real printer.
+- Keep the old review page's address pointing at the review tab once it is finished.
