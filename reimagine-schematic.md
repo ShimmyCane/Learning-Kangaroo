@@ -98,4 +98,5 @@ The tutor section (rooms, capstones) is not part of this repo.
 
 ## Build log
 
-- **Templates (door 2), first step:** `data/templates.js` holds the rules as data (11 rules, 4 templates). `tools/check_templates.js` fails if the data and the hidden rules in `js/drills.js` disagree. `templates/index.html` is an editor: change a sheet's rule (with examples of answers that follow it), add a rule, and download the updated file. The generators still read their rules from `js/drills.js`, so a downloaded change is not printed until the generators read `data/templates.js`. That step is next.
+- **Templates (door 2), first step:** `data/templates.js` holds the rules as data (11 rules, 4 templates). `templates/index.html` is an editor: change a sheet's rule (with examples of answers that follow it), add a rule, and download the updated file. `tools/check_templates.js` checks the data against the generators sheet by sheet.
+- **Templates, second step:** the generators (`js/drills.js`) now read their hidden rules from `data/templates.js`. Thirty sheets (multi-step, subtraction, addition, families 1–10) were built before and after and are identical, so nothing printed changes. The review and story builders are not yet switched.

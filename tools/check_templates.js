@@ -1,4 +1,5 @@
-// Checks that data/templates.js agrees with the hidden rules the generators use (js/drills.js).
+// Checks that the generators (js/drills.js) use the hidden rules in data/templates.js, sheet by sheet.
+// The generators read the rules from the data, so this guards against a rule being typed in again by hand.
 // Run: node tools/check_templates.js
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');

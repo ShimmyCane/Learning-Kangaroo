@@ -288,6 +288,19 @@
   // ---- Extras on a back page (data/extras.js): one bonus (◆) and one challenge (★) per sheet number ----
   // Only the bonus text and the challenge's intro, text, note and source are printed. The bonus note and answers stay off the page.
   const EXTRAS = root.LKExtras || (typeof module !== 'undefined' && module.exports ? require('../data/extras.js') : null);
+  // The hidden rules come from data/templates.js: window.LK_TEMPLATES in the browser, read from the file in Node.
+  const TEMPLATES = root.LK_TEMPLATES || (typeof module !== 'undefined' && module.exports ? loadTemplates() : null);
+  function loadTemplates() {
+    const fs = require('fs'), path = require('path'), vm = require('vm');
+    const ctx = { window: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'data', 'templates.js'), 'utf8'), ctx);
+    return ctx.window.LK_TEMPLATES;
+  }
+  // The hidden-rule functions for a template, one per sheet, in order.
+  function rulesFor(id) {
+    const t = TEMPLATES.templates.find(x => x.id === id);
+    return t.hidden_rules.map(rid => { const r = TEMPLATES.rules.find(x => x.id === rid); return new Function('v', 'return (' + r.test + ');'); });
+  }
   function extrasBlock(n) {
     const b = EXTRAS.bonusFor(n), c = EXTRAS.challengeFor(n);
     return `<div class="extras"><div class="xbox bonus"><div class="xlabel">◆ Bonus</div>${esc(b.text)}</div>` +
@@ -355,18 +368,7 @@
 
   // The rule behind each multi-step sheet. Every answer on the sheet (front and back) satisfies it.
   // The sheet only asks the child to find it: the rule itself is never printed.
-  const MULTI_RULES = [
-    v => v % 2 === 0,      // 1: every answer is even
-    v => v % 10 === 5,     // 2: every answer ends in 5
-    v => v < 50,           // 3: every answer is under 50
-    v => v % 10 === 0,     // 4: every answer is a multiple of 10
-    v => v % 10 === 7,     // 5: every answer ends in 7
-    v => v > 50,           // 6: every answer is over 50
-    v => v % 2 === 1,      // 7: every answer is odd
-    v => v % 10 === 9,     // 8: every answer ends in 9
-    v => v >= 20 && v <= 40, // 9: every answer is from 20 to 40
-    v => v % 10 === 3,     // 10: every answer ends in 3
-  ];
+  const MULTI_RULES = rulesFor('multi-step'); // one per sheet, from data/templates.js
 
   function buildMultiSheet(n, opts) {
     opts = opts || {};
@@ -416,8 +418,7 @@
   // the child to find it.
   // Subtraction rules: the multi-step list, except sheet 4. "Multiple of 10" cannot be met with borrowing
   // (the ones digits match, so nothing borrows), so sheet 4 asks for answers that end in 1 instead.
-  const SUB_RULES = MULTI_RULES.slice();
-  SUB_RULES[3] = v => v % 10 === 1;
+  const SUB_RULES = rulesFor('subtraction'); // sheet 4 is "ends in 1" (see data/templates.js)
   const SUB_PUZZLE = 'Puzzle: what do all the answers share?';
   const subVsum = (q, wide) => `<div class="cell"${wide ? ' style="align-items:center"' : ''}><div class="sum${wide ? ' wide' : ''}"><div>${q.a}</div><div class="bot"><span class="op">−</span>${q.b}</div><div class="rule"></div></div></div>`;
 

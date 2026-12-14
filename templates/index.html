@@ -49,9 +49,9 @@
 
   <h2>Save</h2>
   <div class="panel">
-    <p>Changes are kept in this page until you reload. Download the file, then replace <code>data/templates.js</code> with it, and run <code>node tools/check_templates.js</code>.</p>
+    <p>Changes are kept in this page until you reload. Download the file and replace <code>data/templates.js</code> with it.</p>
     <div class="links"><button class="btn ok" id="download" type="button">Download templates.js</button></div>
-    <div class="warn"><b>Not yet wired in.</b> The sheets are still built by <code>js/drills.js</code>. Changing a rule here changes the data only, until the generators read this file. The checker tells you when the two disagree.</div>
+    <div class="warn"><b>How it is used.</b> The sheet makers read these rules from <code>data/templates.js</code>. After you replace the file, run <code>node tools/check_templates.js</code>, then rebuild the sheets that changed with their <code>tools/make_*.js</code> script.</div>
   </div>
 </main>
 <script src="../data/templates.js"></script>
