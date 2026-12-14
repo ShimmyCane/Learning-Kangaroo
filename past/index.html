@@ -23,7 +23,7 @@
     <a class="door" href="#joey"><b id="btnJoey">Joey</b><span>Younger track: plan, print and results.</span></a>
     <a class="door" href="#roo"><b id="btnRoo">Roo</b><span>Older track: plan, print and results.</span></a>
   </div>
-  <p class="muted">More detail: <a href="notebook.html">notebook</a> · <a href="scrapbook.html">scrapbook</a> · <a href="answers.html">answers and results</a> · <a href="chest.html">skill chest</a></p>
+  <p class="muted"><a href="#all">Show both children</a> · More detail: <a href="notebook.html">notebook</a> · <a href="scrapbook.html">scrapbook</a> · <a href="answers.html">answers and results</a> · <a href="chest.html">skill chest</a></p>
   <div id="children"></div>
 </main>
 <script src="../data/versions.js"></script>
@@ -98,6 +98,11 @@
       "</section>";
   }).join("");
   document.getElementById("children").innerHTML = html;
+  // One child at a time. The choice is in the address (#joey, #roo); #all shows both.
+  const show = which => document.querySelectorAll("section.child").forEach(sec => { sec.hidden = !(which === "all" || sec.id === which); });
+  const pick = () => { const h = location.hash.slice(1); show(h === "roo" || h === "all" ? h : "joey"); };
+  window.addEventListener("hashchange", pick);
+  pick();
 })();
 </script>
 </body>
