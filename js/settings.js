@@ -35,9 +35,20 @@
       <div class="lk-filter">
         <label>Show <select data-lk="filter"><option value="all">all</option>${STATUSES.map(([s, t]) => `<option value="${s}">${t}</option>`).join("")}</select></label>
       </div>
+      <div class="lk-sync"><button type="button" class="btn quiet" data-lk="sync">Sync notes</button> <small data-lk="sync-msg"></small></div>
       <ul class="plain lk-notes" data-lk="notes"></ul>
       <h3>Version tracker</h3>
       <ul class="plain">${versions().slice(0, 8).map(x => `<li><b>${esc(x.version)}</b> · ${esc(x.date)} · ${esc(x.page)}<br><small>${esc(x.summary)}</small></li>`).join("")}</ul>`;
+  }
+
+  // Sends the notes to the database and takes back the merged list. Only when signed in; otherwise the notes stay on this device.
+  function syncIfSigned(scope, explicit) {
+    const msg = scope && scope.querySelector('[data-lk="sync-msg"]');
+    const say = t => { if (msg) msg.textContent = t; };
+    if (!root.LKFamily || !root.LKFamily.signedIn || !root.LKFamily.signedIn()) { if (explicit) say("Sign in first (the database section). Kept on this device."); return; }
+    say("Syncing…");
+    root.LKFamily.syncNotes(load()).then(merged => { save(merged); if (scope._lkDraw) scope._lkDraw(); const m2 = scope.querySelector('[data-lk="sync-msg"]'); if (m2) m2.textContent = "Synced " + new Date().toLocaleTimeString() + "."; })
+      .catch(err => say("Not synced: " + err.message + ". Kept on this device."));
   }
 
   // Makes the notes list and wires the form, the filter and the status buttons inside `scope`.
@@ -60,17 +71,24 @@
       const ta = scope.querySelector("#lkNoteText"), text = ta.value.trim();
       if (!text) return;
       const notes = load();
-      notes.unshift({ id: uid(), text, page: pageName(), version: current().version, date: new Date().toISOString().slice(0, 10), status: "open" });
-      save(notes); ta.value = ""; draw();
+      const now = new Date().toISOString();
+      notes.unshift({ id: uid(), text, page: pageName(), version: current().version, date: now.slice(0, 10), status: "open", updated_at: now });
+      save(notes); ta.value = ""; draw(); syncIfSigned(scope);
       const count = scope.querySelector(".lk-notes-count"); if (count) count.textContent = "";
     });
     if (filter) filter.addEventListener("change", draw);
+    const msg = scope.querySelector('[data-lk="sync-msg"]');
+    const say = t => { if (msg) msg.textContent = t; };
+    const syncBtn = scope.querySelector('[data-lk="sync"]');
+    if (syncBtn) syncBtn.addEventListener("click", () => syncIfSigned(scope, true));
     list.addEventListener("click", e => {
       const b = e.target.closest("button[data-status]"); if (!b) return;
-      const notes = load().map(n => n.id === b.dataset.id ? Object.assign({}, n, { status: b.dataset.status }) : n);
-      save(notes); draw();
+      const now = new Date().toISOString();
+      const notes = load().map(n => n.id === b.dataset.id ? Object.assign({}, n, { status: b.dataset.status, updated_at: now }) : n);
+      save(notes); draw(); syncIfSigned(scope);
     });
     draw();
+    scope._lkDraw = draw;
   }
 
   // For pages with no settings drawer yet: a gear and a drawer with the same sections.
