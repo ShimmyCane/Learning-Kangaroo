@@ -137,6 +137,7 @@
         <div id="drawerExtra">${extra}</div>
         <h3>Pages</h3>
         <ul>${links.filter(([h]) => new URL(SITE + h, location.href).pathname !== location.pathname).map(([h, t]) => `<li><a href="${SITE + h}">${t}</a></li>`).join("")}</ul>
+        ${window.LKSettings ? window.LKSettings.html("") : ""}
         <h3>Database</h3>
         <p><small id="syncMsg">${esc(sync.message)}</small></p>
         <form id="signForm" class="row" hidden>
@@ -155,6 +156,7 @@
       <pre class="errors noprint" id="errors" hidden></pre>`);
     const top = document.querySelector(".top");
     if (top && !document.getElementById("pill")) top.insertAdjacentHTML("beforeend", `<span class="chip noprint" id="pill">💾 this device</span>`);
+    if (window.LKSettings) window.LKSettings.wire(document.getElementById("drawer"));
     const drawer = document.getElementById("drawer"), form = document.getElementById("signForm");
     const refreshForm = () => { form.hidden = !!sync.session || !ok(); document.getElementById("signOut").hidden = !sync.session; };
     document.getElementById("gear").addEventListener("click", () => { drawer.hidden = !drawer.hidden; if (!drawer.hidden) refreshForm(); });
