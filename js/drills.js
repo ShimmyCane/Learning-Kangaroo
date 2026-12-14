@@ -274,6 +274,45 @@
     return { n, front: frontHtml, back: backHtml, checks };
   }
 
+  // Make tens (cards): the child draws cards, groups them to make tens, then writes the total.
+  // Two problems on the front, one on the back. Each card is 1–9; a problem has 2–10 cards and always makes at least one ten.
+  function buildTensSheet(n, opts) {
+    opts = opts || {};
+    const R = mulberry(20270700 + n);
+    const ri = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
+    const checks = [];
+    const problems = [];
+    const makeProblem = (count) => {
+      for (let guard = 0; guard < 20000; guard++) {
+        const cards = [];
+        for (let i = 0; i < count; i++) cards.push(ri(1, 9));
+        const total = cards.reduce((s, c) => s + c, 0);
+        if (total < 10) continue;
+        return { cards, total, tens: Math.floor(total / 10), left: total % 10 };
+      }
+      checks.push('tens ' + count);
+      return null;
+    };
+    // Counts: front 4 and 6 cards on early sheets; later sheets use 2–10.
+    const counts = n <= 3 ? [4, 6, 5] : [ri(2, 10), ri(2, 10), ri(2, 10)];
+    counts.forEach(c => { const p = makeProblem(c); if (p) problems.push(p); });
+
+    for (const p of problems) {
+      const sum = p.cards.reduce((s, c) => s + c, 0);
+      if (sum !== p.total || p.tens * 10 + p.left !== p.total || p.cards.length < 2 || p.cards.length > 10) checks.push('tens sum ' + p.cards.join(','));
+    }
+
+    const cell = (p, i) => `<div class="cell tens-cell"><div class="tens-q">${i + 1}. Cards: ${p.cards.map(c => `<b>${c}</b>`).join(' &nbsp; ')}</div>` +
+      `<div class="tens-q">Make tens. Tens: <span class="line"></span> &nbsp; Left over: <span class="line"></span> &nbsp; Total: <span class="line"></span></div></div>`;
+    const frontGrid = problems.slice(0, 2).map(cell).join('');
+    const backGrid = problems.slice(2).map((p, i) => cell(p, i + 2)).join('');
+    const css = '<style>.tens-cell{padding:14px 0;border-bottom:1px dashed #bbb}.tens-q{font-size:20px;margin:6px 0}.tens-q b{font-size:24px}</style>';
+    const blurb = opts.blurb || '';
+    const front = css + frame(`Make tens · sheet ${n}`, frontGrid, blurb, true, undefined, undefined, undefined);
+    const back = frame(`Make tens · sheet ${n}, back`, backGrid, blurb, false);
+    return { n, front, back, checks };
+  }
+
   // ---- Blurb bank and story arcs (data/blurbs.js) ----
   // A sheet takes its line from the bank by default. A worksheet can be given its own line (the `blurb`
   // option, e.g. one the LLM wrote while planning the sheet); that line is used as it is.
@@ -570,7 +609,7 @@
     const back = frame(`Show your working · sheet ${n}`, '<div class="early-work">Use this space to show how you got each answer. Draw, count, or write it out.</div>', blurbFor('add', n + 1, {}), false, 'early-front');
     return { n, front, back, checks, sums };
   }
-  const api = { MULTI_RULES, SUB_RULES, buildEarlySheet, EARLY_CSS, buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, blurbFor, titleCard, buildReviewSheet, frame, flagRow, extrasBlock, CSS, NAMES, RULES };
+  const api = { MULTI_RULES, SUB_RULES, buildEarlySheet, EARLY_CSS, buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, buildTensSheet, blurbFor, titleCard, buildReviewSheet, frame, flagRow, extrasBlock, CSS, NAMES, RULES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LKDrills = api;
 })(typeof self !== 'undefined' ? self : this);

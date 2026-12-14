@@ -134,7 +134,7 @@
   <h2 class="make-title step">Make more sheets from a number</h2>
 <p class="note">Pick a kind and a sheet number. The same number always gives the same sheet, and any number works, so you can make as many as you need. The sheet is built by the script (js/drills.js), not written by hand.</p>
 <div class="make">
-  <label>Kind <select class="field" id="kind"><option value="multi">Multi-step + and −</option><option value="add">Addition</option><option value="sub">Subtraction</option></select></label>
+  <label>Kind <select class="field" id="kind"><option value="multi">Multi-step + and −</option><option value="add">Addition</option><option value="sub">Subtraction</option><option value="tens">Make tens (cards)</option></select></label>
   <label>Sheet number <input class="field" id="sheetNo" type="number" min="1" step="1" value="11"></label>
   <label>Blurb (optional) <input class="field" id="blurbTxt" type="text" placeholder="leave blank for the bank" style="width:260px"></label>
   <button class="btn" id="sheetBtn" type="button">Make sheet</button>
@@ -183,7 +183,7 @@
     var n = parseInt(no.value, 10);
     if (!n || n < 1) { no.value = 1; n = 1; }
     var blurb = document.getElementById('blurbTxt').value;
-    var s = kind.value === 'multi' ? LKDrills.buildMultiSheet(n, { blurb: blurb }) : kind.value === 'sub' ? LKDrills.buildSubSheet(n, { blurb: blurb }) : LKDrills.buildAddSheet(n, { framed: true, blurb: blurb });
+    var s = kind.value === 'multi' ? LKDrills.buildMultiSheet(n, { blurb: blurb }) : kind.value === 'sub' ? LKDrills.buildSubSheet(n, { blurb: blurb }) : kind.value === 'tens' ? LKDrills.buildTensSheet(n, { blurb: blurb }) : LKDrills.buildAddSheet(n, { framed: true, blurb: blurb });
     out.innerHTML = s.front + s.back;
     if (s.checks.length) out.insertAdjacentHTML('afterbegin', '<p class="note">Check failed for sheet ' + n + ': ' + s.checks.length + ' problems. Try another number.</p>');
     pb.classList.remove('ctrl');
