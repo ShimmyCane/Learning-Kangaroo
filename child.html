@@ -96,6 +96,41 @@
        ${nx ? `<h3>Next steps</h3><ul class="plain">${nx.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}`
     : "<p class=\"muted\">Nothing planned yet.</p>";
 
+  // Draw a scene: a pen drawing with a title, saved for later refinement (the family database when signed in, else this device).
+  const pres = document.getElementById("presentBody");
+  pres.insertAdjacentHTML("beforeend", '<h3>Draw a scene</h3><p class="muted"><small>Draw an idea, a layout or a step. Give it a short title, then save it.</small></p><input id="sceneTitle" placeholder="Title" style="width:100%;margin:4px 0;padding:8px;border:1px solid #e4dccb;border-radius:8px"><div id="scenePad" style="height:260px;border:1px dashed #b8b0a0;border-radius:10px;background:#fff;position:relative;margin:4px 0"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn quiet" id="sceneUndo">Undo</button><button type="button" class="btn quiet" id="sceneClear">Clear</button><button type="button" class="btn go" id="sceneSave">Save scene</button></div><p id="sceneMsg" class="muted"><small></small></p><div id="sceneList"></div>');
+  const scenePad = document.getElementById("scenePad");
+  const sceneInk = window.LKInk ? LKInk.attach(scenePad) : null;
+  if (sceneInk) sceneInk.setActive(true);
+  document.getElementById("sceneUndo").addEventListener("click", () => sceneInk && sceneInk.undo());
+  document.getElementById("sceneClear").addEventListener("click", () => sceneInk && sceneInk.clear());
+  const sceneMsg = (t) => { document.querySelector("#sceneMsg small").textContent = t; };
+  const deviceScenes = () => read("lk.scenes." + track, []);
+  const drawScenes = (rows) => {
+    const list = document.getElementById("sceneList");
+    list.innerHTML = rows.length ? rows.map((r, i) => `<div style="border-top:1px solid #e4dccb;padding:8px 0"><b>${esc(r.title || "Untitled")}</b> <small>${esc(r.date || "")}</small><canvas width="260" height="170" data-i="${i}" style="display:block;background:#fff;border:1px solid #ddd;border-radius:8px;max-width:100%;margin-top:4px"></canvas></div>`).join("") : "<p class=\"muted\"><small>No scenes saved yet.</small></p>";
+    list.querySelectorAll("canvas").forEach(cv => { const r = rows[Number(cv.dataset.i)]; if (window.LKInk) LKInk.replay(cv, r.strokes || []); });
+  };
+  const loadScenes = async () => {
+    let rows = deviceScenes();
+    try { if (window.LKFamily) { await LKFamily.connect(); if (LKFamily.signedIn()) { const db = await LKFamily.getScenes(track); rows = db.map(r => ({ title: r.title, date: (r.created_at || "").slice(0, 10), strokes: r.strokes || [] })).concat(rows); } } } catch (e) { /* device only */ }
+    drawScenes(rows);
+  };
+  document.getElementById("sceneSave").addEventListener("click", async () => {
+    const title = document.getElementById("sceneTitle").value.trim() || "Untitled";
+    const strokes = sceneInk ? sceneInk.getStrokes() : [];
+    if (!strokes.length) { sceneMsg("Draw something first."); return; }
+    const row = { who: track, title: title, strokes: strokes };
+    try {
+      if (window.LKFamily && LKFamily.signedIn && LKFamily.signedIn()) { await LKFamily.saveScene(row); sceneMsg("Saved to the family database."); }
+      else { const d = deviceScenes(); d.unshift({ title: title, date: new Date().toISOString().slice(0, 10), strokes: strokes }); localStorage.setItem("lk.scenes." + track, JSON.stringify(d)); sceneMsg("Saved on this device (sign in to save it to the family database)."); }
+    } catch (e) { const d = deviceScenes(); d.unshift({ title: title, date: new Date().toISOString().slice(0, 10), strokes: strokes }); localStorage.setItem("lk.scenes." + track, JSON.stringify(d)); sceneMsg("Could not reach the database; saved on this device for now."); }
+    if (sceneInk) sceneInk.clear();
+    document.getElementById("sceneTitle").value = "";
+    loadScenes();
+  });
+  loadScenes();
+
   // Future: the Saturdays and the weeks ahead, each with a scratchpad (kept on this device).
   const sessions = (window.LK_SESSIONS || {})[track] || [];
   const cur = idx < 0 ? -1 : idx;
