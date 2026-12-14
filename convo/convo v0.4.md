@@ -39,8 +39,8 @@ No child's name is written in the repo.
 - **Basic questions:** 1 point each, the basics for a set capped at 10 points.
 - **Challenge questions:** 5 points each, no cap.
 - **Bonus questions:** none on these older sets (the older sets do not have the bonus questions).
-- **Credits:** 1 for every 40 points, counted across all the sets entered.
+- **Credits:** 1 for every 50 points, counted across all the sets entered.
 
 Status: the form is built on the older track's Planner section (version 2.0.14, not merged). Entries are kept on the device only. You said it does not need implementing: decide whether to keep it, park it, or remove it. Open questions: does "one point per basic right" match what you meant, should credits count across all sets or per set, and should the points be saved to the database?
 
-Rule as confirmed by the owner: basic 1 point each, cap 10 per set; challenge 5 points each; one credit per 40 points.
+Rule as confirmed by the owner: basic 1 point each, cap 10 per set; challenge 5 points each; one credit per 50 points.
