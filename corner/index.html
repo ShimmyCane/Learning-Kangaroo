@@ -45,7 +45,8 @@
     ? `<p><b>This week</b> (starts ${esc(wk.start)}): ${esc(wk.fresh || "practice")}</p>` +
       (wk.review ? `<p>Review: ${esc(wk.review)}</p>` : "") +
       (wk.pdf ? `<p><a class="btn go" href="../${esc(wk.pdf)}" target="_blank" rel="noopener">Print this week's sheet</a></p>` : "<p class=\"muted\">No review sheet this week.</p>") +
-      `<p class="muted"><small>Work it on paper with a pencil. Write each answer on its line.</small></p>`
+      `<p class="muted"><small>Work it on paper with a pencil, or on screen with the pen. Write each answer on its line.</small></p>` +
+      (((window.LK_SESSIONS || {})[track] || [])[0] ? `<p><a class="btn quiet" href="write.html?track=${track}&set=${((window.LK_SESSIONS || {})[track][0].set)}&lesson=0">Work on screen: set ${esc(((window.LK_SESSIONS || {})[track][0].set))}, lesson 1</a></p>` : ""));
     : "<p class=\"muted\">Nothing planned yet.</p>";
 
   // Recent: the log for this track, newest first.
@@ -53,6 +54,11 @@
   document.getElementById("recentBody").innerHTML = recent.length
     ? "<ul class=\"plain\">" + recent.map(e => `<li><small>${esc(e.date)}</small> ${esc(e.text)}</li>`).join("") + "</ul>"
     : "<p class=\"muted\">Nothing yet.</p>";
+
+  // Submitted sheets (kept on this device): the grown-up looks at these later. Nothing is scored here.
+  let subs = [];
+  try { subs = (JSON.parse(localStorage.getItem("lk.sheets." + track)) || []).filter(e => e.status === "submitted"); } catch (e) { subs = []; }
+  if (subs.length) document.getElementById("recentBody").insertAdjacentHTML("beforeend", "<h3>Submitted</h3><ul class=\"plain\">" + subs.map(e => `<li><small>${esc(e.date)}</small> Set ${esc(e.set)}, lesson ${esc(Number(e.lesson) + 1)}: submitted</li>`).join("") + "</ul>");
 
   // Study: a note for each topic in this track's plan.
   const topics = ((window.LKTopics && window.LKTopics.topics) || []).filter(t => !t.track || t.track === track);
