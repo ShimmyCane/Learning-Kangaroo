@@ -48,6 +48,15 @@ for (let n = 1; n <= 10; n++) {
     if (b !== 6 || c !== 1) problems.push(`${name} back: ${b} bonus and ${c} challenge slots (need 6 and 1)`);
   }
 }
+// Saturday sessions: only for the older track; each is a Saturday, and its set and review files exist.
+{
+  const plan = require(path.join(root, 'schedule', 'plan.js'));
+  if (plan.sessionsFor('younger').length) problems.push('younger track has Saturday sessions; only the older track has sets');
+  for (const x of plan.sessionsFor('older')) {
+    if (new Date(x.date + 'T12:00:00Z').getUTCDay() !== 6) problems.push(`session ${x.label} is not a Saturday`);
+    for (const pr of x.prints) if (!fs.existsSync(path.join(root, pr.pdf))) problems.push(`missing file ${pr.pdf}`);
+  }
+}
 // Pattern lessons: on at least half the sheets, with an integer answer for the grown-up.
 {
   let on = 0;

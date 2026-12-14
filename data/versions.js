@@ -1,5 +1,6 @@
 // Version tracker: one entry per change, newest first. Shown in each page's settings.
 window.LK_VERSIONS = [
+  { version: "2.0.13", date: "2026-12-14", page: "schedule/topics.js, schedule/plan.js, past/index.html", summary: "Saturday sessions come from the planner, not by hand: for the older track only, set B in week 2 and set C in week 3, each with that week's reviews. The younger track has none." },
   { version: "2.0.12", date: "2026-12-14", page: "past/index.html, data/next-steps.js", summary: "The older track's Planner shows its Saturdays: Saturday 19 December, subtraction set B with the week 2 reviews; Saturday 26 December, subtraction set C with the week 3 reviews." },
   { version: "2.0.11", date: "2026-12-14", page: "js/drills.js, templates", summary: "The back of each sheet reserves space for bonus (6 boxes, 25% of the problems) and challenge (1 box, 5%). The questions are supplied elsewhere, so no bonus or challenge text is printed." },
   { version: "2.0.10", date: "2026-12-14", page: "js/drills.js, templates", summary: "Multi-step sheets: one problem in four has brackets (6 of the 24 on each sheet), mixed with the plain ones on both sides." },

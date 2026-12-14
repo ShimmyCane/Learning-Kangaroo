@@ -88,4 +88,25 @@ function status(today, track) {
   });
 }
 
-module.exports = { buildPlan, forTrack, reviewCounts, weekStart, weekOf, addDays, status, cfg, CAP };
+// The Saturdays for one track: the Saturday of each plan week that has a set, with the set and that week's reviews.
+// Saturday is the sixth day of the plan week (weeks start on Monday).
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function sessionsFor(track) {
+  const list = (cfg.sessions && cfg.sessions[track]) || [];
+  return list.map(x => {
+    const date = addDays(weekStart(x.week), 5);
+    const d = new Date(date + 'T12:00:00Z');
+    const label = `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+    const nn = String(x.week).padStart(2, '0');
+    return {
+      week: x.week, date, label, set: x.set, covers: x.covers || [],
+      prints: [
+        { text: `Subtraction set ${x.set}`, pdf: `drills/subtraction-set-${x.set}.pdf` },
+        { text: `Reviews (week ${x.week})`, pdf: `drills/review-week-${nn}-${track}.pdf` },
+      ],
+    };
+  });
+}
+
+module.exports = { sessionsFor, buildPlan, forTrack, reviewCounts, weekStart, weekOf, addDays, status, cfg, CAP };

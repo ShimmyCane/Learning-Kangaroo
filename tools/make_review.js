@@ -52,7 +52,8 @@ async function main() {
       return { week: w.week, start: w.start, fresh: w.newTopics.map(t => t.label).join('; '), review, pdf };
     });
   }
-  fs.writeFileSync(path.join(ROOT, 'data', 'plan-weeks.js'), '// Written by tools/make_review.js from schedule/topics.js. Do not edit by hand.\nwindow.LK_PLAN = ' + JSON.stringify(data, null, 1) + ';\n');
+  const sessions = Object.fromEntries(TRACKS.map(t => [t, plan.sessionsFor(t)]));
+  fs.writeFileSync(path.join(ROOT, 'data', 'plan-weeks.js'), '// Written by tools/make_review.js from schedule/topics.js. Do not edit by hand.\nwindow.LK_PLAN = ' + JSON.stringify(data, null, 1) + ';\nwindow.LK_SESSIONS = ' + JSON.stringify(sessions, null, 1) + ';\n');
   const from = argOf('--from', Math.max(plan.cfg.firstReviewWeek, plan.weekOf(TODAY)));
   const count = argOf('--count', 4);
   fs.mkdirSync(OUT, { recursive: true });

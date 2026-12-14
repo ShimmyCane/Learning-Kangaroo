@@ -131,3 +131,48 @@ window.LK_PLAN = {
   }
  ]
 };
+window.LK_SESSIONS = {
+ "younger": [],
+ "older": [
+  {
+   "week": 2,
+   "date": "2026-12-19",
+   "label": "Saturday 19 December",
+   "set": "B",
+   "covers": [
+    "sub2_noborrow",
+    "sub2_borrow"
+   ],
+   "prints": [
+    {
+     "text": "Subtraction set B",
+     "pdf": "drills/subtraction-set-B.pdf"
+    },
+    {
+     "text": "Reviews (week 2)",
+     "pdf": "drills/review-week-02-older.pdf"
+    }
+   ]
+  },
+  {
+   "week": 3,
+   "date": "2026-12-26",
+   "label": "Saturday 26 December",
+   "set": "C",
+   "covers": [
+    "sub2_noborrow",
+    "sub2_borrow"
+   ],
+   "prints": [
+    {
+     "text": "Subtraction set C",
+     "pdf": "drills/subtraction-set-C.pdf"
+    },
+    {
+     "text": "Reviews (week 3)",
+     "pdf": "drills/review-week-03-older.pdf"
+    }
+   ]
+  }
+ ]
+};
