@@ -41,12 +41,13 @@
   let idx = weeks.findIndex(w => w.start > today) - 1;
   if (idx < 0) idx = weeks.length ? (weeks[0].start > today ? 0 : weeks.length - 1) : -1;
   const wk = idx >= 0 ? weeks[idx] : null;
+  const sess0 = ((window.LK_SESSIONS || {})[track] || [])[0];
   document.getElementById("todayBody").innerHTML = wk
     ? `<p><b>This week</b> (starts ${esc(wk.start)}): ${esc(wk.fresh || "practice")}</p>` +
       (wk.review ? `<p>Review: ${esc(wk.review)}</p>` : "") +
       (wk.pdf ? `<p><a class="btn go" href="../${esc(wk.pdf)}" target="_blank" rel="noopener">Print this week's sheet</a></p>` : "<p class=\"muted\">No review sheet this week.</p>") +
       `<p class="muted"><small>Work it on paper with a pencil, or on screen with the pen. Write each answer on its line.</small></p>` +
-      (((window.LK_SESSIONS || {})[track] || [])[0] ? `<p><a class="btn quiet" href="write.html?track=${track}&set=${((window.LK_SESSIONS || {})[track][0].set)}&lesson=0">Work on screen: set ${esc(((window.LK_SESSIONS || {})[track][0].set))}, lesson 1</a></p>` : ""));
+      (sess0 ? `<p><a class="btn quiet" href="write.html?track=${track}&set=${esc(sess0.set)}&lesson=0">Work on screen: set ${esc(sess0.set)}, lesson 1</a></p>` : "")
     : "<p class=\"muted\">Nothing planned yet.</p>";
 
   // Recent: the log for this track, newest first.

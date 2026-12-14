@@ -9,6 +9,7 @@ Work through these steps in order. Stop at the first failure and report it.
 
 1. **Checks.** Run all of these; each must exit 0:
    - `node tools/check_pages.js`
+   - `node tools/check_syntax.js` (every page's scripts parse; a stray character stops a whole page, and the wiring check does not see it)
    - `node tools/check_version.js`
    - `node tools/check_printed.js` (every printed PDF matches its approved copy; a change to a printed worksheet needs a person's check and `--approve`)
    - `node tools/check_templates.js`
