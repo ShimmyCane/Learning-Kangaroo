@@ -62,10 +62,10 @@
     // The plan: one row per week, with the review sheet to print.
     const rows = (plans[t.who] || []).map(w => {
       const print = w.pdf ? `<a class="btn go" href="../${esc(w.pdf)}" target="_blank" rel="noopener">🖨️ Print review</a>` : "<span class=\"muted\">no review yet</span>";
-      return `<tr><td>Week ${esc(w.week)}</td><td>${esc(w.start)}</td><td>${esc(w.fresh || "consolidation")}</td><td>${esc(w.review || "—")}</td><td>${print}</td></tr>`;
+      return `<div class="wk" style="border-top:1px solid #e4dccb;padding:10px 0"><div><b>Week ${esc(w.week)}</b> · starts ${esc(w.start)}</div><div><small>New:</small> ${esc(w.fresh || "consolidation")}</div><div><small>Review this week:</small> ${esc(w.review || "—")}</div><div style="margin-top:6px">${print}</div></div>`;
     }).join("");
     const plan = rows
-      ? `<div class="scroll"><table class="plan"><thead><tr><th>Week</th><th>Starts</th><th>New</th><th>Review this week</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+      ? `<div class="weeks">${rows}</div>`
       : "<p class=\"muted\">No plan yet.</p>";
 
     // What was done: notebook entries and marks.

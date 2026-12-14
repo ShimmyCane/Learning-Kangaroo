@@ -18,20 +18,6 @@
     <a href="../library/">Library</a>
     <a href="../research/">Research</a>
   </nav>
-  <h2 id="make">Make a sheet from a number</h2>
-  <div class="panel">
-  <p class="muted">Pick a kind and a sheet number. The same number always gives the same sheet, so a number you write down makes the same sheet again.</p>
-  <p class="note">Pick a kind and a sheet number. The same number always gives the same sheet, and any number works, so you can make as many as you need. The sheet is built by the script (js/drills.js), not written by hand.</p>
-<div class="make">
-  <label>Kind <select class="field" id="kind"><option value="multi">Multi-step + and −</option><option value="add">Addition</option><option value="sub">Subtraction</option><option value="tens">Make tens (cards)</option></select></label>
-  <label>Sheet number <input class="field" id="sheetNo" type="number" min="1" step="1" value="11"></label>
-  <label>Blurb (optional) <input class="field" id="blurbTxt" type="text" placeholder="leave blank for the bank" style="width:260px"></label>
-  <button class="btn" id="sheetBtn" type="button">Make sheet</button>
-  <button class="btn go ctrl" id="sheetPrint" type="button">🖨️ Print</button>
-</div>
-<div class="out" id="sheetOut"></div>
-  </div>
-
   <h2>Make a worksheet</h2>
   <div class="panel">
     <ol class="steps">
@@ -47,12 +33,11 @@
     <p>The printable sets are in the <a href="../library/">Library</a>, under Past worksheets to print.</p>
     <div class="links"><a class="btn" href="../library/">Open the Library</a> <a class="btn quiet" href="../past/">Planner: homework for each child</a></div>
   </div>
-
+</main>
 <script src="../data/versions.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/family-sync.js"></script>
 <script src="../js/settings.js"></script>
 <script>LKSettings.mount();</script>
-</main>
 </body>
 </html>
