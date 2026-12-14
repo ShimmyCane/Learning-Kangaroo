@@ -17,3 +17,5 @@ The family writes notes from the Settings panel. They are stored in the Family d
 6. **Report.** For each note: built or not, the sheet numbers, and the commit. Say what was not checked live.
 
 Privacy: child names from the notes stay in the database and the chat. Do not copy them into any file in the repo, a commit message or a PR. Use Joey and Roo, or describe the child by role.
+
+After a merge: mark done each note the merged change addressed, using the update in step 5. List the note ids and what each one was addressed by in the report. Leave a note open if its change is only answered in `convo/` or not built yet.
