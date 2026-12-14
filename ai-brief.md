@@ -32,7 +32,7 @@ Four doors on the home page: **create** worksheets, **templates** and rules, **r
 - Scripts that draw and mark: `js/drills.js`, `js/kangaroo.js`, `js/ink.js` (drawing on a sheet), `js/settings.js` (the settings panel on every page), `js/family-sync.js` (the database).
 - Database: the Family project, app `learning-kangaroo`, tables `lkg_*` (see `supabase/`). Access is family-only from migration 007.
 - Notes from the Settings panel go to `lkg_notes` (status open, done or archived). Read them before building: they are the family's current requests. Mark a note done only once its work is committed.
-- Sheet kinds for the sheet maker (`create/sheet-maker.html`): Addition, Multi-step, Subtraction, and Make tens (cards, `buildTensSheet` in `js/drills.js`). Sheets are built on screen from a number, not stored as files.
+- Sheet kinds for the sheet maker (`create/index.html`): Addition, Multi-step, Subtraction, and Make tens (cards, `buildTensSheet` in `js/drills.js`). Sheets are built on screen from a number, not stored as files.
 - Archive: `archive/v1-2026-12-13/` (the previous site, read-only).
 
 ## Guards and skills

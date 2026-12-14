@@ -6,7 +6,7 @@
 Printable worksheets for two children, with a spaced-review plan.
 
 - Open `index.html` (or the GitHub Pages copy) to start.
-- Drills and printable sets: `create/sheet-maker.html`.
+- Drills and printable sets: `create/index.html`.
 - Settings and planning: `review/plan.html`.
 - The approach, in pictures for teachers, parents and students: `research/pages/approach.html`. The argument, its counterpoints and open questions: `philosophy.md`.
 - The skill chest: `past/chest.html`.

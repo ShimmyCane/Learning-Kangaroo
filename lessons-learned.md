@@ -130,3 +130,4 @@ Each guard below exists because the mistake happened. Keep them in step with the
 - **Checks run before every commit.** Guard: the ship-change skill lists the checks, and the hook runs the checks that cover each edited file.
 - **New kinds wired everywhere.** A kind missing from the template checker went unchecked. Guard: the add-worksheet-kind skill lists every place a kind must appear.
 - **Family notes read first.** Guard: the family-notes skill reads the open notes before building and marks them done only after the commit.
+- **One page per door, on the shared stylesheet.** The sheet maker was a separate old-style page with its own menu, and its Settings button sat over the content. Its operations now live on the Create page, styled by `css/look.css`, and the old file redirects. Guard: check the Settings button on every door at phone width.
