@@ -12,6 +12,11 @@
   <header class="top"><div><a href="index.html" style="text-decoration:none"><h1>Learning Kangaroo</h1></a><p class="lead" id="title">Work on the sheet</p></div></header>
   <div class="row noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
     <button class="btn" id="penBtn" type="button">✏️ Pen on</button>
+    <button class="btn quiet" id="undoBtn" type="button">Undo the last pen mark</button>
+    <button class="btn quiet" id="zoomOut" type="button">Zoom out</button>
+    <button class="btn quiet" id="zoomReset" type="button">100%</button>
+    <button class="btn quiet" id="zoomFit" type="button">Fit width</button>
+    <button class="btn quiet" id="zoomIn" type="button">Zoom in</button>
     <button class="btn quiet" id="clearBtn" type="button">Clear the drawing</button>
     <button class="btn quiet" id="saveBtn" type="button">Save for later</button>
     <button class="btn go" id="submitBtn" type="button">Submit</button>
@@ -49,14 +54,17 @@
   sheet.innerHTML = lesson.front;
   const page = sheet.querySelector(".page");
   page.classList.add("writable");
-  // The sheet is letter size (816 px wide). Shrink it to fit the screen, so a phone or tablet shows the whole width.
+  // The sheet is letter size and shows at its real size (816 px wide), as it prints. Zoom is for a large sheet only:
+  // the buttons below change the size, and "Fit width" makes it fit the screen. Nothing is shown smaller by default.
   const PAGE_PX = 816;
-  function fit() {
-    const z = Math.min(1, (window.innerWidth - 24) / PAGE_PX);
-    page.style.zoom = z < 1 ? String(z) : "";
-  }
-  fit();
-  window.addEventListener("resize", fit);
+  let zoom = 1;
+  function setZoom(z) { zoom = Math.max(0.5, Math.min(2, z)); page.style.zoom = zoom === 1 ? "" : String(zoom); }
+  setZoom(1);
+  document.getElementById("zoomOut").addEventListener("click", () => setZoom(zoom - 0.1));
+  document.getElementById("zoomIn").addEventListener("click", () => setZoom(zoom + 0.1));
+  document.getElementById("zoomFit").addEventListener("click", () => setZoom(Math.min(1, (window.innerWidth - 24) / PAGE_PX)));
+  document.getElementById("zoomReset").addEventListener("click", () => setZoom(1));
+  document.getElementById("undoBtn").addEventListener("click", () => ink.undo());
 
   // The answer lines: one per sum, in order, for the child to write on.
   const sums = (page.querySelectorAll(".sum").length) || 12;
