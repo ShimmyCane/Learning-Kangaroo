@@ -43,3 +43,9 @@ A running record of what has worked and what has not, kept in the repo so it sur
 - Live family sign-in and sync are untested from the sandbox, because the Supabase client's CDN is blocked there.
 - The curiosities app lives in another repo, so its tutor logic has not been read here.
 - The live site may be behind this branch until GitHub Pages rebuilds.
+
+## Test bank
+
+- **The checker proves the letter, not the hiding.** `check_sheets.js` confirms each answer equals its letter, but it did not catch an answer printed in the question text. `tools/check_giveaways.js` now warns about numeric answers in their own text, and a person reads each warning.
+- **A fix can repeat the fault.** Changing B3-3 to "gives 4 stamps" put the answer back in the text, and "gives 2 stamps" did the same, because the gift is the answer in that kind of problem. Rebuild the question so the answer is worked out, then run the give-away check again after every edit.
+- **Word answers are different.** In a "which word" question the answer word has to appear in the sentence. The give-away check covers numbers only; word and picture give-aways are read by a person against `qc.md`.

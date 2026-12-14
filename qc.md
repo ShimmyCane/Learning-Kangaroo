@@ -9,3 +9,4 @@
 - [ ] Every active question has two hints in `data/hints.js` (the checker warns about any that do not).
 - [ ] Prints well in black and white, two-sided; nothing heavy that shows through.
 - [ ] Points fit: 3 = one step, 4 = two steps or a careful look, 5 = a trick or a pattern.
+- [ ] `node tools/check_giveaways.js` has been read: no numeric answer is printed in its own question text. A few warnings are deliberate traps (a different quantity that happens to match the answer); note those as read.

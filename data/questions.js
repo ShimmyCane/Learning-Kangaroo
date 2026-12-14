@@ -346,7 +346,7 @@ window.LKG_SHEETS = [
   { code: "B3", level: "g5", title: "Set 3", questions: [
     { id: "B3-1", points: 3, text: "A rectangle has a perimeter of 20 cm and a length of 6 cm. What is its width?", art: null, choices: [4, 5, 6, 7, 3], answer: "A", calc: () => 4, why: "Half the perimeter is 10 cm, so the width is 10 - 6 = 4 cm." },
     { id: "B3-2", points: 4, text: "Dev walks 4 km a day for 5 days, rests for 2 days, then walks 3 km a day for 2 days. How many kilometres does he walk in total?", art: null, choices: [23, 26, 29, 32, 20], answer: "B", calc: () => 26, why: "5 x 4 = 20 and 2 x 3 = 6. 20 + 6 = 26." },
-    { id: "B3-3", points: 4, text: "Ana has 3 times as many stamps as Ben. Ana gives 4 stamps to Ben, and then they have the same number. How many stamps did Ben have at first?", art: null, choices: [5, 8, 4, 12, 15], answer: "C", calc: () => 4, why: "Ben = b, Ana = 3b. 3b - 4 = b + 4, so 2b = 8 and b = 4." },
+    { id: "B3-3", points: 4, text: "Ana and Ben have 20 stamps between them. Ana has 3 times as many stamps as Ben. How many stamps does Ben have?", art: null, choices: [5, 8, 4, 12, 15], answer: "A", calc: () => 5, why: "Ben = b, Ana = 3b. b + 3b = 20, so 4b = 20 and b = 5." },
     { id: "B3-4", points: 5, text: "A bag has only red, blue and green balls. There are 16 balls in all. There are 4 more blue balls than green balls, and twice as many red balls as blue balls. There is 1 green ball. How many red balls are there?", art: null, choices: [14, 6, 8, 10, 12], answer: "D", calc: () => 10, why: "Green 1, blue 5, so red is 2 x 5 = 10. 1 + 5 + 10 = 16." }
   ] },
   { code: "B4", level: "g5", title: "Set 4", questions: [
