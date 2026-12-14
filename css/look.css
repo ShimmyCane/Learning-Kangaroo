@@ -41,3 +41,16 @@ nav.doors-nav a.on { background: var(--ink); color:#fff; border-color: var(--ink
 .drawer .btn { font-size: 13px; padding: 6px 12px; min-height: 36px; margin: 2px 4px 2px 0; }
 .drawer .btn.quiet { background: #fff; color: var(--ink); border: 1px solid var(--line); }
 .drawer .btn.ok { background: var(--accent); }
+
+/* Create page: the maker controls and the ready-made print list (moved from the old drills page). */
+.field { min-height: 44px; padding: 6px 12px; font: 600 16px system-ui, sans-serif; color: var(--ink); border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.make { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0; }
+.make label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 14px; }
+.out { margin-top: 12px; }
+.out .page { background: #fff; }
+.ctrl { display: none; }
+details.ready { border: 1px solid var(--line); border-radius: 14px; padding: 8px 14px; margin: 8px 0; background: #fff; }
+details.ready > summary { cursor: pointer; font: 500 18px "Playpen Sans", system-ui, sans-serif; }
+details.ready > summary small { font-weight: 400; color: var(--muted, #7b7384); }
+ul.readylist { list-style: none; padding: 0; margin: 8px 0 0; }
+ul.readylist li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--line); }

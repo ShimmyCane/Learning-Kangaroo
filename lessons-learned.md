@@ -120,3 +120,14 @@ A running record of what has worked and what has not, kept in the repo so it sur
 - **A reported missing control: reproduce it, then say so plainly.** Load the page at normal sizes, check the element's position and that it is clickable. If it can't be reproduced, say "I don't see it" and ask for the browser and window size, not a guessed fix.
 - **Check existing kinds before adding new ones.** Addition and multi-step sheets already covered the two-digit and four-step needs; only the card game was new.
 - **Untested is not done.** A live sign-in cannot be tested where the database library's CDN is blocked. Say so in the report.
+
+## Guards against repeat rework (December 14)
+
+Each guard below exists because the mistake happened. Keep them in step with the lesson.
+
+- **Database settings load before the sync.** Missing config gave "no database settings" on six pages. Guard: `tools/check_pages.js`, run by the hook after each edit.
+- **Versions in step with changes.** The tracker stayed at 2.0.3 after a change. Guard: the ship-change skill adds the entry before the commit.
+- **Checks run before every commit.** Guard: the ship-change skill lists the checks, and the hook runs the checks that cover each edited file.
+- **New kinds wired everywhere.** A kind missing from the template checker went unchecked. Guard: the add-worksheet-kind skill lists every place a kind must appear.
+- **Family notes read first.** Guard: the family-notes skill reads the open notes before building and marks them done only after the commit.
+- **One page per door, on the shared stylesheet.** The sheet maker was a separate old-style page with its own menu, and its Settings button sat over the content. Its operations now live on the Create page, styled by `css/look.css`, and the old file redirects. Guard: check the Settings button on every door at phone width.
