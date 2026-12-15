@@ -71,6 +71,23 @@
   (read("lk.notebook.v1", { entries: [] }).entries || []).forEach(e => { if (e && !e.deleted && e.profile === id) past.push({ date: e.date || "", text: "Notebook · " + (e.kind || "") + (e.topic ? " · " + e.topic : "") }); });
   read("lk.reviews", []).forEach(m => { if (m && m.who === track && m.code && m.kind === "result") past.push({ date: (m.updated_at || "").slice(0, 10), text: m.code + " · " + (m.score === 1 ? "right" : m.score === 0 ? "wrong" : "skipped") }); });
   (read("lk.sheets." + track, []) || []).forEach(e => { if (e.status === "submitted") past.push({ date: e.date, text: "Submitted: S" + e.set + (Number(e.lesson) + 1) }); });
+  // A date written in the entry wins ("2026-11-02"), then "N days/weeks/months ago" counted back from the entry's date; else the entry's own date.
+  const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
+  const dateFromText = (text, base) => {
+    const s = String(text || "");
+    const iso = s.match(/\b(\d{4}-\d{2}-\d{2})\b/);
+    if (iso) return iso[1];
+    const rel = s.match(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(day|week|month)s?\s+ago\b/i);
+    if (rel && base) {
+      const n = /^\d+$/.test(rel[1]) ? Number(rel[1]) : WORDS[rel[1].toLowerCase()];
+      const d = new Date(base + "T00:00:00Z");
+      if (rel[2].toLowerCase() === "month") d.setUTCMonth(d.getUTCMonth() - n);
+      else d.setUTCDate(d.getUTCDate() - n * (rel[2].toLowerCase() === "week" ? 7 : 1));
+      return d.toISOString().slice(0, 10);
+    }
+    return base;
+  };
+  past.forEach(p => { p.date = dateFromText(p.text, p.date) || p.date; });
   past.sort((a, b) => (a.date < b.date ? 1 : -1));
   const dates = [...new Set(past.map(p => p.date).filter(Boolean))].sort();
   const slider = document.getElementById("slider");
