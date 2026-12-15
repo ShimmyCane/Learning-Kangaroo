@@ -21,9 +21,8 @@
     <button class="btn quiet" id="saveBtn" type="button">Save for later</button>
     <button class="btn go" id="submitBtn" type="button">Submit</button>
   </div>
-  <p class="muted noprint" id="status"><small>Work on paper or with the pen. Write each answer on its line. When you are done, press Submit. Nothing is marked on the website: your grown-up will look at your work.</small></p>
+  <p class="muted noprint" id="status"><small>Work on paper or with the pen. Write your answers on the sheet. When you are done, press Submit. Nothing is marked on the website: your grown-up will look at your work.</small></p>
   <div id="sheet"></div>
-  <div id="answers" class="noprint" style="margin-top:12px"></div>
 </main>
 <script src="../data/versions.js"></script>
 <script src="../data/blurbs.js"></script>
@@ -35,9 +34,10 @@
 <script src="../js/family-sync.js"></script>
 <script src="../js/settings.js"></script>
 <script src="../js/names.js"></script>
+<script>LKSettings.mount();</script>
 <script>
 (function () {
-  // Prototype: one lesson of a set, written on screen with a pen, answers on lines, then submitted.
+  // Prototype: one lesson of a set, written on screen with the pen, then submitted. The pen marks are the answers.
   // Nothing is scored here. A submission keeps the answers and a small picture of the page, for the grown-up to look at later.
   const q = new URLSearchParams(location.search);
   const track = q.get("track") === "older" ? "older" : "younger";
@@ -66,10 +66,6 @@
   document.getElementById("zoomReset").addEventListener("click", () => setZoom(1));
   document.getElementById("undoBtn").addEventListener("click", () => ink.undo());
 
-  // The answer lines: one per sum, in order, for the child to write on.
-  const sums = (page.querySelectorAll(".sum").length) || 12;
-  const rows = Array.from({ length: sums }, (_, i) => `<label style="display:inline-flex;gap:4px;align-items:center;margin:4px 8px 4px 0"><b>${i + 1}</b><input type="text" data-ans="${i}" inputmode="numeric" style="width:70px;border:none;border-bottom:2px solid #2b2433;font:18px system-ui;background:transparent"></label>`).join("");
-  document.getElementById("answers").innerHTML = `<h3>Your answers</h3><div>${rows}</div>`;
 
   // The pen: a drawing layer on the page, off until the pen is on.
   const ink = LKInk.attach(page);
@@ -82,10 +78,7 @@
 
   const KEY = "lk.sheets." + track;
   const readAll = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
-  const answersNow = () => Array.from(document.querySelectorAll("[data-ans]")).map(i => i.value.trim());
-  const restore = (entry) => {
-    entry.answers.forEach((v, i) => { const el = document.querySelector(`[data-ans="${i}"]`); if (el) el.value = v; });
-  };
+  const restore = (entry) => { if (entry.strokes && entry.strokes.length) ink.setStrokes(entry.strokes); };
   // Keep the last draft for this sheet, so it can be picked up again.
   const draftKey = `draft:${setLetter}:${lessonNo}`;
   const drafts = readAll().filter(e => e.key === draftKey && e.status === "draft");
@@ -94,18 +87,17 @@
   const status = document.getElementById("status");
   document.getElementById("saveBtn").addEventListener("click", function () {
     const entries = readAll().filter(e => e.key !== draftKey);
-    entries.push({ key: draftKey, status: "draft", set: setLetter, lesson: lessonNo, date: new Date().toISOString().slice(0, 10), answers: answersNow() });
+    entries.push({ key: draftKey, status: "draft", set: setLetter, lesson: lessonNo, date: new Date().toISOString().slice(0, 10), strokes: ink.getStrokes() });
     localStorage.setItem(KEY, JSON.stringify(entries));
     status.textContent = "Saved. You can come back to it.";
   });
   document.getElementById("submitBtn").addEventListener("click", function () {
-    const answers = answersNow();
-    if (answers.every(a => a === "")) { status.textContent = "Write at least one answer before you submit."; return; }
     const strokes = ink.getStrokes();
-    const row = { who: track, set_code: "S" + setLetter + (lessonNo + 1), lesson_no: lessonNo + 1, answers: answers, strokes: strokes };
+    if (!strokes.length) { status.textContent = "Write something on the sheet before you submit."; return; }
+    const row = { who: track, set_code: "S" + setLetter + (lessonNo + 1), lesson_no: lessonNo + 1, answers: [], strokes: strokes };
     const keepDevice = () => {
       const entries = readAll().filter(e => e.key !== draftKey);
-      entries.push({ key: draftKey, status: "submitted", set: setLetter, lesson: lessonNo, date: new Date().toISOString().slice(0, 10), answers: answers, strokes: strokes });
+      entries.push({ key: draftKey, status: "submitted", set: setLetter, lesson: lessonNo, date: new Date().toISOString().slice(0, 10), answers: [], strokes: strokes });
       localStorage.setItem(KEY, JSON.stringify(entries));
     };
     if (window.LKFamily && LKFamily.signedIn && LKFamily.signedIn()) {

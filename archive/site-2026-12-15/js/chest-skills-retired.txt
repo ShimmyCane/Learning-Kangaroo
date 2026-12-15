@@ -1,0 +1,10 @@
+Skill list cleared on 2026-12-15 (note from the family). Kept here for reference.
+
+  const SKILLS = [
+    { id: 'sub2_borrow', title: 'Borrowing from ten', words: 'When the ones on top are too few, break one ten into ten ones. Then take away.', draw: () => borrow(52, 27) },
+    { id: 'add2_carry', title: 'Carrying a ten', words: 'When the ones add up to ten or more, bundle ten ones into one ten and carry it.', draw: () => carry(38, 27) },
+    { id: 'mult_facts', title: 'Equal groups (multiplication)', words: 'Times means equal groups. Four groups of three is twelve.', draw: () => groups(4, 3) },
+    { id: 'div_share', title: 'Sharing equally (division)', words: 'Divide means share fairly. Twelve shared into three groups is four each.', draw: () => share(12, 3) },
+    { id: 'symbols_box', title: 'A box is a number (symbols)', words: 'A box, an apple or a letter stands for a number we have not found yet.', draw: () => unknowns(4, 9) },
+    { id: 'patterns_grow', title: 'Growing patterns', words: 'Each step adds the same amount. Find the rule, then use it to jump ahead.', draw: () => growing(3) },
+  ];

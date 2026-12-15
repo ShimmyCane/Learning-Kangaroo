@@ -19,12 +19,7 @@
     <a href="../research/">Research</a>
   </nav>
 
-  <h2>Hidden rules, sheet by sheet</h2>
-  <p class="muted">Each sheet has one hidden rule: every answer on it follows the rule, and the child is asked to find it. The examples are real answers from 1 to 99 that follow the rule.</p>
-  <div id="tpls"></div>
-
-  <h2>Rules</h2>
-  <div class="panel">
+  <details class="panel" open><summary><h2 style="display:inline">Rules</h2></summary>
     <table class="rules" id="rules"></table>
     <div class="grid2" style="margin-top:14px">
       <label>Id<input type="text" id="newId" placeholder="ends-in-2"></label>
@@ -33,16 +28,15 @@
       <button class="btn" id="addRule" type="button">Add rule</button>
     </div>
     <p id="addMsg" class="muted"></p>
-  </div>
+  </details>
 
-  <h2>Save</h2>
-  <div class="panel">
+  <details class="panel"><summary><h2 style="display:inline">Save</h2></summary>
     <p>Changes stay on this page until you reload. Download the file to keep them.</p>
     <div class="links"><button class="btn quiet" id="approveAll" type="button">Approve all templates</button> <button class="btn ok" id="download" type="button">Download templates.js</button> <small id="reviewMsg" class="muted"></small></div>
     <div class="warn"><b>How it is used.</b> The sheets follow these rules the next time they are made. Some rule choices cannot make a sheet, and the page says so next to the rule.</div>
-  </div>
-  <h2>Every printed sheet</h2>
-  <div class="panel">
+  </details>
+
+  <details class="panel"><summary><h2 style="display:inline">Every printed sheet</h2></summary>
     <ul class="plain">
       <li><b>Paper:</b> letter size, portrait, black and white, printed two-sided. Flip on the long edge.</li>
       <li><b>Header:</b> the worksheet's name, its code so it can be found again (LK-J1 for a question sheet, LK-DA4 for addition sheet 4), and a name line for the child.</li>
@@ -51,10 +45,9 @@
       <li><b>No answers and no feedback</b> on a printed page. The answer key is for the grown-up.</li>
       <li><b>Room to work:</b> white space is for working out, not decoration. Keep the margins for scratch work.</li>
     </ul>
-  </div>
+  </details>
 
-  <h2>Question sheets (LK-J, LK-R, LK-W and the rest)</h2>
-  <div class="panel">
+  <details class="panel"><summary><h2 style="display:inline">Question sheets (LK-J, LK-R, LK-W and the rest)</h2></summary>
     <ul class="plain">
       <li><b>Two questions a side,</b> one question to a box, each with five choices.</li>
       <li><b>Three lines at most</b> to read aloud, so a child knows what to find.</li>
@@ -64,10 +57,9 @@
       <li><b>Pictures help but never give the answer away.</b> Show one jump, not all of them.</li>
       <li><b>Points:</b> 3 for one step, 4 for two steps or a careful look, 5 for a trick or a pattern.</li>
     </ul>
-  </div>
+  </details>
 
-  <h2>Drill sheets (addition, subtraction, multi-step, make tens)</h2>
-  <div class="panel">
+  <details class="panel"><summary><h2 style="display:inline">Drill sheets (addition, subtraction, multi-step, make tens)</h2></summary>
     <ul class="plain">
       <li><b>A grid of problems,</b> on a front and a back. Addition and subtraction: 12 to 24 on the front, the bigger numbers on the back. Make tens: two problems on the front, one on the back.</li>
       <li><b>Each sheet has one goal,</b> written in one line before it is built (see process.md).</li>
@@ -75,10 +67,9 @@
       <li><b>Made by script</b> from a sheet number, so the same number always gives the same sheet.</li>
       <li><b>Pattern box</b> on the back of at least half the sheets: a fun, obvious or obscure pattern, with no hint.</li>
     </ul>
-  </div>
+  </details>
 
-  <h2>Bonus and challenge</h2>
-  <div class="panel">
+  <details class="panel"><summary><h2 style="display:inline">Bonus and challenge</h2></summary>
     <ul class="plain">
       <li><b>Together, a quarter of the questions or more</b> are bonus or challenge. On a sheet of 24 questions, that is 6 boxes on the back.</li>
       <li><b>Challenge is 5% of all the questions:</b> 1 box on a 24-question sheet. It is an introductory idea the child will meet in a later year, beyond synthesis.</li>
@@ -87,7 +78,12 @@
       <li><b>Scratch work:</b> the back keeps margins and space to work in.</li>
       <li><b>Time limit:</b> digital only, on the worksheet screen (10 minutes), never printed.</li>
     </ul>
-  </div>
+  </details>
+
+  <details class="panel"><summary><h2 style="display:inline">Hidden rules, sheet by sheet</h2></summary>
+  <p class="muted">Each sheet has one hidden rule: every answer on it follows the rule, and the child is asked to find it. The examples are real answers from 1 to 99 that follow the rule.</p>
+  <div id="tpls"></div>
+  </details>
 
 </main>
 <script src="../data/templates.js"></script>

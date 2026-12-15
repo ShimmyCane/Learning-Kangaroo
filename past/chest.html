@@ -15,7 +15,9 @@
   <h1 class="title">Skill chest <small>Every tool you have earned, and the work behind it</small></h1>
 </header>
 <main class="chest">
-  <p class="intro">Each skill here is a tool. The picture shows how it works. Underneath is the work you have already put in, so when you hear "borrow from ten" you can remember every sheet that taught it to you.</p>
+  <p class="intro">Skills are added by hand, one at a time. Sketch the next one below and save it. Each sketch is saved as an improvement note and looked at once a month.</p>
+  <textarea id="sketch" rows="22" placeholder="Sketch a skill: its name, what it looks like, the sheets that teach it, and the words a child would say." style="width:100%;font:16px/1.5 system-ui,sans-serif;padding:12px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)"></textarea>
+  <p><button class="btn go" id="saveSketch" type="button">Save as an improvement note</button> <small id="sketchMsg" class="muted"></small></p>
   <div id="tools"></div>
 </main>
 <script src="../schedule/progress.js"></script>
@@ -33,6 +35,18 @@
     card.className = 'tool';
     card.innerHTML = '<h2>' + s.title + '</h2><p class="words">' + s.words + '</p><div class="pic">' + s.draw() + '</div><p class="effort">' + effort + '</p>';
     box.appendChild(card);
+  });
+  document.getElementById('saveSketch').addEventListener('click', function () {
+    var text = document.getElementById('sketch').value.trim();
+    var msg = document.getElementById('sketchMsg');
+    if (!text) { msg.textContent = 'Write something first.'; return; }
+    if (!window.LKSettings) { msg.textContent = 'Could not save here. Try again in a moment.'; return; }
+    var now = new Date().toISOString();
+    var list = LKSettings.load();
+    list.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), text: 'Skill sketch: ' + text, page: 'past/chest.html', version: (window.LK_VERSIONS && LK_VERSIONS[0] && LK_VERSIONS[0].version) || '', date: now.slice(0, 10), status: 'open', updated_at: now });
+    LKSettings.save(list);
+    document.getElementById('sketch').value = '';
+    msg.textContent = 'Saved as an improvement note. You can see it in Settings.';
   });
 })();
 </script>

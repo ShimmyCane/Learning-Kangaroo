@@ -33,7 +33,7 @@
   <details class="panel" id="sFuture"><summary><h2 style="display:inline">Future</h2></summary>
     <div id="futureBody"></div>
   </details>
-  <p class="muted">More: <a href="past/notebook.html">notebook</a> · <a href="past/scrapbook.html">scrapbook</a> · <a href="past/answers.html">answers and results</a> · <a href="past/chest.html">skill chest</a></p>
+  <p class="muted">More: <a href="past/answers.html">answers and results</a> · <a href="past/chest.html">skill chest</a></p>
 </main>
 <script src="data/versions.js"></script>
 <script src="schedule/topics.js"></script>
@@ -59,6 +59,11 @@
   document.title = label + " · Learning Kangaroo";
   document.getElementById("intro").textContent = track === "older" ? "The older track: plan, present work and what is coming." : "The younger track: plan, present work and what is coming.";
   if (window.LKNames && LKNames[track]) document.querySelectorAll('[data-child="' + track + '"]').forEach(el => { el.textContent = LKNames[track]; });
+  // The younger track has not started yet: no past, present or future to show.
+  if (track === "younger") {
+    ["sPast", "sPresent", "sFuture"].forEach(id => { document.getElementById(id).hidden = true; });
+    document.getElementById("intro").textContent = "Not started yet. Nothing to show here.";
+  }
 
   // Past: the log, the notebook and what was submitted, by date.
   const past = [];
@@ -66,6 +71,23 @@
   (read("lk.notebook.v1", { entries: [] }).entries || []).forEach(e => { if (e && !e.deleted && e.profile === id) past.push({ date: e.date || "", text: "Notebook · " + (e.kind || "") + (e.topic ? " · " + e.topic : "") }); });
   read("lk.reviews", []).forEach(m => { if (m && m.who === track && m.code && m.kind === "result") past.push({ date: (m.updated_at || "").slice(0, 10), text: m.code + " · " + (m.score === 1 ? "right" : m.score === 0 ? "wrong" : "skipped") }); });
   (read("lk.sheets." + track, []) || []).forEach(e => { if (e.status === "submitted") past.push({ date: e.date, text: "Submitted: S" + e.set + (Number(e.lesson) + 1) }); });
+  // A date written in the entry wins ("2026-11-02"), then "N days/weeks/months ago" counted back from the entry's date; else the entry's own date.
+  const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
+  const dateFromText = (text, base) => {
+    const s = String(text || "");
+    const iso = s.match(/\b(\d{4}-\d{2}-\d{2})\b/);
+    if (iso) return iso[1];
+    const rel = s.match(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(day|week|month)s?\s+ago\b/i);
+    if (rel && base) {
+      const n = /^\d+$/.test(rel[1]) ? Number(rel[1]) : WORDS[rel[1].toLowerCase()];
+      const d = new Date(base + "T00:00:00Z");
+      if (rel[2].toLowerCase() === "month") d.setUTCMonth(d.getUTCMonth() - n);
+      else d.setUTCDate(d.getUTCDate() - n * (rel[2].toLowerCase() === "week" ? 7 : 1));
+      return d.toISOString().slice(0, 10);
+    }
+    return base;
+  };
+  past.forEach(p => { p.date = dateFromText(p.text, p.date) || p.date; });
   past.sort((a, b) => (a.date < b.date ? 1 : -1));
   const dates = [...new Set(past.map(p => p.date).filter(Boolean))].sort();
   const slider = document.getElementById("slider");
@@ -73,8 +95,12 @@
     const d = dates.length ? dates[Math.min(Number(slider.value), dates.length - 1)] : "";
     document.getElementById("sliderDate").textContent = d || "no dates yet";
     const rows = past.filter(p => !d || !p.date || p.date <= d).slice(0, 80);
-    document.getElementById("pastList").innerHTML = rows.length
-      ? "<ul class=\"plain\">" + rows.map(p => "<li><small>" + esc(p.date || "undated") + "</small> " + esc(p.text) + "</li>").join("") + "</ul>"
+    // Grouped by date: each date folds open or shut. The newest date starts open.
+    const byDate = {};
+    rows.forEach(p => { const k = p.date || "undated"; (byDate[k] = byDate[k] || []).push(p.text); });
+    const keys = Object.keys(byDate);
+    document.getElementById("pastList").innerHTML = keys.length
+      ? keys.map((k, i) => "<details" + (i === 0 ? " open" : "") + "><summary><b>" + esc(k) + "</b> · " + byDate[k].length + (byDate[k].length === 1 ? " entry" : " entries") + "</summary><ul class=\"plain\">" + byDate[k].map(t => "<li>" + esc(t) + "</li>").join("") + "</ul></details>").join("")
       : "<p class=\"muted\">Nothing recorded up to this date.</p>";
   };
   slider.max = String(Math.max(0, dates.length - 1)); slider.value = slider.max;
@@ -92,7 +118,7 @@
     ? `<p><b>Week ${esc(wk.week)}</b> · starts ${esc(wk.start)}</p>
        <p><b>Focus this week:</b> ${esc(wk.fresh || "consolidation")}</p>
        <p><b>Review items:</b> ${esc(wk.review || "none")}</p>
-       <p>${wk.pdf ? `<a class="btn go" href="${esc(wk.pdf)}" target="_blank" rel="noopener">Print this week's review</a> ` : ""}<a class="btn quiet" href="corner/write.html?track=${track}&set=B&lesson=0">Work on screen</a> <a class="btn quiet" href="review/maker.html">Log marks and homework</a> <a class="btn quiet" href="creator.html?track=${track}">Making a new worksheet</a></p>
+       <p>${wk.pdf ? `<a class="btn go" href="${esc(wk.pdf)}" target="_blank" rel="noopener">Print this week's review</a> ` : ""}<a class="btn quiet" href="corner/write.html?track=${track}&set=B&lesson=0">Work on screen</a> <a class="btn quiet" href="creator.html?track=${track}">Making a new worksheet</a></p>
        ${nx ? `<h3>Next steps</h3><ul class="plain">${nx.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}`
     : "<p class=\"muted\">Nothing planned yet.</p>";
 
