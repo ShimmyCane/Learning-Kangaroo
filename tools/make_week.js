@@ -6,6 +6,14 @@ const path = require('path');
 const { chromium } = require('playwright');
 const drills = require('../js/drills.js');
 
+// data/weekly.js lists every sheet in weekly/, so each new one shows on the child's page without a hand edit.
+function writeList() {
+  const root = path.join(__dirname, '..');
+  const older = fs.readdirSync(path.join(root, 'weekly')).map(f => /^week-(\d+)-older\.pdf$/.exec(f)).filter(Boolean)
+    .map(m => ({ week: Number(m[1]), pdf: 'weekly/' + m[0] }));
+  fs.writeFileSync(path.join(root, 'data', 'weekly.js'), '// Written by tools/make_week.js from the files in weekly/. Do not edit by hand.\nwindow.LK_WEEKLY = ' + JSON.stringify({ older }, null, 1) + ';\n');
+}
+
 async function main() {
   const week = Number(process.argv[2]);
   if (!week) throw new Error('give a week number, for example: node tools/make_week.js 4');
@@ -27,6 +35,7 @@ async function main() {
   } finally {
     await browser.close();
   }
+  writeList();
   console.log(path.relative(process.cwd(), out));
 }
 main().catch(e => { console.error(e.message || e); process.exit(1); });

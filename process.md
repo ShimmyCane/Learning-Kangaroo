@@ -47,7 +47,8 @@ One two-sided sheet a week for the older track, set each week and due on Saturda
 
 1. **Tutor writes the instructions**, one block a week: week number and Saturday date, the goal in one line, the front (how many of which sums), the bonus and the challenge.
 2. **A Haiku agent builds it.** It adds that week's mix to `buildWeekSheet` in `js/drills.js`, then runs `node tools/make_week.js N`, which writes `weekly/week-NN-older.pdf`. An earlier week must still build the same sheet.
-3. **Tutor looks at both pages** of every sheet: the mix matches the instructions, nothing wraps or crowds, and there is room to work.
-4. **Ship** with the `ship-change` skill.
+3. **Check it can be opened.** `make_week.js` adds the sheet to `data/weekly.js`, which the child page reads. Open the child page and click the new sheet's link; after merging, open it on the live site.
+4. **Tutor looks at both pages** of every sheet: the mix matches the instructions, nothing wraps or crowds, and there is room to work.
+5. **Ship** with the `ship-change` skill.
 
 `buildWeekSheet` has only the week 4 mix so far (carrying, two subtractions, four-digit bonus and challenge). Another week number gives the same mix with new sums until its instructions are added.

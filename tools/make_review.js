@@ -48,7 +48,7 @@ async function main() {
     data[track] = weeks.map(w => {
       const rc = plan.reviewCounts(w);
       const review = [...rc.vertical, ...rc.multi].map(e => `${label[e.topic]} ×${e.count}`).join('; ') || '';
-      const pdf = w.week >= plan.cfg.firstReviewWeek ? `drills/review-week-${String(w.week).padStart(2, '0')}-${track}.pdf` : '';
+      const pdf = w.week >= plan.cfg.firstReviewWeek ? `archive/printed-2026-12-14/review-week-${String(w.week).padStart(2, '0')}-${track}.pdf` : '';
       return { week: w.week, start: w.start, fresh: w.newTopics.map(t => t.label).join('; '), review, pdf };
     });
   }
