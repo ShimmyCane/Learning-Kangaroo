@@ -40,3 +40,14 @@ The worksheet side of this repo is called Learning Kangaroo, with the tagline wo
 3. **Space them out.** The review intervals are 3, 7, 14, 30 and 60 days (`schedule/topics.js`). A shaky or missed mark brings a short extra review two days later.
 4. **Use the scripts to build the next questions.** `tools/make_review.js` prepares the next four weeks from the plan and the log. New questions for a topic come from its generator, using the rules that the log has shown to work.
 5. **Look back.** Each month, read the log against the goals, and change the goal, the rule or the interval. Write the change in `lessons-learned.md`.
+
+## Weekly sheets (from December 2026)
+
+One two-sided sheet a week for the older track, set each week and due on Saturday. No answer list.
+
+1. **Tutor writes the instructions**, one block a week: week number and Saturday date, the goal in one line, the front (how many of which sums), the bonus and the challenge.
+2. **A Haiku agent builds it.** It adds that week's mix to `buildWeekSheet` in `js/drills.js`, then runs `node tools/make_week.js N`, which writes `weekly/week-NN-older.pdf`. An earlier week must still build the same sheet.
+3. **Tutor looks at both pages** of every sheet: the mix matches the instructions, nothing wraps or crowds, and there is room to work.
+4. **Ship** with the `ship-change` skill.
+
+`buildWeekSheet` has only the week 4 mix so far (carrying, two subtractions, four-digit bonus and challenge). Another week number gives the same mix with new sums until its instructions are added.
