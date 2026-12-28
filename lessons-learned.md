@@ -152,4 +152,5 @@ Each guard below exists because the mistake happened. Keep them in step with the
 - **Weekly sheets need no answer list.** The grown-up checks by eye, and takes a picture of a tricky or a well-loved question.
 - **Work is set each week and due on Saturday.**
 - **Say the mix in plain numbers.** "Carrying additions with one or two subtractions on the front; two four-digit numbers as bonus; three as challenge" was enough to build from.
+- **A new sheet is not done until a page links to it.** The first weekly sheet was saved but linked nowhere.
 - **Render the page and look at it.** The first build wrapped the title and the date; no check caught it.

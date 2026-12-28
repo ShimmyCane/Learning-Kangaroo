@@ -38,6 +38,7 @@
 <script src="data/versions.js"></script>
 <script src="schedule/topics.js"></script>
 <script src="data/plan-weeks.js"></script>
+<script src="data/weekly.js"></script>
 <script src="data/log.js"></script>
 <script src="data/next-steps.js"></script>
 <script src="js/ink.js"></script>
@@ -114,11 +115,16 @@
   if (idx < 0) idx = weeks.length ? (weeks[0].start > today ? 0 : weeks.length - 1) : -1;
   const wk = idx >= 0 ? weeks[idx] : null;
   const nx = (window.LK_NEXT || {})[track];
+  // Sheets made for one week (data/weekly.js, written by tools/make_week.js). This week's sheet replaces the planned review.
+  const made = ((window.LK_WEEKLY || {})[track] || []).slice().sort((a, b) => b.week - a.week);
+  const own = wk && made.find(m => m.week === wk.week);
+  const print = own ? own.pdf : wk && wk.pdf;
   document.getElementById("presentBody").innerHTML = wk
     ? `<p><b>Week ${esc(wk.week)}</b> · starts ${esc(wk.start)}</p>
        <p><b>Focus this week:</b> ${esc(wk.fresh || "consolidation")}</p>
-       <p><b>Review items:</b> ${esc(wk.review || "none")}</p>
-       <p>${wk.pdf ? `<a class="btn go" href="${esc(wk.pdf)}" target="_blank" rel="noopener">Print this week's review</a> ` : ""}<a class="btn quiet" href="corner/write.html?track=${track}&set=B&lesson=0">Work on screen</a> <a class="btn quiet" href="creator.html?track=${track}">Making a new worksheet</a></p>
+       ${own ? "" : `<p><b>Review items:</b> ${esc(wk.review || "none")}</p>`}
+       <p>${print ? `<a class="btn go" href="${esc(print)}" target="_blank" rel="noopener">Print this week's sheet</a> ` : ""}<a class="btn quiet" href="corner/write.html?track=${track}&set=B&lesson=0">Work on screen</a> <a class="btn quiet" href="creator.html?track=${track}">Making a new worksheet</a></p>
+       ${made.length ? `<h3>Weekly sheets</h3><ul class="plain">${made.map(m => `<li><a href="${esc(m.pdf)}" target="_blank" rel="noopener">Week ${esc(m.week)} sheet</a></li>`).join("")}</ul>` : ""}
        ${nx ? `<h3>Next steps</h3><ul class="plain">${nx.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}`
     : "<p class=\"muted\">Nothing planned yet.</p>";
 
@@ -157,22 +163,14 @@
   });
   loadScenes();
 
-  // Future: the Saturdays and the weeks ahead, each with a scratchpad (kept on this device).
+  // Future: the Saturdays and the weeks ahead.
   const sessions = (window.LK_SESSIONS || {})[track] || [];
   const cur = idx < 0 ? -1 : idx;
   const ahead = weeks.slice(cur + 1);
   const fut = document.getElementById("futureBody");
   fut.innerHTML = (sessions.length ? `<h3>Saturdays</h3><ul class="plain">${sessions.map(x => `<li><b>${esc(x.label)}</b> · ${x.prints.map(p => `<a class="btn go" href="${esc(p.pdf)}" target="_blank" rel="noopener">${esc(p.text)}</a>`).join(" ")}</li>`).join("")}</ul>` : "") +
-    ahead.map(w => `<div style="border-top:1px solid #e4dccb;padding:8px 0"><div><b>Week ${esc(w.week)}</b> · starts ${esc(w.start)}</div><div><small>New:</small> ${esc(w.fresh || "consolidation")}</div><div><small>Review:</small> ${esc(w.review || "—")}</div><div class="scratchWrap"><small class="muted">Scratchpad: jot ideas. Saved on this device.</small><div class="scratchpad" data-key="lk.scratch.${track}.${esc(w.start)}" style="height:180px;border:1px dashed #b8b0a0;border-radius:10px;background:#fff;margin:4px 0;position:relative"></div><button type="button" class="btn quiet" data-save="1">Save scratchpad</button> <button type="button" class="btn quiet" data-clear="1">Clear</button></div></div>`).join("") ||
+    ahead.map(w => `<div style="border-top:1px solid #e4dccb;padding:8px 0"><div><b>Week ${esc(w.week)}</b> · starts ${esc(w.start)}</div><div><small>New:</small> ${esc(w.fresh || "consolidation")}</div><div><small>Review:</small> ${esc(w.review || "—")}</div></div>`).join("") ||
     "<p class=\"muted\">Nothing scheduled after this week.</p>";
-  document.querySelectorAll(".scratchpad").forEach(el => {
-    if (!window.LKInk) return;
-    const ink = LKInk.attach(el); ink.setActive(true);
-    try { ink.setStrokes(JSON.parse(localStorage.getItem(el.dataset.key)) || []); } catch (e) { /* nothing saved yet */ }
-    const wrap = el.parentElement;
-    wrap.querySelector("[data-save]").addEventListener("click", () => { try { localStorage.setItem(el.dataset.key, JSON.stringify(ink.getStrokes())); wrap.querySelector("small").textContent = "Saved on this device."; } catch (e) { wrap.querySelector("small").textContent = "Could not save on this device."; } });
-    wrap.querySelector("[data-clear]").addEventListener("click", () => { ink.clear(); try { localStorage.removeItem(el.dataset.key); } catch (e) {} });
-  });
 })();
 </script>
 </body>

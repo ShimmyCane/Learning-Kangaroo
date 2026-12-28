@@ -2,6 +2,7 @@
 // "track" is "younger", "older" or "both". The Planner's Past section shows the entries for each child, newest first.
 // Add an entry each time something is printed, scheduled or decided. Keep the entries short.
 window.LK_LOG = [
+  { date: "2026-12-26", track: "older", text: "Done: all the work set up to Saturday 26 December." },
   { date: "2026-12-13", track: "both", text: "Subtraction sets B and C built: 18 pages each, nine lessons, a challenge block on every lesson's back." },
   { date: "2026-12-14", track: "both", text: "Sets rebuilt without the challenge block; found, restored, and the builder matched to the approved sets." },
   { date: "2026-12-14", track: "both", text: "Multi-step sheets: one problem in four has brackets." },
