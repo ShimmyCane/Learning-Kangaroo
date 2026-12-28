@@ -1,5 +1,6 @@
 // Version tracker: one entry per change, newest first. Shown in each page's settings.
 window.LK_VERSIONS = [
+  { version: "2.1.8", date: "2026-12-28", page: "child.html", summary: "The Draw a scene pad is removed, and the child page shows the date it was last updated." },
   { version: "2.1.7", date: "2026-12-28", page: "child.html", summary: "Weekly sheets are listed on the child page, the print buttons open the right files, the scratchpads are removed, and Past shows the work done up to 26 December." },
   { version: "2.1.6", date: "2026-12-28", page: "js/drills.js, weekly/", summary: "A week 4 sheet for the older track: two-digit addition with carrying and two subtractions on the front; four-digit bonus and challenge sums on the back." },
   { version: "2.1.5", date: "2026-12-15", page: "child.html", summary: "Past entries are dated from what they say: a date written in the entry, or \"N days, weeks or months ago\" counted back from the day it was entered. Each date folds open or shut." },
