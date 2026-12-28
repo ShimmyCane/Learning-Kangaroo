@@ -663,7 +663,58 @@
     const back = frame(`LK-DE${n} · Show your working · sheet ${n}`, '<div class="early-work">Use this space to show how you got each answer. Draw, count, or write it out.</div>', blurbFor('add', n + 1, {}), false, 'early-front');
     return { n, front, back, checks, sums };
   }
-  const api = { PATTERNS, buildPatternBlock, MULTI_RULES, SUB_RULES, buildEarlySheet, EARLY_CSS, buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, buildTensSheet, blurbFor, titleCard, buildReviewSheet, frame, flagRow, extrasBlock, CSS, NAMES, RULES };
+  // ---- Weekly sheets (one two-sided sheet a week, mixed to order) ----
+  // Week 4 goal: more practice carrying in two-digit addition, noticing the sign, then stretching the same steps to
+  // four digits. Front: 22 two-digit additions that carry, with 2 subtractions that borrow mixed in.
+  // Back: bonus, 6 sums of two four-digit numbers; challenge, 3 sums of three four-digit numbers. All carry twice or more.
+  function buildWeekSheet(week) {
+    const R = mulberry(20270100 + 1000 * week);
+    const ri = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
+    const used = new Set(), checks = [];
+    const draw = (make, ok) => {
+      for (let guard = 0; guard < 20000; guard++) {
+        const q = make(), key = q.op + q.nums.join(',');
+        if (used.has(key) || !ok(q)) continue;
+        used.add(key);
+        return q;
+      }
+      checks.push('no sum');
+      return make();
+    };
+    const carries = nums => {
+      let carry = 0, count = 0;
+      for (let p = 1; p <= 1000; p *= 10) {
+        carry = Math.floor((nums.reduce((t, x) => t + Math.floor(x / p) % 10, 0) + carry) / 10);
+        if (carry) count++;
+      }
+      return count;
+    };
+    const plus = nums => ({ op: '+', nums, answer: nums.reduce((t, x) => t + x, 0) });
+    const add2 = () => draw(() => plus([ri(15, 89), ri(15, 89)]), q => q.answer <= 99 && (q.nums[0] % 10) + (q.nums[1] % 10) >= 10);
+    const sub2 = () => draw(() => { const b = ri(15, 69), a = ri(b + 11, 98); return { op: '−', nums: [a, b], answer: a - b }; }, q => q.nums[0] % 10 < q.nums[1] % 10);
+    // One subtraction in the top half and one in the bottom half, so they turn up as a surprise.
+    const subAt = [ri(4, 11), ri(14, 22)];
+    const front = Array.from({ length: 24 }, (_, i) => (subAt.includes(i) ? sub2() : add2()));
+    const four = count => draw(() => plus(Array.from({ length: count }, () => ri(1000, count === 2 ? 4999 : 3299))), q => q.answer <= 9999 && carries(q.nums) >= 2);
+    const bonus = Array.from({ length: 6 }, () => four(2));
+    const challenge = Array.from({ length: 3 }, () => four(3));
+
+    const cell = (q, wide) => `<div class="cell"><div class="sum${wide ? ' wide' : ''}">${q.nums.slice(0, -1).map(x => `<div>${x}</div>`).join('')}<div class="bot"><span class="op">${q.op}</span>${q.nums[q.nums.length - 1]}</div><div class="rule"></div></div></div>`;
+    const row = list => `<div class="wkRow">${list.map(q => cell(q, true)).join('')}</div>`;
+    const backHtml = `<div class="wkLabel">◆ Bonus: two big numbers</div>${row(bonus.slice(0, 3))}${row(bonus.slice(3))}` +
+      `<div class="wkLabel">★ Challenge: three big numbers</div>${row(challenge)}`;
+    const css = '<style>.title{font-size:25px}.pagemade{white-space:nowrap}.title{white-space:nowrap}.name .line{width:1.9in}.wkBack{flex:1;display:flex;flex-direction:column}.wkLabel{font-size:22px;margin-top:10px}' +
+      '.wkRow{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.wkRow .cell{align-items:center;justify-content:flex-start;padding-top:22px}</style>';
+    const blurb = blurbFor('review', week, {});
+    const title = `LK-DW${week} · Week ${week}: carry the ten`;
+    return {
+      week, checks, items: { front, bonus, challenge },
+      front: css + frame(title, front.map(q => cell(q)).join(''), blurb, true),
+      back: frame(`${title}, back`, backHtml, blurb, false, 'wkBack'),
+    };
+  }
+
+  const api = { buildWeekSheet, PATTERNS, buildPatternBlock, MULTI_RULES, SUB_RULES, buildEarlySheet, EARLY_CSS, buildSet, buildOnesSheet, buildAddSheet, buildMultiSheet, buildSubSheet, buildTensSheet, blurbFor, titleCard, buildReviewSheet, frame, flagRow, extrasBlock, CSS, NAMES, RULES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LKDrills = api;
 })(typeof self !== 'undefined' ? self : this);
