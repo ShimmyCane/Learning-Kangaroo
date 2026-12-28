@@ -145,3 +145,11 @@ Each guard below exists because the mistake happened. Keep them in step with the
 - **Test a database table in a rolled-back transaction, then apply it, and save the migration file.** The submissions table was tested this way; its row-level security is family-only.
 - **Say what the sandbox cannot test.** The database path for submissions needs one live check, because the database library is blocked here.
 - **Syntax check after every edit to a page's scripts.** A stray character breaks a whole page; `tools/check_syntax.js` catches it.
+
+## December 28: weekly sheets
+
+- **The tutor plans, a small model builds.** The sums are simple enough to make several weeks ahead. The tutor writes the instructions for each week; a Haiku agent adds them to the repo and builds the sheets; the tutor looks at every page before it is saved. Steps: `process.md`, "Weekly sheets".
+- **Weekly sheets need no answer list.** The grown-up checks by eye, and takes a picture of a tricky or a well-loved question.
+- **Work is set each week and due on Saturday.**
+- **Say the mix in plain numbers.** "Carrying additions with one or two subtractions on the front; two four-digit numbers as bonus; three as challenge" was enough to build from.
+- **Render the page and look at it.** The first build wrapped the title and the date; no check caught it.

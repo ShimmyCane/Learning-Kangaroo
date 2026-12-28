@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Learning Kangaroo: one weekly sheet, two-sided, to weekly/week-NN-older.pdf (no answers on the pages).
-   Usage: node tools/make_week.js 4            add --key <file.txt> for the grown-up's answers */
+   Usage: node tools/make_week.js 4 */
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -26,11 +26,6 @@ async function main() {
     await page.pdf({ path: out, format: 'Letter', printBackground: true, preferCSSPageSize: true });
   } finally {
     await browser.close();
-  }
-  const k = process.argv.indexOf('--key');
-  if (k > 0) {
-    const line = (q, i) => `${i + 1}. ${q.nums.join(` ${q.op} `)} = ${q.answer}`;
-    fs.writeFileSync(process.argv[k + 1], `Week ${week} answers (grown-ups)\n\n` + Object.entries(sheet.items).map(([name, list]) => `${name}\n${list.map(line).join('\n')}`).join('\n\n') + '\n');
   }
   console.log(path.relative(process.cwd(), out));
 }
