@@ -209,7 +209,15 @@ body { margin: 0; color: #2b2433; font-family: "Playpen Sans", system-ui, sans-s
       `<style>${CSS}</style></head><body>${front}${back}</body></html>`;
   }
 
-  const api = { rng, makeGen, buildSheet, checkSheet, pageHtml, sheetDocument, CSS };
+  // A set of sheets as one document: every front and back, in order, for one print (ten sheets, twenty sides).
+  function setDocument(sheets) {
+    const pages = sheets.map(sh => pageHtml(sh, sh.front, true, 1) + pageHtml(sh, sh.back, false, 2)).join("");
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(sheets[0].kind === "add" ? "Addition set" : "Subtraction set")}</title>` +
+      `<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">` +
+      `<style>${CSS}</style></head><body>${pages}</body></html>`;
+  }
+
+  const api = { rng, makeGen, buildSheet, checkSheet, pageHtml, sheetDocument, setDocument, CSS };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.LKYoung = api;
 })(typeof window !== "undefined" ? window : globalThis);
