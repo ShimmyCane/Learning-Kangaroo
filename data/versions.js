@@ -1,5 +1,6 @@
 // Version tracker: one entry per change, newest first. Shown in each page's settings.
 window.LK_VERSIONS = [
+  { version: "2.2.0", date: "2026-12-29", page: "child.html, data/younger-sheets.js, younger-sheets/, library/index.html", summary: "Joey's page lists twenty new sheets: ten addition and ten subtraction, each two sides, with nine one-digit sums on each side and a bonus side. The top row of each bonus side is worked out for the child. The library's links to the printed sets work again." },
   { version: "2.1.8", date: "2026-12-28", page: "child.html", summary: "The Draw a scene pad is removed, and the child page shows the date it was last updated." },
   { version: "2.1.7", date: "2026-12-28", page: "child.html", summary: "Weekly sheets are listed on the child page, the print buttons open the right files, the scratchpads are removed, and Past shows the work done up to 26 December." },
   { version: "2.1.6", date: "2026-12-28", page: "js/drills.js, weekly/", summary: "A week 4 sheet for the older track: two-digit addition with carrying and two subtractions on the front; four-digit bonus and challenge sums on the back." },

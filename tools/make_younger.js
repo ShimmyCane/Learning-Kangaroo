@@ -14,6 +14,7 @@ async function main() {
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
   let made = 0;
+  const list = [];
   try {
     for (const kind of ['add', 'sub']) {
       for (let n = 1; n <= 10; n++) {
@@ -46,12 +47,14 @@ async function main() {
         const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
         if (pages !== 2) throw new Error(`${sheet.code}: PDF has ${pages} pages, not 2`);
         made++;
+        list.push({ code: sheet.code, kind, n, title: kind === 'add' ? 'Addition' : 'Subtraction', pdf: `younger-sheets/${sheet.code}.pdf` });
         console.log(`wrote ${path.relative(ROOT, file)} (2 sides)`);
       }
     }
   } finally {
     await browser.close();
   }
+  fs.writeFileSync(path.join(ROOT, 'data', 'younger-sheets.js'), '// Written by tools/make_younger.js from js/younger-sheets.js. Do not edit by hand.\nwindow.LK_YOUNGER_SHEETS = ' + JSON.stringify(list, null, 1) + ';\n');
   console.log(`\n${made} sheets written to ${path.relative(ROOT, OUT)}/`);
 }
 

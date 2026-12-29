@@ -154,3 +154,8 @@ Each guard below exists because the mistake happened. Keep them in step with the
 - **Say the mix in plain numbers.** "Carrying additions with one or two subtractions on the front; two four-digit numbers as bonus; three as challenge" was enough to build from.
 - **A new sheet is not done until a page links to it.** The first weekly sheet was saved but linked nowhere.
 - **Render the page and look at it.** The first build wrapped the title and the date; no check caught it.
+
+## December 29: younger sheets
+
+- A sheet's back page overflowed its letter size because a long title wrapped to two lines. The baker's fit check caught it; a shorter line for the name fixed it. Check fit by measuring the rendered page, not by eye.
+- The version check failed because the family-visible change had no new entry; add the entry before running the checks, not after.
