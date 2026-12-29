@@ -1,5 +1,6 @@
 // Version tracker: one entry per change, newest first. Shown in each page's settings.
 window.LK_VERSIONS = [
+  { version: "2.2.2", date: "2026-12-29", page: "child.html, past/younger-answers.html", summary: "Joey's page links to an answers page for the twenty new sheets, for a grown-up: every sum with its answer." },
   { version: "2.2.1", date: "2026-12-29", page: "child.html, tools/make_younger.js, younger-sheets/", summary: "Joey's page shows only the new sheets, with a print for all ten addition sheets and a print for all ten subtraction sheets; the older plan lines are no longer shown on this track." },
   { version: "2.2.0", date: "2026-12-29", page: "child.html, data/younger-sheets.js, younger-sheets/, library/index.html", summary: "Joey's page lists twenty new sheets: ten addition and ten subtraction, each two sides, with nine one-digit sums on each side and a bonus side. The top row of each bonus side is worked out for the child. The library's links to the printed sets work again." },
   { version: "2.1.8", date: "2026-12-28", page: "child.html", summary: "The Draw a scene pad is removed, and the child page shows the date it was last updated." },

@@ -122,7 +122,7 @@
     const list = window.LK_YOUNGER_SHEETS || [], sets = window.LK_YOUNGER_SETS || {};
     if (!list.length) return "<p class=\"muted\">No sheets yet.</p>";
     const row = k => `<li><b>${k === "add" ? "Addition" : "Subtraction"}</b> · ${list.filter(y => y.kind === k).map(y => `<a href="${esc(y.pdf)}" target="_blank" rel="noopener">${esc(y.n)}</a>`).join(" · ")}</li>`;
-    return `<p><a class="btn go" href="${esc(sets.add)}" target="_blank" rel="noopener">Print all addition sheets</a> <a class="btn go" href="${esc(sets.sub)}" target="_blank" rel="noopener">Print all subtraction sheets</a></p>
+    return `<p><a class="btn go" href="${esc(sets.add)}" target="_blank" rel="noopener">Print all addition sheets</a> <a class="btn go" href="${esc(sets.sub)}" target="_blank" rel="noopener">Print all subtraction sheets</a> <a class="btn quiet" href="past/younger-answers.html" target="_blank" rel="noopener">Answers (for a grown-up)</a></p>
        <h3>Sheets</h3><ul class="plain">${row("add")}${row("sub")}</ul>`;
   };
   document.getElementById("presentBody").innerHTML = track === "younger" ? youngerBlock() : wk
