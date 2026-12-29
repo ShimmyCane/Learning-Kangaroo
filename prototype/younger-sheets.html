@@ -54,8 +54,8 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
 .wgrid.top { font-size: 54px; line-height: 1.02; }
 .wgrid.marks { font-size: 30px; line-height: 1; color: #7a7a7a; height: .42in; align-items: flex-end; }
 .wgrid.ans { font-size: 40px; line-height: 1; }
-.wgrid.ans .c { width: 26px; }
-.wrow { display: flex; justify-content: space-between; align-items: flex-end; color: #6b6b6b; margin-top: .14in; }
+
+.wrow { display: flex; justify-content: flex-end; align-items: flex-end; color: #6b6b6b; margin-top: .14in; }
 .wrow .steps { font-size: 13px; line-height: 1.25; width: 1.35in; padding-bottom: 4px; }
 .struck { text-decoration: line-through; text-decoration-thickness: 2px; }
 
@@ -219,7 +219,7 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
       const aTens = Math.floor(q.ans / 10) > 0 ? Math.floor(q.ans / 10) : "";
       space = `<div class="wrow"><div class="wgrid ans">${col(aTens)}${col(q.ans % 10)}</div></div>`;
     }
-    return `<div class="cell${cls}"><span class="qn">${i + 1}</span><div class="sum ${big ? "big" : "bonus"}">${markRow}` +
+    return `<div class="cell${cls}"><div class="sum ${big ? "big" : "bonus"}">${markRow}` +
       `${topRow}` +
       `<div class="row"><span class="op">${q.op}</span><span class="n">${q.b}</span></div>` +
       `<div class="rule"></div><div class="space">${space}</div></div></div>`;
