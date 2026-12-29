@@ -22,15 +22,23 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
 
 .grid { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); column-gap: 14px; row-gap: 10px; }
 .cell { position: relative; display: flex; align-items: center; justify-content: center; border: 1.5px dashed #b9b2c4; border-radius: 10px; }
-.sum { position: relative; width: 1.75in; }
-.sum.bonus { width: 2.15in; }
 .cell > .qn { position: absolute; left: 10px; top: 6px; font-size: 20px; }
+.sum { position: relative; width: 1.75in; }
+.sum.bonus { width: 1.9in; }
 .row { display: flex; justify-content: flex-end; line-height: 1.02; font-variant-numeric: tabular-nums; }
 .big .row { font-size: 72px; }
 .bonus .row { font-size: 54px; }
 .op { position: absolute; left: 0; }
 .rule { border-bottom: 3px solid #2b2433; margin-top: 4px; }
 .space { height: .62in; }
+
+/* The worked example: the first bonus sum on each back, in blue, with its steps. */
+.example .space { color: #1d5fb4; font-size: 24px; line-height: 1.15; padding-top: 2px; }
+.example .space { height: auto; min-height: .62in; }
+.example .steps { font-size: 14px; line-height: 1.2; color: #1d5fb4; margin-top: 2px; }
+.example .sum .n, .example .op, .example .rule { color: #2b2433; }
+.example .rule { border-bottom-color: #2b2433; }
+.example .answer { font-size: 28px; color: #1d5fb4; font-weight: 700; }
 
 .foot { display: flex; justify-content: space-between; font-size: 16px; border-top: 1px solid #2b2433; padding-top: 5px; margin-top: 12px; }
 
@@ -56,10 +64,11 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
 <div class="note no-print">
   <h2>Prototype: two worksheets for the younger track</h2>
   <ul>
-    <li><b>Worksheet 1, addition</b>: front = 9 one-digit sums (both numbers 1 to 9, sums up to 18). Back = 9 two-digit addition bonus sums.</li>
-    <li><b>Worksheet 2, subtraction</b>: front = 9 one-digit sums (top number 2 to 10, answers 1 to 9). Back = 9 two-digit subtraction bonus sums.</li>
-    <li>Each worksheet is two-sided, with 9 questions on each side, in a 3 by 3 grid. Sums are vertical, with big numerals and a line for the answer.</li>
-    <li>Nothing on the kids' pages shows an answer. The key below is for the grown-up and does not print.</li>
+    <li><b>Worksheet 1, addition</b>: front = 9 one-digit sums (both numbers 1 to 9, sums up to 18). Back = 9 two-digit bonus sums, every one needing a carry. Numbers are under 25.</li>
+    <li><b>Worksheet 2, subtraction</b>: front = 9 one-digit sums (top number 2 to 10, answers 1 to 9). Back = 9 two-digit bonus sums, every one needing a break of a ten. Numbers are under 25.</li>
+    <li>Each worksheet is two-sided, with 9 questions on each side in a 3 by 3 grid, so there is room to draw and work it out.</li>
+    <li>The first bonus sum on each back is worked out in blue, with its steps, as an example. Blue is a deliberate exception to the black-and-white rule, and it can be dropped if you prefer.</li>
+    <li>Nothing else on the kids' pages shows an answer. The key below is for the grown-up and does not print.</li>
     <li>Change the numbers with <code>?seed=</code> in the address (for example <code>?seed=7</code>). The same seed always gives the same sheets.</li>
   </ul>
 </div>
@@ -88,8 +97,8 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
   const seed = parseInt(new URLSearchParams(location.search).get("seed") || "20261229", 10) >>> 0;
   const R = rng(seed);
   const pick = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
-  const carries = q => (q.a % 10) + (q.b % 10) >= 10;     // addition: ones add to ten or more
-  const borrows = q => (q.b % 10) > (q.a % 10);            // subtraction: ones need a borrow
+  const carries = q => (q.a % 10) + (q.b % 10) >= 10;     // addition: the ones add to ten or more
+  const borrows = q => (q.b % 10) > (q.a % 10);            // subtraction: the bottom ones are bigger, so break a ten
 
   // One-digit addition: both numbers 1 to 9. Mix: between 3 and 6 sums reach ten.
   function oneAdd() {
@@ -117,39 +126,38 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
     return items;
   }
 
-  // Two-digit addition bonus: both 10 or more, sum up to 99. Mix: between 3 and 6 need a carry.
+  // Two-digit addition bonus: both numbers 10 to 24, so each is under 25. Every sum needs a carry (the ones add to 10 or more).
   function bonusAdd() {
-    for (let tries = 0; tries < 5000; tries++) {
+    for (let tries = 0; tries < 20000; tries++) {
       const seen = new Set(), items = [];
-      while (items.length < 9) {
-        const a = pick(10, 89), hi = Math.min(89, 99 - a);
-        if (hi < 10) continue;
-        const b = pick(10, hi), k = a + "," + b;
-        if (seen.has(k)) continue;
+      let guard = 0;
+      while (items.length < 9 && guard++ < 2000) {
+        const a = pick(10, 24), b = pick(10, 24), k = a + "," + b;
+        if (seen.has(k) || !carries({ a, b })) continue;
         seen.add(k); items.push({ a, b, op: "+", ans: a + b });
       }
-      const c = items.filter(carries).length;
-      if (c >= 3 && c <= 6) return items;
+      if (items.length === 9) return items;
     }
     throw new Error("no two-digit addition bonus for this seed");
   }
 
-  // Two-digit subtraction bonus: top 20 to 99, answer 10 or more. Mix: between 3 and 6 need a borrow.
+  // Two-digit subtraction bonus: top 11 to 24, bottom 10 up to top minus 1, so both are under 25.
+  // Every sum needs a break of a ten (the bottom ones are bigger), so the answer is at least 1.
   function bonusSub() {
-    for (let tries = 0; tries < 5000; tries++) {
+    for (let tries = 0; tries < 20000; tries++) {
       const seen = new Set(), items = [];
-      while (items.length < 9) {
-        const a = pick(20, 99), b = pick(10, a - 10), k = a + "," + b;
-        if (seen.has(k)) continue;
+      let guard = 0;
+      while (items.length < 9 && guard++ < 2000) {
+        const a = pick(11, 24), b = pick(10, a - 1), k = a + "," + b;
+        if (seen.has(k) || !borrows({ a, b })) continue;
         seen.add(k); items.push({ a, b, op: "−", ans: a - b });
       }
-      const c = items.filter(borrows).length;
-      if (c >= 3 && c <= 6) return items;
+      if (items.length === 9) return items;
     }
     throw new Error("no two-digit subtraction bonus for this seed");
   }
 
-  // The checks that the key reports: 9 sums, no repeats, the calc matches, the ranges hold.
+  // The checks that the key reports: 9 sums, no repeats, the calc matches, the ranges and the method hold.
   function check(items, rule) {
     const bad = [];
     if (items.length !== 9) bad.push("not 9 sums");
@@ -157,16 +165,33 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
     items.forEach((q, i) => {
       const calc = q.op === "+" ? q.a + q.b : q.a - q.b;
       if (calc !== q.ans) bad.push("sum " + (i + 1) + " calc does not match");
-      if (!rule(q)) bad.push("sum " + (i + 1) + " outside its range");
+      if (!rule(q)) bad.push("sum " + (i + 1) + " outside its range or method");
     });
     return bad;
   }
 
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
-  const cell = (q, i, big) => `<div class="cell"><span class="qn">${i + 1}</span><div class="sum ${big ? "big" : "bonus"}">` +
-    `<div class="row"><span class="n">${q.a}</span></div>` +
-    `<div class="row"><span class="op">${q.op}</span><span class="n">${q.b}</span></div>` +
-    `<div class="rule"></div><div class="space"></div></div></div>`;
+
+  // The worked steps for one sum, written in blue on the example.
+  function steps(q) {
+    if (q.op === "+") {
+      const ones = (q.a % 10) + (q.b % 10);
+      return `Ones: ${q.a % 10} + ${q.b % 10} = ${ones}, write ${ones - 10}<br>` +
+        `carry 1 ten, then tens: ${Math.floor(q.a / 10)} + ${Math.floor(q.b / 10)} + 1 = ${Math.floor(q.ans / 10)}`;
+    }
+    const ones = (q.a % 10) + 10 - (q.b % 10);
+    return `Break a ten: ${(q.a % 10) + 10} − ${q.b % 10} = ${ones}<br>` +
+      `Tens: ${Math.floor(q.a / 10) - 1} − ${Math.floor(q.b / 10)} = ${Math.floor(q.ans / 10)}`;
+  }
+
+  const cell = (q, i, big, example) => {
+    const exTag = example ? " example" : "";
+    const answerHtml = example ? `<div class="answer">${q.ans}</div><div class="steps">${steps(q)}</div>` : "";
+    return `<div class="cell${exTag}"><span class="qn">${i + 1}</span><div class="sum ${big ? "big" : "bonus"}">` +
+      `<div class="row"><span class="n">${q.a}</span></div>` +
+      `<div class="row"><span class="op">${q.op}</span><span class="n">${q.b}</span></div>` +
+      `<div class="rule"></div><div class="space">${answerHtml}</div></div></div>`;
+  };
 
   function page(code, title, sub, items, big, side) {
     const foot = side === 1 ? "Side 1 of 2 · turn over for the bonus" : "Side 2 of 2 · bonus, harder";
@@ -175,7 +200,7 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
     <div><div class="code">Learning Kangaroo #${esc(code)}</div><div class="title">${esc(title)}</div><div class="sub">${esc(sub)}</div></div>
     <div class="name">Name <span class="line"></span></div>
   </header>
-  <section class="grid">${items.map((q, i) => cell(q, i, big)).join("")}</section>
+  <section class="grid">${items.map((q, i) => cell(q, i, big, !big && i === 0)).join("")}</section>
   <footer class="foot"><span>${esc(code)}</span><span>${foot}</span></footer>
 </article>`;
   }
@@ -186,15 +211,15 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
 
   const addRule = q => q.a >= 1 && q.a <= 9 && q.b >= 1 && q.b <= 9;
   const subRule = q => q.a >= 2 && q.a <= 10 && q.ans >= 1 && q.ans <= 9;
-  const bAddRule = q => q.a >= 10 && q.b >= 10 && q.ans <= 99;
-  const bSubRule = q => q.a >= 20 && q.a <= 99 && q.ans >= 10;
+  const bAddRule = q => q.a >= 10 && q.a <= 24 && q.b >= 10 && q.b <= 24 && carries(q);
+  const bSubRule = q => q.a >= 11 && q.a <= 24 && q.b >= 10 && q.b < q.a && borrows(q);
 
   const sheets = [
     { code: "LK-ADD1", title: "Adding up to 18", sub: "Write each answer on the line under the sum.",
-      front: add, back: addBonus, bTitle: "Bonus · two-digit addition", bSub: "Harder. Carry the ten when a column is 10 or more.",
+      front: add, back: addBonus, bTitle: "Bonus · two-digit addition", bSub: "Numbers under 25. Every sum carries a ten. The first one is worked out for you in blue.",
       rules: [addRule, bAddRule], ops: "addition" },
     { code: "LK-SUB1", title: "Taking away, up to 10", sub: "Write each answer on the line under the sum.",
-      front: sub, back: subBonus, bTitle: "Bonus · two-digit subtraction", bSub: "Harder. Borrow a ten when the bottom ones are bigger.",
+      front: sub, back: subBonus, bTitle: "Bonus · two-digit subtraction", bSub: "Numbers under 25. Every sum breaks a ten. The first one is worked out for you in blue.",
       rules: [subRule, bSubRule], ops: "subtraction" }
   ];
 
@@ -212,10 +237,12 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
     [["front", s.front, s.rules[0]], ["bonus", s.back, s.rules[1]]].forEach(([side, items, rule]) => {
       const problems = check(items, rule);
       if (problems.length) allOk = false;
-      rows.push(`<tr><td colspan="2"><b>${esc(s.code)} · ${side}</b> ${problems.length ? `<span class="bad">${esc(problems.join("; "))}</span>` : `<span class="ok">9 sums, calcs and ranges all pass</span>`}</td></tr>`);
+      rows.push(`<tr><td colspan="2"><b>${esc(s.code)} · ${side}</b> ${problems.length ? `<span class="bad">${esc(problems.join("; "))}</span>` : `<span class="ok">9 sums, calcs, ranges and method all pass</span>`}</td></tr>`);
       items.forEach((q, i) => {
         const calc = q.op === "+" ? `${q.a} + ${q.b} = ${q.ans}` : `${q.a} − ${q.b} = ${q.ans}`;
-        rows.push(`<tr><td>${i + 1}</td><td>${esc(calc)}${(side === "bonus" && (q.op === "+" ? carries(q) : borrows(q))) ? " <i>(needs a " + (q.op === "+" ? "carry" : "borrow") + ")</i>" : ""}</td></tr>`);
+        const method = side === "bonus" ? (q.op === "+" ? " (carry)" : " (break a ten)") : "";
+        const ex = side === "bonus" && i === 0 ? " <i>worked example in blue</i>" : "";
+        rows.push(`<tr><td>${i + 1}</td><td>${esc(calc)}${method}${ex}</td></tr>`);
       });
     });
   });
