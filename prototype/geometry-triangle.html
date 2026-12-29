@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Kangaroo prototype · Geometry: the triangle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/look.css">
+<style>
+  .pt { max-width: 1000px; margin: 0 auto; padding: 0 6px 40px; font: 16px/1.5 system-ui, sans-serif; }
+  .pt .note { font-size: 14px; opacity: .8; }
+  .sec { background: #fff; border: var(--line); border-radius: 20px 20px 20px 8px; box-shadow: var(--pop); padding: 16px 18px; margin: 18px 0; }
+  .sec h2 { font: 28px/1.1 var(--hand); margin: 0 0 6px; }
+  .objs label { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; }
+  .objs input { margin-top: 5px; width: 18px; height: 18px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .flow .step { border: 2px solid var(--ink); border-radius: 14px; padding: 10px 12px; background: var(--mint); min-width: 130px; text-align: center; }
+  .flow .step b { display: block; font: 22px var(--hand); }
+  .flow .arr { font-size: 26px; }
+  .series { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .series .s { border: 2px solid var(--ink); border-radius: 12px; padding: 8px; text-align: center; background: #fff; font: 18px var(--hand); }
+  .series .s small { display: block; font: 13px system-ui, sans-serif; opacity: .75; }
+  .series .s.here { background: var(--sun); }
+  .sheet { border: 2px solid var(--ink); border-radius: 10px; background: #fff; padding: 12px; }
+  .sheet .side { font: 18px var(--hand); margin: 4px 0 8px; }
+  .sheet .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .qbox { border: 1.5px dashed #c9b98c; border-radius: 12px; padding: 8px 10px; }
+  .qbox .qn { font: 20px var(--hand); }
+  .qbox .pts { float: right; font-size: 13px; opacity: .8; }
+  .qbox p { margin: 4px 0 6px; font-size: 16px; }
+  .qbox svg { display: block; margin: 4px auto; width: 130px; height: 100px; }
+  .choices { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; font-size: 14px; text-align: center; }
+  .choices span { border: 1.5px solid var(--ink); border-radius: 8px; padding: 3px 0; }
+  details.key { margin-top: 10px; font-size: 14px; }
+  details.key summary { cursor: pointer; font-weight: 700; }
+  .track { display: grid; grid-template-columns: 90px repeat(10, 1fr); gap: 4px; align-items: center; font-size: 13px; }
+  .track .dot { height: 22px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; }
+  textarea.fb { width: 100%; min-height: 70px; font: 16px system-ui; border: 2px solid var(--ink); border-radius: 10px; padding: 8px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="btn" href="../index.html">← Home</a>
+  <h1 class="title">Prototype: geometry, the triangle <small>Look at the picture first. Change anything here, then we rebuild it by script.</small></h1>
+</header>
+<main class="pt">
+  <p class="note">This is a picture of one geometry lesson, not the finished lesson. Nothing here is built or printed yet. Tick what is right, change what is not, and say so in the box at the bottom. The first sheet of a set of ten is the triangle; the other nine are listed in section 0.</p>
+
+  <section class="sec">
+    <h2>0 · The series: ten shapes, one sheet each</h2>
+    <p class="note">Each sheet goes deep on one shape: its parts, its sides and corners, its measures, and a puzzle. Both children do the same ten sheets. Joey does the first two questions on each sheet; Roo does the last two. The order is a proposal.</p>
+    <div class="series">
+      <div class="s here">1 · Triangle<small>this prototype</small></div>
+      <div class="s">2 · Square<small>equal sides, four right angles</small></div>
+      <div class="s">3 · Rectangle<small>opposite sides equal</small></div>
+      <div class="s">4 · Circle<small>no corners, one radius</small></div>
+      <div class="s">5 · Rhombus<small>four equal sides, a diamond</small></div>
+      <div class="s">6 · Parallelogram<small>leaning rectangle</small></div>
+      <div class="s">7 · Trapezium<small>one pair of parallel sides</small></div>
+      <div class="s">8 · Pentagon<small>five sides</small></div>
+      <div class="s">9 · Hexagon<small>six sides, bees' cells</small></div>
+      <div class="s">10 · Octagon<small>eight sides, a stop sign</small></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>1 · What the child should be able to do</h2>
+    <div class="objs">
+      <label><input type="checkbox" checked> Name a triangle in any direction, even when it is tilted, flat or upside down.</label>
+      <label><input type="checkbox" checked> Count its sides and its corners, and say that they match (three and three).</label>
+      <label><input type="checkbox" checked> Measure the distance round a triangle by adding its three sides (the perimeter).</label>
+      <label><input type="checkbox"> Know that the three corners of any triangle add up to the same total of degrees, so one corner can be found from the other two (Roo).</label>
+      <label><input type="checkbox"> Tell a triangle from a shape that looks like one, such as a four-sided shape with a point cut off.</label>
+    </div>
+    <p class="note">Each objective becomes a column in the tracker, so you can see it over time.</p>
+  </section>
+
+  <section class="sec">
+    <h2>2 · How the lesson flows</h2>
+    <div class="flow">
+      <div class="step"><b>1 · Look</b>a real triangle: a slice of pizza or a tent</div><div class="arr">→</div>
+      <div class="step"><b>2 · Trace</b>a finger round the three sides, one at a time</div><div class="arr">→</div>
+      <div class="step"><b>3 · Count</b>the sides and corners, out loud</div><div class="arr">→</div>
+      <div class="step"><b>4 · Sort</b>triangles and not-triangles from a pile</div><div class="arr">→</div>
+      <div class="step"><b>5 · Sheet</b>two sides, on their own, then check</div><div class="arr">→</div>
+      <div class="step"><b>6 · Review</b>back at 3, 7, 14 days</div>
+    </div>
+    <p class="note">The first ten minutes are steps 1 to 4 out loud and by hand. The sheet comes last. Joey and Roo sit together for steps 1 to 4 and work apart on the sheet.</p>
+  </section>
+
+  <section class="sec">
+    <h2>3 · The worksheet (front and back, as a preview)</h2>
+    <p class="note">Two questions on the front (Joey), two on the back (Roo). Each has a picture, five choices, and no answers on the child's copy. The grown-up key is under each question.</p>
+
+    <div class="sheet" aria-label="Preview of the triangle worksheet">
+      <div class="side">Front · Joey</div>
+      <div class="pair">
+        <div class="qbox">
+          <span class="qn">1.</span><span class="pts">3 points</span>
+          <p>How many corners does this triangle have?</p>
+          <svg viewBox="0 0 130 100" aria-hidden="true">
+            <polygon points="65,8 14,90 116,90" fill="#ffe9a8" stroke="#2b2433" stroke-width="2.5"/>
+          </svg>
+          <div class="choices"><span>A · 2</span><span>B · 3</span><span>C · 4</span><span>D · 5</span><span>E · 6</span></div>
+          <details class="key"><summary>Grown-up key</summary>Answer B. Count the corners (the points), not the sides. Calc: 3 corners. Why: a triangle is the shape with the fewest sides, and it has as many corners as sides.</details>
+        </div>
+        <div class="qbox">
+          <span class="qn">2.</span><span class="pts">3 points</span>
+          <p>Which of these shapes has no corners at all?</p>
+          <div class="choices"><span>A · square</span><span>B · triangle</span><span>C · circle</span><span>D · rectangle</span><span>E · hexagon</span></div>
+          <details class="key"><summary>Grown-up key</summary>Answer C. A circle has a curved edge and no corner. Calc: square 4, triangle 3, rectangle 4, hexagon 6 corners, circle 0. Why: this is the first contrast the child needs: corners and curves.</details>
+        </div>
+      </div>
+
+      <div class="side">Back · Roo</div>
+      <div class="pair">
+        <div class="qbox">
+          <span class="qn">3.</span><span class="pts">4 points</span>
+          <p>A triangle has sides of 5 cm, 4 cm and 3 cm. What is the distance all the way round it?</p>
+          <div class="choices"><span>A · 7 cm</span><span>B · 9 cm</span><span>C · 12 cm</span><span>D · 15 cm</span><span>E · 60 cm</span></div>
+          <details class="key"><summary>Grown-up key</summary>Answer C. Calc: 5 + 4 + 3 = 12 cm. Why: the perimeter is every side added together, not the longest side.</details>
+        </div>
+        <div class="qbox">
+          <span class="qn">4.</span><span class="pts">5 points</span>
+          <p>Two corners of a triangle are 60° and 70°. How big is the third corner?</p>
+          <div class="choices"><span>A · 30°</span><span>B · 50°</span><span>C · 60°</span><span>D · 110°</span><span>E · 130°</span></div>
+          <details class="key"><summary>Grown-up key</summary>Answer B. Calc: 180 − 60 − 70 = 50°. Why: the three corners of any triangle add up to 180°, the same as a straight line.</details>
+        </div>
+      </div>
+    </div>
+    <p class="note">Open question for review: the choices for question 2 are shapes named in words. Should the real sheet draw each one, so the child matches a picture?</p>
+  </section>
+
+  <section class="sec">
+    <h2>4 · The tracker (what it would show over time)</h2>
+    <p class="note">One row per child, one column per sheet in section 0. Each cell is a mark from the review plan, for the objectives on that sheet. Empty here, because nothing has been tried yet.</p>
+    <div class="track" aria-label="Tracker preview">
+      <b>Joey</b><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      <b>Roo</b><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+    <p class="note">Columns are the ten sheets in section 0. Marks use the same words as the review plan: got it, shaky, not yet.</p>
+  </section>
+
+  <section class="sec">
+    <h2>5 · Purpose</h2>
+    <p>Triangles are the strongest shape: roofs, bridges and bike frames use them, because three sides cannot change shape unless a side changes length.</p>
+  </section>
+
+  <section class="sec">
+    <h2>Your review of this picture</h2>
+    <p class="note">Tell me what to change: the order of the ten shapes, the objectives, the flow, the sample questions, or the tracker. Then we build it.</p>
+    <textarea class="fb" placeholder="For example: swap the square and the circle, or make question 2 a picture match."></textarea>
+  </section>
+</main>
+</body>
+</html>
