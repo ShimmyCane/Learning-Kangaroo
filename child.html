@@ -39,6 +39,7 @@
 <script src="schedule/topics.js"></script>
 <script src="data/plan-weeks.js"></script>
 <script src="data/weekly.js"></script>
+<script src="data/younger-sheets.js"></script>
 <script src="data/log.js"></script>
 <script src="data/next-steps.js"></script>
 <script src="js/config.js"></script>
@@ -62,11 +63,6 @@
   document.title = label + " · Learning Kangaroo";
   document.getElementById("intro").textContent = track === "older" ? "The older track: plan, present work and what is coming." : "The younger track: plan, present work and what is coming.";
   if (window.LKNames && LKNames[track]) document.querySelectorAll('[data-child="' + track + '"]').forEach(el => { el.textContent = LKNames[track]; });
-  // The younger track has not started yet: no past, present or future to show.
-  if (track === "younger") {
-    ["sPast", "sPresent", "sFuture"].forEach(id => { document.getElementById(id).hidden = true; });
-    document.getElementById("intro").textContent = "Not started yet. Nothing to show here.";
-  }
 
   // Past: the log, the notebook and what was submitted, by date.
   const past = [];
@@ -121,12 +117,15 @@
   const made = ((window.LK_WEEKLY || {})[track] || []).slice().sort((a, b) => b.week - a.week);
   const own = wk && made.find(m => m.week === wk.week);
   const print = own ? own.pdf : wk && wk.pdf;
+  // The younger track's sheets (data/younger-sheets.js, written by tools/make_younger.js), listed like the weekly sheets.
+  const younger = track === "younger" ? (window.LK_YOUNGER_SHEETS || []) : [];
   document.getElementById("presentBody").innerHTML = wk
     ? `<p><b>Week ${esc(wk.week)}</b> · starts ${esc(wk.start)}</p>
        <p><b>Focus this week:</b> ${esc(wk.fresh || "consolidation")}</p>
        ${own ? "" : `<p><b>Review items:</b> ${esc(wk.review || "none")}</p>`}
        <p>${print ? `<a class="btn go" href="${esc(print)}" target="_blank" rel="noopener">Print this week's sheet</a> ` : ""}<a class="btn quiet" href="corner/write.html?track=${track}&set=B&lesson=0">Work on screen</a> <a class="btn quiet" href="creator.html?track=${track}">Making a new worksheet</a></p>
        ${made.length ? `<h3>Weekly sheets</h3><ul class="plain">${made.map(m => `<li><a href="${esc(m.pdf)}" target="_blank" rel="noopener">Week ${esc(m.week)} sheet</a></li>`).join("")}</ul>` : ""}
+       ${younger.length ? `<h3>Sheets</h3><ul class="plain">${["add", "sub"].map(k => `<li><b>${k === "add" ? "Addition" : "Subtraction"}</b> · ${younger.filter(y => y.kind === k).map(y => `<a href="${esc(y.pdf)}" target="_blank" rel="noopener">${esc(y.code.replace("LK-", ""))}</a>`).join(" ")}</li>`).join("")}</ul>` : ""}
        ${nx ? `<h3>Next steps</h3><ul class="plain">${nx.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}`
     : "<p class=\"muted\">Nothing planned yet.</p>";
 
