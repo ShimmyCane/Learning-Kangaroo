@@ -41,7 +41,10 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
 .example .marks { height: .55in; }
 .example .row .n, .example .op { color: #6b6b6b; }
 .example .rule { border-bottom-color: #6b6b6b; }
-.example .space { color: #6b6b6b; font-size: 40px; line-height: 1; padding-top: 4px; }
+.example .space { color: #6b6b6b; font-size: 40px; line-height: 1; padding-top: 4px; display: flex; justify-content: space-between; align-items: flex-end; }
+.example .steps { font-size: 14px; line-height: 1.25; align-self: flex-start; width: 1.2in; }
+.example .answer { margin-left: auto; }
+.struck { text-decoration: line-through; text-decoration-thickness: 2px; }
 
 .foot { display: flex; justify-content: space-between; font-size: 16px; border-top: 1px solid #2b2433; padding-top: 5px; margin-top: 12px; }
 
@@ -184,14 +187,24 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
   }
 
   // Worked rows (the top row of each bonus page) get grey marks and the answer in grey under the line.
+  // The steps under a worked subtraction: break the tens, then the ones, then the tens again.
+  function subSteps(q) {
+    const ones = (q.a % 10) + 10 - (q.b % 10);
+    return `<div class="steps">${(q.a % 10) + 10} − ${q.b % 10} = ${ones} (ones)<br>` +
+      `${Math.floor(q.a / 10) - 1} − ${Math.floor(q.b / 10)} = ${Math.floor(q.ans / 10)} (tens)</div>`;
+  }
+
+  // Worked rows (the top row of each bonus page) get grey marks, the steps, and the answer in grey under the line.
   const cell = (q, i, big, worked) => {
     const cls = worked ? " example" : "";
     const markHtml = worked ? `<div class="marks">${marks(q)}</div>` : "";
-    const answerHtml = worked ? `<div class="answer">${q.ans}</div>` : "";
+    // In a worked subtraction the tens digit is struck through, as on the sketch.
+    const topHtml = worked && q.op === "−" ? `<span class="struck">${Math.floor(q.a / 10)}</span>${q.a % 10}` : `${q.a}`;
+    const spaceHtml = worked ? `${q.op === "−" ? subSteps(q) : ""}<div class="answer">${q.ans}</div>` : "";
     return `<div class="cell${cls}"><span class="qn">${i + 1}</span><div class="sum ${big ? "big" : "bonus"}">${markHtml}` +
-      `<div class="row"><span class="n">${q.a}</span></div>` +
+      `<div class="row"><span class="n">${topHtml}</span></div>` +
       `<div class="row"><span class="op">${q.op}</span><span class="n">${q.b}</span></div>` +
-      `<div class="rule"></div><div class="space">${answerHtml}</div></div></div>`;
+      `<div class="rule"></div><div class="space">${spaceHtml}</div></div></div>`;
   };
 
   function page(code, title, sub, items, big, side) {
