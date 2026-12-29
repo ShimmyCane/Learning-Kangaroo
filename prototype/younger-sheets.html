@@ -46,6 +46,19 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
 .example .answer { margin-left: auto; }
 .struck { text-decoration: line-through; text-decoration-thickness: 2px; }
 
+/* Column grid for the worked rows: tens column, then ones column, right-aligned to the sum. */
+.example .sum { margin-top: .14in; }
+.example .space { display: block; height: auto; min-height: .62in; }
+.wgrid { display: flex; justify-content: flex-end; font-variant-numeric: tabular-nums; color: #6b6b6b; }
+.wgrid .c { width: 32px; display: flex; justify-content: center; white-space: nowrap; }
+.wgrid.top { font-size: 54px; line-height: 1.02; }
+.wgrid.marks { font-size: 30px; line-height: 1; color: #7a7a7a; height: .42in; align-items: flex-end; }
+.wgrid.ans { font-size: 40px; line-height: 1; }
+.wgrid.ans .c { width: 26px; }
+.wrow { display: flex; justify-content: space-between; align-items: flex-end; color: #6b6b6b; margin-top: .14in; }
+.wrow .steps { font-size: 13px; line-height: 1.25; width: 1.35in; padding-bottom: 4px; }
+.struck { text-decoration: line-through; text-decoration-thickness: 2px; }
+
 .foot { display: flex; justify-content: space-between; font-size: 16px; border-top: 1px solid #2b2433; padding-top: 5px; margin-top: 12px; }
 
 /* Screen only: a neutral backdrop and the grown-up key, which never prints. */
@@ -188,23 +201,42 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
 
   // Worked rows (the top row of each bonus page) get grey marks and the answer in grey under the line.
   // The steps under a worked subtraction: break the tens, then the ones, then the tens again.
-  function subSteps(q) {
+  function subStepsHtml(q) {
     const ones = (q.a % 10) + 10 - (q.b % 10);
-    return `<div class="steps">${(q.a % 10) + 10} − ${q.b % 10} = ${ones} (ones)<br>` +
-      `${Math.floor(q.a / 10) - 1} − ${Math.floor(q.b / 10)} = ${Math.floor(q.ans / 10)} (tens)</div>`;
+    return `${(q.a % 10) + 10} − ${q.b % 10} = ${ones} (ones)<br>` +
+      `${Math.floor(q.a / 10) - 1} − ${Math.floor(q.b / 10)} = ${Math.floor(q.ans / 10)} (tens)`;
   }
 
-  // Worked rows (the top row of each bonus page) get grey marks, the steps, and the answer in grey under the line.
+  // The steps for a worked addition, in short lines.
+  function addSteps(q) {
+    const ones = (q.a % 10) + (q.b % 10);
+    return `Ones: ${q.a % 10} + ${q.b % 10} = ${ones}, write ${ones - 10}<br>carry 1, tens: ${Math.floor(q.a / 10)} + ${Math.floor(q.b / 10)} + 1 = ${Math.floor(q.ans / 10)}`;
+  }
+
+  // Worked rows (the top row of each bonus page) sit on a two-column grid: tens and ones.
+  // The marks, the top number, the steps and the answer all use the same columns, so each digit lines up with its place.
+  const col = t => `<span class="c">${t}</span>`;
   const cell = (q, i, big, worked) => {
     const cls = worked ? " example" : "";
-    const markHtml = worked ? `<div class="marks">${marks(q)}</div>` : "";
-    // In a worked subtraction the tens digit is struck through, as on the sketch.
-    const topHtml = worked && q.op === "−" ? `<span class="struck">${Math.floor(q.a / 10)}</span>${q.a % 10}` : `${q.a}`;
-    const spaceHtml = worked ? `${q.op === "−" ? subSteps(q) : ""}<div class="answer">${q.ans}</div>` : "";
-    return `<div class="cell${cls}"><span class="qn">${i + 1}</span><div class="sum ${big ? "big" : "bonus"}">${markHtml}` +
-      `<div class="row"><span class="n">${topHtml}</span></div>` +
+    const sub = q.op === "−";
+    const tens = Math.floor(q.a / 10), ones = q.a % 10;
+    let markRow = "";
+    let topRow = `<div class="row"><span class="n">${q.a}</span></div>`;
+    let space = "";
+    if (worked) {
+      // Marks: addition carries a 1 over the tens; subtraction shows the new tens over the tens and the new ones over the ones.
+      const mt = sub ? tens - 1 : 1, mo = sub ? ones + 10 : "";
+      markRow = `<div class="wgrid marks">${col(mt)}${col(mo)}</div>`;
+      // The tens digit is struck through in a subtraction, as on the sketch.
+      topRow = `<div class="wgrid top">${col(sub ? `<span class="struck">${tens}</span>` : tens)}${col(ones)}</div>`;
+      const aTens = Math.floor(q.ans / 10) > 0 ? Math.floor(q.ans / 10) : "";
+      const steps = sub ? subStepsHtml(q) : addSteps(q);
+      space = `<div class="wrow"><div class="steps">${steps}</div><div class="wgrid ans">${col(aTens)}${col(q.ans % 10)}</div></div>`;
+    }
+    return `<div class="cell${cls}"><span class="qn">${i + 1}</span><div class="sum ${big ? "big" : "bonus"}">${markRow}` +
+      `${topRow}` +
       `<div class="row"><span class="op">${q.op}</span><span class="n">${q.b}</span></div>` +
-      `<div class="rule"></div><div class="space">${spaceHtml}</div></div></div>`;
+      `<div class="rule"></div><div class="space">${space}</div></div></div>`;
   };
 
   function page(code, title, sub, items, big, side) {
