@@ -141,3 +141,7 @@ window.LK_YOUNGER_SHEETS = [
   "pdf": "younger-sheets/LK-SUB10.pdf"
  }
 ];
+window.LK_YOUNGER_SETS = {
+ "add": "younger-sheets/LK-ADD-set.pdf",
+ "sub": "younger-sheets/LK-SUB-set.pdf"
+};

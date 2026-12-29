@@ -54,7 +54,29 @@ async function main() {
   } finally {
     await browser.close();
   }
-  fs.writeFileSync(path.join(ROOT, 'data', 'younger-sheets.js'), '// Written by tools/make_younger.js from js/younger-sheets.js. Do not edit by hand.\nwindow.LK_YOUNGER_SHEETS = ' + JSON.stringify(list, null, 1) + ';\n');
+  // The two sets, each ten sheets as one print (twenty sides): addition and subtraction.
+  const sets = {};
+  const setBrowser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
+  try {
+    for (const kind of ['add', 'sub']) {
+      const built = [];
+      for (let n = 1; n <= 10; n++) built.push(younger.buildSheet(kind, n));
+      const page = await setBrowser.newPage();
+      await page.setContent(younger.setDocument(built), { waitUntil: 'networkidle' });
+      await page.evaluate(() => document.fonts.ready);
+      const name = kind === 'add' ? 'LK-ADD-set.pdf' : 'LK-SUB-set.pdf';
+      const file = path.join(OUT, name);
+      await page.pdf({ path: file, format: 'Letter', printBackground: true, preferCSSPageSize: true });
+      await page.close();
+      const pages = (fs.readFileSync(file).toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+      if (pages !== 20) throw new Error(`${name}: ${pages} pages, not 20`);
+      sets[kind] = `younger-sheets/${name}`;
+      console.log(`wrote ${path.relative(ROOT, file)} (20 sides)`);
+    }
+  } finally {
+    await setBrowser.close();
+  }
+  fs.writeFileSync(path.join(ROOT, 'data', 'younger-sheets.js'), '// Written by tools/make_younger.js from js/younger-sheets.js. Do not edit by hand.\nwindow.LK_YOUNGER_SHEETS = ' + JSON.stringify(list, null, 1) + ';\nwindow.LK_YOUNGER_SETS = ' + JSON.stringify(sets, null, 1) + ';\n');
   console.log(`\n${made} sheets written to ${path.relative(ROOT, OUT)}/`);
 }
 
