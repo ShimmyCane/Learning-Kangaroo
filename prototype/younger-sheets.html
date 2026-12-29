@@ -32,13 +32,16 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
 .rule { border-bottom: 3px solid #2b2433; margin-top: 4px; }
 .space { height: .62in; }
 
-/* The worked example: the first bonus sum on each back, in blue, with its steps. */
-.example .space { color: #1d5fb4; font-size: 24px; line-height: 1.15; padding-top: 2px; }
-.example .space { height: auto; min-height: .62in; }
-.example .steps { font-size: 14px; line-height: 1.2; color: #1d5fb4; margin-top: 2px; }
-.example .sum .n, .example .op, .example .rule { color: #2b2433; }
-.example .rule { border-bottom-color: #2b2433; }
-.example .answer { font-size: 28px; color: #1d5fb4; font-weight: 700; }
+/* The worked top row of each bonus page: grey, with the carry or the broken ten marked, as on a hand-drawn sheet. */
+.example .sum { margin-top: .5in; }
+.example .marks { position: absolute; left: 0; right: 0; bottom: 100%; height: .42in; font-size: 54px; color: #7a7a7a; }
+.example .mark { position: absolute; bottom: .06in; font-size: 30px; line-height: 1; }
+.example .mark.tens { right: .8em; bottom: .3in; }
+.example .mark.ones { right: 0; }
+.example .marks { height: .55in; }
+.example .row .n, .example .op { color: #6b6b6b; }
+.example .rule { border-bottom-color: #6b6b6b; }
+.example .space { color: #6b6b6b; font-size: 40px; line-height: 1; padding-top: 4px; }
 
 .foot { display: flex; justify-content: space-between; font-size: 16px; border-top: 1px solid #2b2433; padding-top: 5px; margin-top: 12px; }
 
@@ -64,10 +67,10 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
 <div class="note no-print">
   <h2>Prototype: two worksheets for the younger track</h2>
   <ul>
-    <li><b>Worksheet 1, addition</b>: front = 9 one-digit sums (both numbers 1 to 9, sums up to 18). Back = 9 two-digit bonus sums, every one needing a carry. Numbers are under 25.</li>
-    <li><b>Worksheet 2, subtraction</b>: front = 9 one-digit sums (top number 2 to 10, answers 1 to 9). Back = 9 two-digit bonus sums, every one needing a break of a ten. Numbers are under 25.</li>
+    <li><b>Worksheet 1, addition</b>: front = 9 one-digit sums (both numbers 1 to 9, sums up to 18). Back = 9 bonus sums: a two-digit number plus a one-digit number, every one carrying a ten. Every number and every sum is 25 or under.</li>
+    <li><b>Worksheet 2, subtraction</b>: front = 9 one-digit sums (top number 2 to 10, answers 1 to 9). Back = 9 bonus sums, every one breaking a ten. Every number and every answer is 25 or under.</li>
     <li>Each worksheet is two-sided, with 9 questions on each side in a 3 by 3 grid, so there is room to draw and work it out.</li>
-    <li>The first bonus sum on each back is worked out in blue, with its steps, as an example. Blue is a deliberate exception to the black-and-white rule, and it can be dropped if you prefer.</li>
+    <li>The top row of each bonus page is worked out in grey, with the carry or the broken ten marked, so the child can follow the pattern and do the rest.</li>
     <li>Nothing else on the kids' pages shows an answer. The key below is for the grown-up and does not print.</li>
     <li>Change the numbers with <code>?seed=</code> in the address (for example <code>?seed=7</code>). The same seed always gives the same sheets.</li>
   </ul>
@@ -126,35 +129,36 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
     return items;
   }
 
-  // Two-digit addition bonus: both numbers 10 to 24, so each is under 25. Every sum needs a carry (the ones add to 10 or more).
+  // Bonus addition: a two-digit number (10 to 19) plus a one-digit number (1 to 9), sum 25 or under.
+  // Every sum carries a ten. Two two-digit numbers cannot do this under 25: the smallest such sum with a carry is 30.
   function bonusAdd() {
     for (let tries = 0; tries < 20000; tries++) {
       const seen = new Set(), items = [];
       let guard = 0;
       while (items.length < 9 && guard++ < 2000) {
-        const a = pick(10, 24), b = pick(10, 24), k = a + "," + b;
-        if (seen.has(k) || !carries({ a, b })) continue;
+        const a = pick(10, 19), b = pick(1, 9), k = a + "," + b;
+        if (seen.has(k) || a + b > 25 || !carries({ a, b })) continue;
         seen.add(k); items.push({ a, b, op: "+", ans: a + b });
       }
       if (items.length === 9) return items;
     }
-    throw new Error("no two-digit addition bonus for this seed");
+    throw new Error("no bonus addition sheet for this seed");
   }
 
-  // Two-digit subtraction bonus: top 11 to 24, bottom 10 up to top minus 1, so both are under 25.
-  // Every sum needs a break of a ten (the bottom ones are bigger), so the answer is at least 1.
+  // Bonus subtraction: top 11 to 25, bottom 10 up to top minus 1, so every number and answer is 25 or under.
+  // Every sum breaks a ten (the bottom ones are bigger), so the answer is at least 1.
   function bonusSub() {
     for (let tries = 0; tries < 20000; tries++) {
       const seen = new Set(), items = [];
       let guard = 0;
       while (items.length < 9 && guard++ < 2000) {
-        const a = pick(11, 24), b = pick(10, a - 1), k = a + "," + b;
+        const a = pick(11, 25), b = pick(10, a - 1), k = a + "," + b;
         if (seen.has(k) || !borrows({ a, b })) continue;
         seen.add(k); items.push({ a, b, op: "−", ans: a - b });
       }
       if (items.length === 9) return items;
     }
-    throw new Error("no two-digit subtraction bonus for this seed");
+    throw new Error("no bonus subtraction sheet for this seed");
   }
 
   // The checks that the key reports: 9 sums, no repeats, the calc matches, the ranges and the method hold.
@@ -172,22 +176,19 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
 
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
 
-  // The worked steps for one sum, written in blue on the example.
-  function steps(q) {
-    if (q.op === "+") {
-      const ones = (q.a % 10) + (q.b % 10);
-      return `Ones: ${q.a % 10} + ${q.b % 10} = ${ones}, write ${ones - 10}<br>` +
-        `carry 1 ten, then tens: ${Math.floor(q.a / 10)} + ${Math.floor(q.b / 10)} + 1 = ${Math.floor(q.ans / 10)}`;
-    }
-    const ones = (q.a % 10) + 10 - (q.b % 10);
-    return `Break a ten: ${(q.a % 10) + 10} − ${q.b % 10} = ${ones}<br>` +
-      `Tens: ${Math.floor(q.a / 10) - 1} − ${Math.floor(q.b / 10)} = ${Math.floor(q.ans / 10)}`;
+  // The marks for the worked row: addition puts the carried 1 above the tens of the top number;
+  // subtraction puts the new tens (one less) above the tens and the new ones (ten more) above the ones.
+  function marks(q) {
+    if (q.op === "+") return `<span class="mark tens">1</span>`;
+    return `<span class="mark tens">${Math.floor(q.a / 10) - 1}</span><span class="mark ones">${(q.a % 10) + 10}</span>`;
   }
 
-  const cell = (q, i, big, example) => {
-    const exTag = example ? " example" : "";
-    const answerHtml = example ? `<div class="answer">${q.ans}</div><div class="steps">${steps(q)}</div>` : "";
-    return `<div class="cell${exTag}"><span class="qn">${i + 1}</span><div class="sum ${big ? "big" : "bonus"}">` +
+  // Worked rows (the top row of each bonus page) get grey marks and the answer in grey under the line.
+  const cell = (q, i, big, worked) => {
+    const cls = worked ? " example" : "";
+    const markHtml = worked ? `<div class="marks">${marks(q)}</div>` : "";
+    const answerHtml = worked ? `<div class="answer">${q.ans}</div>` : "";
+    return `<div class="cell${cls}"><span class="qn">${i + 1}</span><div class="sum ${big ? "big" : "bonus"}">${markHtml}` +
       `<div class="row"><span class="n">${q.a}</span></div>` +
       `<div class="row"><span class="op">${q.op}</span><span class="n">${q.b}</span></div>` +
       `<div class="rule"></div><div class="space">${answerHtml}</div></div></div>`;
@@ -200,7 +201,7 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
     <div><div class="code">Learning Kangaroo #${esc(code)}</div><div class="title">${esc(title)}</div><div class="sub">${esc(sub)}</div></div>
     <div class="name">Name <span class="line"></span></div>
   </header>
-  <section class="grid">${items.map((q, i) => cell(q, i, big, !big && i === 0)).join("")}</section>
+  <section class="grid">${items.map((q, i) => cell(q, i, big, !big && i < 3)).join("")}</section>
   <footer class="foot"><span>${esc(code)}</span><span>${foot}</span></footer>
 </article>`;
   }
@@ -211,15 +212,17 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
 
   const addRule = q => q.a >= 1 && q.a <= 9 && q.b >= 1 && q.b <= 9;
   const subRule = q => q.a >= 2 && q.a <= 10 && q.ans >= 1 && q.ans <= 9;
-  const bAddRule = q => q.a >= 10 && q.a <= 24 && q.b >= 10 && q.b <= 24 && carries(q);
-  const bSubRule = q => q.a >= 11 && q.a <= 24 && q.b >= 10 && q.b < q.a && borrows(q);
+  const bAddRule = q => q.a >= 10 && q.a <= 19 && q.b >= 1 && q.b <= 9 && q.ans <= 25 && carries(q);
+  const bSubRule = q => q.a >= 11 && q.a <= 25 && q.b >= 10 && q.b < q.a && q.ans <= 25 && borrows(q);
 
   const sheets = [
     { code: "LK-ADD1", title: "Adding up to 18", sub: "Write each answer on the line under the sum.",
-      front: add, back: addBonus, bTitle: "Bonus · two-digit addition", bSub: "Numbers under 25. Every sum carries a ten. The first one is worked out for you in blue.",
+      front: add, back: addBonus, bTitle: "Bonus · carry a ten",
+      bSub: "Every number and sum is 25 or under. The top row shows you how: do the rest the same way.",
       rules: [addRule, bAddRule], ops: "addition" },
     { code: "LK-SUB1", title: "Taking away, up to 10", sub: "Write each answer on the line under the sum.",
-      front: sub, back: subBonus, bTitle: "Bonus · two-digit subtraction", bSub: "Numbers under 25. Every sum breaks a ten. The first one is worked out for you in blue.",
+      front: sub, back: subBonus, bTitle: "Bonus · break a ten",
+      bSub: "Every number and answer is 25 or under. The top row shows you how: do the rest the same way.",
       rules: [subRule, bSubRule], ops: "subtraction" }
   ];
 
@@ -241,7 +244,7 @@ body { margin: 0; background: #e9e6ef; color: #2b2433; font-family: "Playpen San
       items.forEach((q, i) => {
         const calc = q.op === "+" ? `${q.a} + ${q.b} = ${q.ans}` : `${q.a} − ${q.b} = ${q.ans}`;
         const method = side === "bonus" ? (q.op === "+" ? " (carry)" : " (break a ten)") : "";
-        const ex = side === "bonus" && i === 0 ? " <i>worked example in blue</i>" : "";
+        const ex = side === "bonus" && i < 3 ? " <i>worked in grey</i>" : "";
         rows.push(`<tr><td>${i + 1}</td><td>${esc(calc)}${method}${ex}</td></tr>`);
       });
     });
