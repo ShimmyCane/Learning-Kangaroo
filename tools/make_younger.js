@@ -76,6 +76,20 @@ async function main() {
   } finally {
     await setBrowser.close();
   }
+  // The grown-up key: every sum with its answer, from the same generator as the sheets.
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+  const keyRows = [];
+  for (const kind of ['add', 'sub']) {
+    for (let n = 1; n <= 10; n++) {
+      const sh = younger.buildSheet(kind, n);
+      const sum = q => `${q.a} ${q.op} ${q.b} = ${q.ans}`;
+      keyRows.push(`<section class="sheet"><h2>Learning Kangaroo #${esc(sh.code)} · ${kind === 'add' ? 'Addition' : 'Subtraction'} ${n}</h2>` +
+        `<p><b>Front:</b> ${sh.front.map(sum).map(esc).join(' · ')}</p>` +
+        `<p><b>Bonus:</b> ${sh.back.map(sum).map(esc).join(' · ')}</p></section>`);
+    }
+  }
+  const keyPage = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Answers · younger sheets</title><link rel="stylesheet" href="../css/look.css"></head><body><main class="wrap"><p><a href="../child.html?track=younger">Back to Joey</a></p><h1>Answers: younger sheets</h1><p class="muted">For the grown-up. Every sum with its answer. Each sheet's bonus top row is worked on the sheet itself.</p>${keyRows.join('')}</main></body></html>\n`;
+  fs.writeFileSync(path.join(ROOT, 'past', 'younger-answers.html'), keyPage);
   fs.writeFileSync(path.join(ROOT, 'data', 'younger-sheets.js'), '// Written by tools/make_younger.js from js/younger-sheets.js. Do not edit by hand.\nwindow.LK_YOUNGER_SHEETS = ' + JSON.stringify(list, null, 1) + ';\nwindow.LK_YOUNGER_SETS = ' + JSON.stringify(sets, null, 1) + ';\n');
   console.log(`\n${made} sheets written to ${path.relative(ROOT, OUT)}/`);
 }

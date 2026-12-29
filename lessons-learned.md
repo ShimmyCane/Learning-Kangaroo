@@ -160,3 +160,4 @@ Each guard below exists because the mistake happened. Keep them in step with the
 - A sheet's back page overflowed its letter size because a long title wrapped to two lines. The baker's fit check caught it; a shorter line for the name fixed it. Check fit by measuring the rendered page, not by eye.
 - The version check failed because the family-visible change had no new entry; add the entry before running the checks, not after.
 - Joey's page mixed the new sheets with the December plan (review items, a print link to an old review PDF, next steps from the 14 December draft). Each track's page should show one plan: a track with new sheets shows those, not the older plan lines.
+- The answers page is built from the question banks, so the new sheets get their own key page, written by the same baker that makes the sheets. A key and a sheet from separate code can drift apart.
