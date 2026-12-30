@@ -1,6 +1,6 @@
 # Geometry: plan for the ten sheets (draft for review)
 
-Sheet 1 (triangle) is `geometry-triangle-2.html`. Sheets 2 to 10 below are a plan only; nothing is built.
+All ten sheets are drafted in `geometry.html` (one recipe per shape in `geometry/shapes/`). Where a sheet differs from the table below, the sheet is the newer version. The five extras and the review sheet are not built.
 
 ## The same seven tasks on every sheet
 
@@ -42,4 +42,4 @@ Few words, same tasks for Joey and Roo, harder numbers for Roo. Shape path at th
 
 ## Building it
 
-Turn the triangle page into one script with a short recipe per shape, so a change to the layout changes all ten. Add a check that each page fits on one side and that answer keys are worked out. Build sheet 2 first, look at it, then the rest.
+One layout (`geometry/engine.js`), one short recipe per shape, so a change to the layout changes all ten. `node tools/check_geometry.js` checks that everything stays in its place and prints the answer keys. Format: `geometry/README.md`.

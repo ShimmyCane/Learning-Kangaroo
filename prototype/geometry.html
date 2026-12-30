@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Kangaroo prototype · Shape sheets</title>
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/look.css">
+<style>
+  .pt { max-width: 850px; margin: 0 auto; padding: 0 8px 40px; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0 14px; }
+  .bar .btn[aria-pressed="true"] { background: var(--sun); }
+  .page { display: block; width: 100%; height: auto; background: #fff; border: 2px solid var(--ink); margin: 0 0 18px; }
+  .page text { font-family: var(--hand); fill: #000; }
+  .grown { background: #fff; border: var(--line); border-radius: 18px; padding: 4px 18px 10px; font-size: 15px; }
+  @page { size: letter portrait; margin: 0; }
+  @media print {
+    body { background: #fff; min-height: 0; }
+    .top, .bar, .grown, .lead { display: none; }
+    .pt { max-width: none; padding: 0; margin: 0; }
+    .page { width: 8.5in; height: 10.98in; border: 0; margin: 0; break-after: page; }
+    .page:last-of-type { break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="btn" href="../index.html">← Home</a>
+  <h1 class="title">Shape sheets <small id="which"></small></h1>
+</header>
+<main class="pt">
+  <p class="lead">Same tasks for both. Roo gets the harder numbers. Pick a shape and a track, then print (two-sided) or just look.</p>
+  <div class="bar" id="shapes"></div>
+  <div class="bar">
+    <button class="btn" data-track="joey">Joey</button>
+    <button class="btn" data-track="roo">Roo</button>
+    <button class="btn" id="print">Print</button>
+  </div>
+  <div id="pages"></div>
+  <section class="grown">
+    <h2>For the grown-up (not printed)</h2>
+    <p id="before"></p>
+    <div id="key"></div>
+  </section>
+</main>
+<script src="geometry/engine.js"></script>
+<script src="geometry/shapes/triangle.js"></script>
+<script src="geometry/shapes/square.js"></script>
+<script src="geometry/shapes/rectangle.js"></script>
+<script src="geometry/shapes/circle.js"></script>
+<script src="geometry/shapes/rhombus.js"></script>
+<script src="geometry/shapes/parallelogram.js"></script>
+<script src="geometry/shapes/trapezium.js"></script>
+<script src="geometry/shapes/pentagon.js"></script>
+<script src="geometry/shapes/hexagon.js"></script>
+<script src="geometry/shapes/octagon.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const query = new URLSearchParams(location.search);
+let shape = GEO.recipes[query.get('shape')] ? query.get('shape') : 'triangle';
+let track = query.get('track') === 'roo' ? 'roo' : 'joey';
+function show() {
+  const r = GEO.recipes[shape], n = GEO.ORDER.indexOf(shape) + 1;
+  const key = GEO.sheet(shape, track, $('pages'));
+  $('which').textContent = `Prototype · shape ${n} of 10 · ${r.plural} · front and back`;
+  $('before').textContent = `Before: ${r.before} Read each task aloud. It is fine if they cannot do one.`;
+  $('key').textContent = `${track === 'roo' ? 'Roo' : 'Joey'}: ${key.join(' ')}`;
+  document.querySelectorAll('[data-track]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.track === track)));
+  document.querySelectorAll('[data-shape]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.shape === shape)));
+  history.replaceState(null, '', `?shape=${shape}&track=${track}`);
+}
+GEO.ORDER.forEach((id, i) => {
+  if (!GEO.recipes[id]) return;
+  const b = document.createElement('button');
+  b.className = 'btn'; b.dataset.shape = id; b.textContent = `${i + 1} ${id}`;
+  b.addEventListener('click', () => { shape = id; show(); });
+  $('shapes').appendChild(b);
+});
+document.querySelectorAll('[data-track]').forEach(b => b.addEventListener('click', () => { track = b.dataset.track; show(); }));
+$('print').addEventListener('click', () => window.print());
+document.fonts.load('17px "Playpen Sans"').finally(show);
+</script>
+</body>
+</html>
