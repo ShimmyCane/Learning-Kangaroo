@@ -178,8 +178,8 @@ const GEO = (() => {
     const m = r.move(t), u = 34, gx = 102, gy = 122;
     task(g, 5, 104, m.words);
     const b = band(g, 'task5', 80, 114, 778, 372);
-    for (let c = 0; c <= 18; c++) line(b, gx + c * u, gy, gx + c * u, gy + 7 * u, { width: .7, stroke: '#999', dash: '0.1 0' });
-    for (let row = 0; row <= 7; row++) line(b, gx, gy + row * u, gx + 18 * u, gy + row * u, { width: .7, stroke: '#999', dash: '0.1 0' });
+    for (let c = 0; c <= 18; c++) line(b, gx + c * u, gy, gx + c * u, gy + 7 * u, { width: .7, stroke: '#999', straight: true });
+    for (let row = 0; row <= 7; row++) line(b, gx, gy + row * u, gx + 18 * u, gy + row * u, { width: .7, stroke: '#999', straight: true });
     const P = ([c, row]) => [gx + c * u, gy + row * u];
     if (m.draw) { m.draw(b, t, h, P, u); if (m.key) key.push(`5: ${m.key}`); return; }
     poly(b, m.pts.map(P), { width: 3.2, fill: '#ddd' });
