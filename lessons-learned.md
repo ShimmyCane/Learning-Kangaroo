@@ -160,3 +160,15 @@ Each guard below exists because the mistake happened. Keep them in step with the
 - A sheet's back page overflowed its letter size because a long title wrapped to two lines. The baker's fit check caught it; a shorter line for the name fixed it. Check fit by measuring the rendered page, not by eye.
 - The version check failed because the family-visible change had no new entry; add the entry before running the checks, not after.
 - Joey's page mixed the new sheets with the December plan (review items, a print link to an old review PDF, next steps from the 14 December draft). Each track's page should show one plan: a track with new sheets shows those, not the older plan lines.
+
+## December 29: geometry planning
+
+- **Ask only what changes the next step.** The pace question was asked twice and the owner judged it unimportant. When the likely reading is clear, state it, make it easy to correct, and move on rather than ask again.
+- **Use the convo answer form for a round of five or more questions.** Keep questions and answers in separate versions: the question file stays as written, and answers go in the next version, pasted as typed. Note any answer that differs from the suggestion.
+- **Start a new topic as its own convo thread** (for example `convo geometry v0.1.md`), so it does not add to the worksheet thread.
+- **Two prototype locations exist.** The process file says `archive/prototype-2026-12-14/`, but the live prototypes sit in `prototype/`. The geometry prototype went in `prototype/`. Pick one and update the process file.
+- **The version gate counts `.html` files the family sees, not `.md` notes.** A new `.html` (a prototype or a form) needs a version entry above main before the merge. Add the entry first, then run `node tools/check_version.js`.
+- **A draft pull request must be marked ready before it can merge.** Mark it ready, check that it is clean, then squash-merge.
+- **Test pages in the browser, not in Node.** A check script that reads `document` outside the page fails. Put the check inside `page.evaluate`. Keep such scripts in the scratchpad, not the repo.
+- **The GitHub Pages settings are not reachable through this proxy.** Say so when asked for a live link, and give the path to the file in the repo.
+- **Commit and push when the standing hook asks, and open a draft pull request after each push.** A merged pull request does not count as open; a new branch push needs a new draft.
