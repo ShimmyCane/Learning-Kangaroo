@@ -205,5 +205,5 @@ const MISSIONS = (() => {
     TOWERS[2].forEach((row, r) => T(g, 30, 476 + r * 24, row.join('   '), 18));
     T(g, 30, 580, `The square can be cut into 4 twins in ${S.twins(SQUARE, 4).length} ways (turned copies count).`, 18);
   }
-  return { render, answers };
+  return { render, answers, data: { FIT, PUNCH, BACKWARDS, SHARE, SQUARE, TOWERS, unfold } };
 })();

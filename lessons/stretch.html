@@ -37,7 +37,7 @@
 </head>
 <body>
 <main>
-  <nav><a class="home" href="../index.html">← Home</a><span>Shape lesson · Stretch</span></nav>
+  <nav><a class="home" href="../index.html">← Home</a><span>Stretch · <span id="set">Set 1</span></span></nav>
   <div class="ask"><button id="say" aria-label="Read it to me">🔊</button><h1 id="goal"></h1></div>
   <div id="stars" aria-live="polite"></div>
   <svg id="board" viewBox="0 0 600 600" aria-label="Drag the round corners"></svg>
@@ -58,14 +58,16 @@
 <script>
 'use strict';
 const S = STRETCH, $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
-const COLOURS = ['#e8615a', '#3f8fd2', '#37a56b'];
+const COLOURS = ['#e8615a', '#3f8fd2', '#37a56b', '#d58a1f'];
 const STORE = 'lkg-stretch';
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
 saved.found = saved.found || {};
 let level = Math.min(saved.level || 0, S.LEVELS.length - 1), pts = [], history = [], drag = null, audio = null;
 const keep = () => { try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (e) { /* private browsing */ } };
 const copy = p => p.map(q => q.slice());
-const at = v => 30 + v * 90;
+const size = () => S.LEVELS[level].size || S.SIZE;
+const gap = () => 540 / (size() - 1);
+const at = v => 30 + v * gap();
 const make = (parent, tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.appendChild(n); return n; };
 const shapes = () => (saved.found[level] = saved.found[level] || []);
 
@@ -92,12 +94,12 @@ function draw() {
   const b = $('board'), goal = S.LEVELS[level], n = pts.length, good = S.proper(pts), done = S.solved(level, pts);
   b.textContent = '';
   const xy = pts.map(p => [at(p[0]), at(p[1])]);
-  for (let i = 0; i < S.SIZE; i++) {
-    make(b, 'line', { x1: at(0), y1: at(i), x2: at(S.SIZE - 1), y2: at(i), stroke: '#e6e0ee', 'stroke-width': 2 });
-    make(b, 'line', { x1: at(i), y1: at(0), x2: at(i), y2: at(S.SIZE - 1), stroke: '#e6e0ee', 'stroke-width': 2 });
+  for (let i = 0; i < size(); i++) {
+    make(b, 'line', { x1: at(0), y1: at(i), x2: at(size() - 1), y2: at(i), stroke: '#e6e0ee', 'stroke-width': 2 });
+    make(b, 'line', { x1: at(i), y1: at(0), x2: at(i), y2: at(size() - 1), stroke: '#e6e0ee', 'stroke-width': 2 });
   }
   make(b, 'polygon', { points: xy.join(' '), fill: done ? '#ffd866' : good ? '#e4dcf5' : '#f6d5d3', 'fill-opacity': .75 });
-  for (let x = 0; x < S.SIZE; x++) for (let y = 0; y < S.SIZE; y++) make(b, 'circle', { cx: at(x), cy: at(y), r: 5, fill: '#b9b0c6' });
+  for (let x = 0; x < size(); x++) for (let y = 0; y < size(); y++) make(b, 'circle', { cx: at(x), cy: at(y), r: 5, fill: '#b9b0c6' });
   if (good) S.mirrors(pts).forEach(([c, u]) => make(b, 'line', { x1: at(c[0]) - u[0] * 420, y1: at(c[1]) - u[1] * 420, x2: at(c[0]) + u[0] * 420, y2: at(c[1]) + u[1] * 420, stroke: '#8a6fd1', 'stroke-width': 4, 'stroke-dasharray': '14 10' }));
   // Sides of the same length share a colour.
   const len = S.sides(pts), groups = [...new Set(len)].filter(v => len.filter(x => x === v).length > 1);
@@ -133,13 +135,13 @@ function draw() {
 function handles() {
   const b = $('board');
   pts.forEach(p => {
-    make(b, 'circle', { cx: at(p[0]), cy: at(p[1]), r: 23, fill: '#fff', stroke: '#3a3048', 'stroke-width': 6 });
+    make(b, 'circle', { cx: at(p[0]), cy: at(p[1]), r: size() > 7 ? 18 : 23, fill: '#fff', stroke: '#3a3048', 'stroke-width': 6 });
     make(b, 'circle', { cx: at(p[0]), cy: at(p[1]), r: 7, fill: '#3a3048' });
   });
 }
 function redraw() { draw(); handles(); status(); }
 function status() {
-  const list = shapes(), many = level !== S.LEVELS.length - 1; // the champion square has only one answer
+  const list = shapes(), many = !S.LEVELS[level].one; // some champion shapes have only one answer
   $('stars').textContent = many ? [0, 1].map(i => i < list.length ? '⭐' : '☆').join('') : (list.length ? '⭐' : '☆');
   $('next').disabled = !list.length || level === S.LEVELS.length - 1;
   $('next').classList.toggle('ready', !$('next').disabled);
@@ -156,7 +158,7 @@ function check() {
   const list = shapes(), mine = S.fingerprint(pts);
   if (list.some(p => S.fingerprint(p) === mine)) { $('cheer').textContent = 'You found that one! Can you make a different one?'; return; }
   list.push(copy(pts)); keep();
-  $('cheer').textContent = list.length === 1 ? 'You figured it out!' : 'Wow, you figured out another way!';
+  $('cheer').textContent = list.length > 1 ? 'Wow, you figured out another way!' : level === S.FIRST_SET - 1 ? 'You finished set 1! Set 2 has more dots and new shapes.' : level === S.LEVELS.length - 1 ? 'You finished every shape!' : 'You figured it out!';
   redraw(); chime();
   const c = pts.reduce((s, q) => [s[0] + at(q[0]) / pts.length, s[1] + at(q[1]) / pts.length], [0, 0]);
   for (let i = 0; i < 8; i++) {
@@ -169,6 +171,7 @@ function load(i, aloud) {
   level = i; saved.level = i; keep();
   pts = copy(S.LEVELS[i].start); history = []; drag = null;
   $('goal').textContent = `${i + 1}. ${S.LEVELS[i].say}`;
+  $('set').textContent = i < S.FIRST_SET ? 'Set 1' : 'Set 2';
   $('cheer').textContent = '';
   redraw(); panel();
   if (aloud) speak();
@@ -184,7 +187,7 @@ $('board').addEventListener('pointerdown', e => {
 });
 $('board').addEventListener('pointermove', e => {
   if (!drag) return;
-  const [x, y] = spot(e), snap = v => Math.max(0, Math.min(S.SIZE - 1, Math.round((v - 30) / 90))), to = [snap(x), snap(y)];
+  const [x, y] = spot(e), snap = v => Math.max(0, Math.min(size() - 1, Math.round((v - 30) / gap()))), to = [snap(x), snap(y)];
   if (pts.some(p => p[0] === to[0] && p[1] === to[1])) return;
   pts[drag.i] = to; redraw();
 });
