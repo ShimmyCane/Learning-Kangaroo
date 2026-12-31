@@ -1,5 +1,6 @@
 // Version tracker: one entry per change, newest first. Shown in each page's settings.
 window.LK_VERSIONS = [
+  { version: "2.4.0", date: "2026-12-31", page: "lessons/stretch.html, prototype/missions-3d.html", summary: "Stretch has a second set of twelve levels with more dots and new shapes. The spatial missions can now be seen and turned in 3D: blocks, folded paper, puzzle pieces and twins." },
   { version: "2.3.0", date: "2026-12-31", page: "index.html, lessons/stretch.html, prototype/missions.html", summary: "New shape lessons on the home page: Stretch, a game where you drag corners to build shapes over twelve levels, and four spatial missions to print. Also 20 shape play sheets and a plan page." },
   { version: "2.2.3", date: "2026-12-30", page: "prototype/geometry.html", summary: "Geometry: drafts of all ten shape sheets, each two-sided, with the same seven tasks for Joey and Roo and harder numbers for Roo. Pick a shape and a track, then print." },
   { version: "2.2.2", date: "2026-12-29", page: "prototype/geometry-triangle.html, convo/convo geometry v0.1.html", summary: "Geometry planning: a prototype page for the triangle sheet (the first of ten shapes), and a planning form to pick the geometry concepts and how they connect. Nothing is printed or built by script yet." },

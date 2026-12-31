@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Kangaroo · Missions in 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/look.css">
+<style>
+  .pt { max-width: 860px; margin: 0 auto; padding: 0 10px 30px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+  .row .btn { min-height: 48px; min-width: 48px; cursor: pointer; }
+  .row .btn.on { background: #ffd866; color: var(--ink); }
+  #view { width: 100%; height: min(58vh, 620px); border: 3px solid var(--ink); border-radius: 20px; overflow: hidden; background: #fffdf7; }
+  #view canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #time { flex: 1; min-width: 140px; height: 44px; }
+  #say { font-weight: 700; min-height: 1.6em; margin: 4px 0; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="btn" href="missions.html">← Missions</a>
+  <h1 class="title">Turn it over <small>after you have solved it on paper</small></h1>
+</header>
+<main class="pt">
+  <div class="row" id="tabs"></div>
+  <div class="row" id="choices"></div>
+  <div id="view" aria-label="Drag to turn. Pinch to zoom."></div>
+  <p id="say" aria-live="polite"></p>
+  <div class="row">
+    <button type="button" class="btn" id="back" aria-label="Back to the start">⏮</button>
+    <button type="button" class="btn" id="play" aria-label="Play or pause">▶</button>
+    <input type="range" id="time" min="0" max="1000" aria-label="Move through the steps">
+  </div>
+  <div class="row" id="views"></div>
+  <div class="row" id="extras"></div>
+</main>
+<script src="../lessons/vendor/three.min.js"></script>
+<script src="geometry/engine.js"></script>
+<script src="missions/solver.js"></script>
+<script src="missions/missions.js"></script>
+<script src="missions/view3d.js"></script>
+</body>
+</html>
