@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Kangaroo · Spatial missions</title>
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/look.css">
+<style>
+  .pt { max-width: 850px; margin: 0 auto; padding: 0 8px 40px; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 6px 0 14px; }
+  .bar input { font: inherit; padding: 8px 12px; border: var(--line); border-radius: 12px; width: 180px; }
+  .page { display: block; width: 100%; height: auto; background: #fff; border: 2px solid var(--ink); margin: 0 0 18px; }
+  .page text { font-family: var(--hand); fill: #000; }
+  .grown { background: #fff; border: var(--line); border-radius: 18px; padding: 8px 16px; }
+  .grown .page { border: 0; margin: 0; }
+  @page { size: letter portrait; margin: 0; }
+  @media print {
+    body { background: #fff; min-height: 0; }
+    .top, .bar, .grown, .lead { display: none; }
+    .pt { max-width: none; padding: 0; margin: 0; }
+    #pages .page { width: 8.5in; height: 10.98in; border: 0; margin: 0; break-after: page; }
+    #pages .page:last-of-type { break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="btn" href="../index.html">← Home</a>
+  <h1 class="title">Spatial missions <small>four to try first</small></h1>
+</header>
+<main class="pt">
+  <p class="lead">Read the big line aloud. Let them struggle a while before helping. Print one side only: page 2 is cut up.</p>
+  <div class="bar">
+    <label>Name on the page <input id="name" maxlength="14" autocomplete="off"></label>
+    <button class="btn" id="print">Print</button>
+  </div>
+  <div id="pages"></div>
+  <details class="grown"><summary>Answers, for the grown-up (not printed)</summary><div id="answers"></div></details>
+</main>
+<script src="geometry/engine.js"></script>
+<script src="missions/solver.js"></script>
+<script src="missions/missions.js"></script>
+<script>
+'use strict';
+const field = document.getElementById('name');
+// The name stays on this device; it is never saved in the files.
+field.value = localStorage.getItem('lkg-mission-name') || '';
+const show = () => MISSIONS.render(document.getElementById('pages'), field.value.trim());
+field.addEventListener('input', () => { localStorage.setItem('lkg-mission-name', field.value.trim()); show(); });
+document.getElementById('print').addEventListener('click', () => window.print());
+document.fonts.load('17px "Playpen Sans"').finally(() => { show(); MISSIONS.answers(document.getElementById('answers')); });
+</script>
+</body>
+</html>
