@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Kangaroo · Stretch</title>
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fbf4e4; color: #3a3048; font-family: 'Playpen Sans', sans-serif; -webkit-user-select: none; user-select: none; }
+  main { max-width: 640px; margin: 0 auto; padding: 8px 12px 90px; text-align: center; }
+  button { font: inherit; font-weight: 700; color: inherit; min-height: 56px; min-width: 56px; padding: 6px 18px; background: #fff; border: 3px solid #3a3048; border-radius: 18px; box-shadow: 0 4px 0 #3a3048; cursor: pointer; }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 #3a3048; }
+  button:disabled { opacity: .35; }
+  nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; }
+  .home { display: inline-block; padding: 8px 14px; color: inherit; text-decoration: none; background: #fff; border: 3px solid #3a3048; border-radius: 16px; }
+  .ask { display: flex; gap: 10px; align-items: center; min-height: 84px; }
+  .ask h1 { flex: 1; font-size: 22px; line-height: 1.3; margin: 0; }
+  #stars { font-size: 30px; letter-spacing: 4px; min-height: 40px; }
+  #board { display: block; width: 100%; max-width: 600px; margin: 0 auto; background: #fff; border: 3px solid #3a3048; border-radius: 22px; touch-action: none; max-height: 62vh; }
+  .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  #next.ready { background: #ffd866; animation: hop .7s ease-in-out infinite alternate; }
+  @keyframes hop { to { transform: translateY(-5px); } }
+  #cheer { min-height: 30px; font-size: 20px; font-weight: 700; margin-top: 8px; }
+  #found { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  #found svg { width: 64px; height: 64px; background: #fff; border: 2px solid #3a3048; border-radius: 12px; }
+  #gear { position: fixed; right: 14px; bottom: 14px; font-size: 26px; }
+  #panel { position: fixed; right: 14px; bottom: 86px; width: min(330px, calc(100vw - 28px)); background: #fff; border: 3px solid #3a3048; border-radius: 20px; padding: 14px; }
+  #panel[hidden] { display: none; }
+  #levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+  #levels button { padding: 0; }
+  #levels button.done { background: #bfe8c8; }
+  .burst { animation: burst .9s ease-out forwards; transform-origin: center; transform-box: fill-box; }
+  @keyframes burst { from { opacity: 1; transform: scale(.2); } to { opacity: 0; transform: scale(1.8); } }
+  @media (prefers-reduced-motion: reduce) { #next.ready, .burst { animation: none; } .burst { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <nav><a class="home" href="../index.html">← Home</a><span>Shape lesson · Stretch</span></nav>
+  <div class="ask"><button id="say" aria-label="Read it to me">🔊</button><h1 id="goal"></h1></div>
+  <div id="stars" aria-live="polite"></div>
+  <svg id="board" viewBox="0 0 600 600" aria-label="Drag the round corners"></svg>
+  <div id="cheer" aria-live="polite"></div>
+  <div id="found"></div>
+  <div class="row">
+    <button id="undo">↶ Undo</button>
+    <button id="reset">Start again</button>
+    <button id="next">Next ➜</button>
+  </div>
+</main>
+<button id="gear" aria-label="Settings">⚙️</button>
+<div id="panel" hidden>
+  <div id="levels"></div>
+  <div class="row"><button id="voice"></button><button id="clear">Forget stars</button></div>
+</div>
+<script src="stretch-logic.js"></script>
+<script>
+'use strict';
+const S = STRETCH, $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+const COLOURS = ['#e8615a', '#3f8fd2', '#37a56b'];
+const STORE = 'lkg-stretch';
+let saved = {}; try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
+saved.found = saved.found || {};
+let level = Math.min(saved.level || 0, S.LEVELS.length - 1), pts = [], history = [], drag = null, audio = null;
+const keep = () => { try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (e) { /* private browsing */ } };
+const copy = p => p.map(q => q.slice());
+const at = v => 30 + v * 90;
+const make = (parent, tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.appendChild(n); return n; };
+const shapes = () => (saved.found[level] = saved.found[level] || []);
+
+function speak() {
+  if (!window.speechSynthesis || saved.quiet) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(S.LEVELS[level].say); u.rate = .85; speechSynthesis.speak(u);
+}
+function chime() {
+  if (saved.quiet) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+    [523, 659, 784, 1047].forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .12;
+      o.frequency.value = f; g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + .35);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + .4);
+    });
+  } catch (e) { /* no sound is fine */ }
+}
+
+// The clues: what is true about the shape right now.
+function draw() {
+  const b = $('board'), goal = S.LEVELS[level], n = pts.length, good = S.proper(pts), done = S.solved(level, pts);
+  b.textContent = '';
+  const xy = pts.map(p => [at(p[0]), at(p[1])]);
+  for (let i = 0; i < S.SIZE; i++) {
+    make(b, 'line', { x1: at(0), y1: at(i), x2: at(S.SIZE - 1), y2: at(i), stroke: '#e6e0ee', 'stroke-width': 2 });
+    make(b, 'line', { x1: at(i), y1: at(0), x2: at(i), y2: at(S.SIZE - 1), stroke: '#e6e0ee', 'stroke-width': 2 });
+  }
+  make(b, 'polygon', { points: xy.join(' '), fill: done ? '#ffd866' : good ? '#e4dcf5' : '#f6d5d3', 'fill-opacity': .75 });
+  for (let x = 0; x < S.SIZE; x++) for (let y = 0; y < S.SIZE; y++) make(b, 'circle', { cx: at(x), cy: at(y), r: 5, fill: '#b9b0c6' });
+  if (good) S.mirrors(pts).forEach(([c, u]) => make(b, 'line', { x1: at(c[0]) - u[0] * 420, y1: at(c[1]) - u[1] * 420, x2: at(c[0]) + u[0] * 420, y2: at(c[1]) + u[1] * 420, stroke: '#8a6fd1', 'stroke-width': 4, 'stroke-dasharray': '14 10' }));
+  // Sides of the same length share a colour.
+  const len = S.sides(pts), groups = [...new Set(len)].filter(v => len.filter(x => x === v).length > 1);
+  xy.forEach((a, i) => {
+    const z = xy[(i + 1) % n];
+    make(b, 'line', { x1: a[0], y1: a[1], x2: z[0], y2: z[1], stroke: COLOURS[groups.indexOf(len[i])] || '#3a3048', 'stroke-width': 9, 'stroke-linecap': 'round' });
+  });
+  if (!good) return;
+  // Arrowheads on sides that never meet: same number of arrows, same direction.
+  const tracks = [];
+  S.parallel(pts).forEach(([i, j]) => { let t = tracks.find(s => s.has(i) || s.has(j)); if (!t) tracks.push(t = new Set()); t.add(i); t.add(j); });
+  tracks.forEach((set, k) => set.forEach(i => {
+    const a = xy[i], z = xy[(i + 1) % n];
+    let ux = z[0] - a[0], uy = z[1] - a[1]; const l = Math.hypot(ux, uy); ux /= l; uy /= l;
+    if (ux < -.001 || (Math.abs(ux) < .001 && uy < 0)) { ux = -ux; uy = -uy; }
+    for (let m = 0; m <= Math.min(k, 2); m++) {
+      const cx = (a[0] + z[0]) / 2 + ux * (m * 16 - k * 8), cy = (a[1] + z[1]) / 2 + uy * (m * 16 - k * 8);
+      make(b, 'polyline', { points: `${cx - ux * 12 - uy * 13},${cy - uy * 12 + ux * 13} ${cx},${cy} ${cx - ux * 12 + uy * 13},${cy - uy * 12 - ux * 13}`, fill: 'none', stroke: '#3a3048', 'stroke-width': 4 });
+    }
+  }));
+  S.squareCorners(pts).forEach((yes, i) => {
+    if (!yes) return;
+    const c = xy[i], unit = q => { const l = Math.hypot(q[0] - c[0], q[1] - c[1]); return [(q[0] - c[0]) / l * 36, (q[1] - c[1]) / l * 36]; };
+    const u = unit(xy[(i + n - 1) % n]), v = unit(xy[(i + 1) % n]);
+    make(b, 'polyline', { points: `${c[0] + u[0]},${c[1] + u[1]} ${c[0] + u[0] + v[0]},${c[1] + u[1] + v[1]} ${c[0] + v[0]},${c[1] + v[1]}`, fill: 'none', stroke: '#3a3048', 'stroke-width': 5 });
+  });
+  if (goal.count) {
+    const c = xy.reduce((s, q) => [s[0] + q[0] / n, s[1] + q[1] / n], [0, 0]);
+    make(b, 'circle', { cx: c[0], cy: c[1], r: 34, fill: '#fff', stroke: '#3a3048', 'stroke-width': 3 });
+    make(b, 'text', { x: c[0], y: c[1] + 11, 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 700, fill: '#3a3048' }).textContent = S.area(pts);
+  }
+}
+function handles() {
+  const b = $('board');
+  pts.forEach(p => {
+    make(b, 'circle', { cx: at(p[0]), cy: at(p[1]), r: 23, fill: '#fff', stroke: '#3a3048', 'stroke-width': 6 });
+    make(b, 'circle', { cx: at(p[0]), cy: at(p[1]), r: 7, fill: '#3a3048' });
+  });
+}
+function redraw() { draw(); handles(); status(); }
+function status() {
+  const list = shapes(), many = level !== S.LEVELS.length - 1; // the champion square has only one answer
+  $('stars').textContent = many ? [0, 1].map(i => i < list.length ? '⭐' : '☆').join('') : (list.length ? '⭐' : '☆');
+  $('next').disabled = !list.length || level === S.LEVELS.length - 1;
+  $('next').classList.toggle('ready', !$('next').disabled);
+  $('undo').disabled = !history.length;
+  const box = $('found');
+  box.textContent = '';
+  list.slice(-6).forEach(p => {
+    const s = make(box, 'svg', { viewBox: '0 0 600 600', role: 'img', 'aria-label': 'A shape you found' });
+    make(s, 'polygon', { points: p.map(q => [at(q[0]), at(q[1])]).join(' '), fill: '#ffd866', stroke: '#3a3048', 'stroke-width': 24, 'stroke-linejoin': 'round' });
+  });
+}
+function check() {
+  if (!S.solved(level, pts)) { $('cheer').textContent = ''; return; }
+  const list = shapes(), mine = S.fingerprint(pts);
+  if (list.some(p => S.fingerprint(p) === mine)) { $('cheer').textContent = 'You found that one! Can you make a different one?'; return; }
+  list.push(copy(pts)); keep();
+  $('cheer').textContent = list.length === 1 ? 'You figured it out!' : 'Wow, you figured out another way!';
+  redraw(); chime();
+  const c = pts.reduce((s, q) => [s[0] + at(q[0]) / pts.length, s[1] + at(q[1]) / pts.length], [0, 0]);
+  for (let i = 0; i < 8; i++) {
+    const t = make($('board'), 'text', { x: c[0] + 150 * Math.cos(i * Math.PI / 4), y: c[1] + 150 * Math.sin(i * Math.PI / 4), 'font-size': 56, 'text-anchor': 'middle', class: 'burst' });
+    t.textContent = '⭐';
+    setTimeout(() => t.remove(), 1000);
+  }
+}
+function load(i, aloud) {
+  level = i; saved.level = i; keep();
+  pts = copy(S.LEVELS[i].start); history = []; drag = null;
+  $('goal').textContent = `${i + 1}. ${S.LEVELS[i].say}`;
+  $('cheer').textContent = '';
+  redraw(); panel();
+  if (aloud) speak();
+}
+
+const spot = e => { const r = $('board').getBoundingClientRect(), k = Math.min(r.width, r.height) / 600; return [(e.clientX - r.left - (r.width - 600 * k) / 2) / k, (e.clientY - r.top - (r.height - 600 * k) / 2) / k]; };
+$('board').addEventListener('pointerdown', e => {
+  const [x, y] = spot(e);
+  const near = pts.map((p, i) => [Math.hypot(at(p[0]) - x, at(p[1]) - y), i]).sort((a, b) => a[0] - b[0])[0];
+  if (near[0] > 60) return;
+  drag = { i: near[1], before: copy(pts) };
+  $('board').setPointerCapture(e.pointerId);
+});
+$('board').addEventListener('pointermove', e => {
+  if (!drag) return;
+  const [x, y] = spot(e), snap = v => Math.max(0, Math.min(S.SIZE - 1, Math.round((v - 30) / 90))), to = [snap(x), snap(y)];
+  if (pts.some(p => p[0] === to[0] && p[1] === to[1])) return;
+  pts[drag.i] = to; redraw();
+});
+const drop = () => {
+  if (!drag) return;
+  if (drag.before.join() !== pts.join()) { history.push(drag.before); redraw(); check(); }
+  drag = null;
+};
+$('board').addEventListener('pointerup', drop);
+$('board').addEventListener('pointercancel', drop);
+
+function panel() {
+  $('levels').textContent = '';
+  S.LEVELS.forEach((l, i) => {
+    const b = document.createElement('button');
+    b.textContent = i + 1; if ((saved.found[i] || []).length) b.className = 'done';
+    b.addEventListener('click', () => { $('panel').hidden = true; load(i, true); });
+    $('levels').appendChild(b);
+  });
+  $('voice').textContent = saved.quiet ? 'Sound is off' : 'Sound is on';
+}
+$('gear').addEventListener('click', () => { panel(); $('panel').hidden = !$('panel').hidden; });
+$('voice').addEventListener('click', () => { saved.quiet = !saved.quiet; keep(); panel(); });
+$('clear').addEventListener('click', () => { if (confirm('Forget all the stars?')) { saved.found = {}; keep(); load(0, false); } });
+$('say').addEventListener('click', speak);
+$('undo').addEventListener('click', () => { if (history.length) { pts = history.pop(); $('cheer').textContent = ''; redraw(); } });
+$('reset').addEventListener('click', () => load(level, false));
+$('next').addEventListener('click', () => load(level + 1, true));
+load(level, false);
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Kangaroo plan · Shape wonders</title>
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/look.css">
+<style>
+  main { max-width: 980px; margin: 0 auto; padding: 0 12px 40px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+  article { background: #fff; border: var(--line); border-radius: 18px; padding: 12px 14px; }
+  article h2 { margin: 0 0 6px; font-size: 19px; }
+  article svg { display: block; width: 100%; height: auto; }
+  article p { margin: 6px 0 0; font-size: 15px; }
+  .try { font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="btn" href="../index.html">← Home</a>
+  <h1 class="title">Shape wonders <small>a plan to choose from · no sheets built yet</small></h1>
+</header>
+<main>
+  <p>The ten shape sheets repeat the same seven tasks. Here each sheet would be one surprise instead: <b>guess, try it, look, say why</b>. Joey does and notices; Roo guesses first and explains.</p>
+  <div class="grid" id="grid"></div>
+  <p>Pick two or three by number and I will make those as real sheets first.</p>
+</main>
+<script>
+'use strict';
+const P = (pts, o = '') => `<polygon points="${pts.join(' ')}" fill="none" stroke="#000" stroke-width="2.5" stroke-linejoin="round" ${o}/>`;
+const L = (a, b, o = '') => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#000" stroke-width="2" stroke-linecap="round" ${o}/>`;
+const T = (x, y, s) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="14" style="font-family:var(--hand)">${s}</text>`;
+const grey = 'style="fill:#ccc"', dash = 'stroke-dasharray="6 5"';
+const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const reg = (cx, cy, r, n, turn = 0) => Array.from({ length: n }, (_, i) => { const a = turn - Math.PI / 2 + i * 2 * Math.PI / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+
+function midpoints() {
+  return [[[20, 30], [130, 15], [115, 150], [40, 105]], [[170, 80], [290, 20], [255, 80], [285, 150]]].map(q => {
+    const m = q.map((p, i) => mid(p, q[(i + 1) % 4]));
+    return P(q) + P(m, grey);
+  }).join('');
+}
+function tiles() {
+  // One lopsided quadrilateral, turned half a turn about the middle of each side.
+  const q = [[0, 0], [52, 6], [40, 38], [8, 30]];
+  const a = [q[2][0] - q[0][0], q[2][1] - q[0][1]], b = [q[3][0] - q[1][0], q[3][1] - q[1][1]];
+  const m = mid(q[1], q[2]), turned = q.map(p => [2 * m[0] - p[0], 2 * m[1] - p[1]]);
+  let out = '';
+  for (let i = -5; i < 9; i++) for (let j = -5; j < 9; j++) {
+    const move = p => [p[0] + i * a[0] + j * b[0] + 20, p[1] + i * a[1] + j * b[1] + 20];
+    out += P(q.map(move), grey) + P(turned.map(move));
+  }
+  return `<clipPath id="c"><rect x="10" y="10" width="280" height="150"/></clipPath><g clip-path="url(#c)">${out}</g>`;
+}
+function corners() {
+  const tri = [[20, 140], [140, 140], [55, 35]];
+  const angle = (i) => { const p = tri[i], n = tri[(i + 1) % 3], m = tri[(i + 2) % 3]; const u = a => { const d = Math.hypot(a[0] - p[0], a[1] - p[1]); return [p[0] + (a[0] - p[0]) / d * 26, p[1] + (a[1] - p[1]) / d * 26]; }; return `<path d="M${p} L${u(n)} A26 26 0 0 1 ${u(m)} Z" fill="${['#999', '#ccc', '#eee'][i]}" stroke="#000"/>`; };
+  const size = i => { const p = tri[i], n = tri[(i + 1) % 3], m = tri[(i + 2) % 3]; const a = Math.atan2(n[1] - p[1], n[0] - p[0]), b = Math.atan2(m[1] - p[1], m[0] - p[0]); let d = Math.abs(a - b); return d > Math.PI ? 2 * Math.PI - d : d; };
+  let at = Math.PI, fan = '';
+  [0, 1, 2].forEach(i => { const e = at + size(i), c = [225, 130]; fan += `<path d="M${c} L${c[0] + 55 * Math.cos(at)},${c[1] + 55 * Math.sin(at)} A55 55 0 0 1 ${c[0] + 55 * Math.cos(e)},${c[1] + 55 * Math.sin(e)} Z" fill="${['#999', '#ccc', '#eee'][i]}" stroke="#000" stroke-width="2"/>`; at = e; });
+  return P(tri) + angle(0) + angle(1) + angle(2) + fan + L([165, 130], [285, 130]) + T(225, 152, 'a straight line!');
+}
+function stiff() {
+  return P([[25, 140], [105, 140], [65, 55]]) + P([[135, 140], [215, 140], [215, 60], [135, 60]], dash) + P([[135, 140], [215, 140], [265, 77], [185, 77]]) +
+    [[25, 140], [105, 140], [65, 55], [135, 140], [215, 140], [265, 77], [185, 77]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="5"/>`).join('') + T(65, 162, 'stays') + T(200, 162, 'squashes');
+}
+function cut() {
+  return P([[15, 25], [125, 25], [125, 145], [15, 145]]) + L([70, 25], [70, 145], dash) + L([15, 85], [125, 85], dash) + L([70, 45], [110, 85], 'stroke-width="3"') + T(70, 163, 'fold, one cut') + P([[235, 45], [275, 85], [235, 125], [195, 85]], grey) + T(150, 90, '→') + T(235, 163, 'what opens up?');
+}
+function curve() {
+  const sq = (x0, pts) => { let out = P(pts); pts.forEach((v, i) => { const a = pts[(i + pts.length - 1) % pts.length], b = pts[(i + 1) % pts.length]; for (let k = 1; k < 10; k++) out += L(lerp(v, a, 1 - k / 10), lerp(v, b, k / 10), 'style="stroke-width:1"'); }); return out; };
+  return sq(0, [[15, 20], [145, 20], [145, 150], [15, 150]]) + sq(0, [[165, 150], [290, 150], [227.5, 25]]);
+}
+function roller() {
+  const v = [[75, 35], [30, 113], [120, 113]], s = 90;
+  const d = `M${v[0]} A${s} ${s} 0 0 0 ${v[1]} A${s} ${s} 0 0 0 ${v[2]} A${s} ${s} 0 0 0 ${v[0]}Z`;
+  return `<path d="${d}" fill="#ccc" stroke="#000" stroke-width="2.5"/>` + P(v, dash) + L([15, 35], [285, 35]) + L([15, 125.1], [285, 125.1]) +
+    `<circle cx="215" cy="80" r="45" fill="none" stroke="#000" stroke-width="2.5"/>` + T(150, 148, 'both roll a book smoothly');
+}
+function string() {
+  // Each shape has the same length of edge.
+  const len = 240, tri = reg(48, 92, len / 3 / Math.sqrt(3), 3), sq = [[105, 50], [165, 50], [165, 110], [105, 110]], circ = len / (2 * Math.PI);
+  return P(tri, grey) + P(sq, grey) + `<circle cx="235" cy="80" r="${circ}" fill="#ccc" stroke="#000" stroke-width="2.5"/>` + T(48, 152, '28 beans?') + T(135, 152, '36?') + T(235, 152, '46?') + T(150, 20, 'same string, which holds most?');
+}
+function knot() {
+  const v = reg(215, 88, 68, 5), star = [0, 2, 4, 1, 3].map(i => v[i]);
+  return P(v) + P(star, 'style="stroke-width:1.5"') + P(reg(55, 80, 36, 5), grey) + L([8, 62], [28, 62]) + L([82, 62], [112, 45]) + L([33, 110], [15, 140]) + T(60, 163, 'knot a paper strip') + T(215, 170, 'stars inside stars');
+}
+function slice() {
+  const cube = (x, y, cutPts) => { const s = 56, d = 24; const f = [[x, y + d], [x + s, y + d], [x + s, y + d + s], [x, y + d + s]], b = f.map(p => [p[0] + d, p[1] - d]); return P(f) + L(f[0], b[0]) + L(f[1], b[1]) + L(f[2], b[2]) + L(b[0], b[1]) + L(b[1], b[2]) + P(cutPts(f, b), grey); };
+  return cube(10, 40, (f, b) => [mid(f[0], f[1]), mid(f[1], f[2]), mid(f[1], b[1])]) +
+    cube(110, 40, (f, b) => [mid(f[0], f[3]), mid(f[1], f[2]), mid(b[1], b[2]), mid(b[0], b[3])]) +
+    cube(210, 40, (f, b) => [mid(f[1], f[2]), mid(f[2], f[3]), mid(f[3], b[3]), mid(b[3], b[0]), mid(b[0], b[1]), mid(b[1], f[1])]) + T(150, 165, 'triangle · square · hexagon');
+}
+
+const IDEAS = [
+  ['The hidden parallelogram', midpoints, 'Draw <b>any</b> four-sided shape, even a dent. Join the middles of the sides.', 'A parallelogram appears every single time.', 'ruler'],
+  ['Every four-sided shape tiles', tiles, 'Cut eight copies of the ugliest shape you can draw. Turn every other one upside down.', 'They fit with no gaps. Why? The four corners make one full turn.', 'scissors'],
+  ['Tear off the corners', corners, 'Tear the three corners off any triangle and put the points together.', 'They always make a straight line. Then try four corners: a full turn.', 'paper'],
+  ['Stiff or floppy', stiff, 'Join straws with string or pins. Push each shape.', 'The triangle cannot move. Where are triangles on bridges and roofs?', 'straws'],
+  ['One cut', cut, 'Fold paper, make one straight cut, guess before opening.', 'Can you get a square? A rhombus? A star?', 'scissors'],
+  ['Curves from straight lines', curve, 'Join dot 1 to dot 1, 2 to 2, inside corners of a square, triangle, hexagon.', 'A curve shows up that nobody drew.', 'ruler'],
+  ['A roller that is not a circle', roller, 'Cut three rounded triangles from card and roll a book on them.', 'It stays level, but the middle bobs up and down, so it makes a bad wheel.', 'card'],
+  ['Same string, different shape', string, 'Make shapes from one loop of string and fill each with beans.', 'More sides holds more. Then why do bees pick six? (Circles leave gaps.)', 'string'],
+  ['The knot and the star', knot, 'Tie a flat knot in a paper strip, then draw every diagonal.', 'A pentagon, then a star, then another pentagon upside down, for ever.', 'paper strip'],
+  ['Slice a cube', slice, 'Cut a playdough cube. What shape is the cut face?', 'Triangle, square, rectangle, pentagon, hexagon. Never eight sides: why?', 'playdough']
+];
+document.getElementById('grid').innerHTML = IDEAS.map(([name, draw, doIt, wonder, kit], i) =>
+  `<article><h2>${i + 1}. ${name}</h2><svg viewBox="0 0 300 175" role="img" aria-label="${name}">${draw()}</svg><p class="try">${doIt}</p><p>${wonder}</p><p>Needs: ${kit}.</p></article>`).join('');
+</script>
+</body>
+</html>

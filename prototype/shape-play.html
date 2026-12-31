@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Kangaroo · Shape play</title>
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/look.css">
+<style>
+  .pt { max-width: 850px; margin: 0 auto; padding: 0 8px 40px; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0 14px; }
+  .bar .btn[aria-pressed="true"] { background: var(--sun); }
+  .page { display: block; width: 100%; height: auto; background: #fff; border: 2px solid var(--ink); margin: 0 0 18px; }
+  .page text { font-family: var(--hand); fill: #000; }
+  @page { size: letter portrait; margin: 0; }
+  @media print {
+    body { background: #fff; min-height: 0; }
+    .top, .bar, .lead { display: none; }
+    .pt { max-width: none; padding: 0; margin: 0; }
+    .page { width: 8.5in; height: 10.98in; border: 0; margin: 0; break-after: page; }
+    .page:last-of-type { break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="btn" href="../index.html">← Home</a>
+  <h1 class="title">Shape play <small>20 sheets to pull out now and then · front and back</small></h1>
+</header>
+<main class="pt">
+  <p class="lead">Sheets 1 to 14 are pictures only, for exploring alone. Sheets 15 to 20 are done together (cutting, folding, ruler). To print one sheet, print its two pages, two-sided.</p>
+  <div class="bar">
+    <button class="btn" data-set="all">All</button>
+    <button class="btn" data-set="alone">Alone (1–14)</button>
+    <button class="btn" data-set="together">Together (15–20)</button>
+    <button class="btn" id="print">Print</button>
+  </div>
+  <div id="pages"></div>
+</main>
+<script src="geometry/engine.js"></script>
+<script src="shape-play/pages.js"></script>
+<script>
+'use strict';
+function show(set) {
+  PLAY.render(document.getElementById('pages'), set);
+  document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === set)));
+}
+document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => show(b.dataset.set)));
+document.getElementById('print').addEventListener('click', () => window.print());
+document.fonts.load('17px "Playpen Sans"').finally(() => show(new URLSearchParams(location.search).get('set') || 'all'));
+</script>
+</body>
+</html>
