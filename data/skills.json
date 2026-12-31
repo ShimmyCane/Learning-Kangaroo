@@ -1,0 +1,30 @@
+{
+  "_about": "Skill ids shared across quiz repos. Every question has skill: one id from this list, the main thing it tests. Ids are permanent: add new ones, never rename or reuse.",
+  "skills": {
+    "count": "Count objects or parts shown",
+    "compare": "Decide which is most, fewest, biggest or smallest",
+    "add-subtract": "One or two steps of adding and taking away",
+    "multiply-divide": "Equal groups, repeated jumps, sharing, doubling, halving or balancing",
+    "multi-step": "Word problem that chains several operations or works backwards to an unknown",
+    "number-sense": "Place value, digits, odd and even, factors and multiples, averages",
+    "sequences": "Find what comes next or what is missing in a pattern",
+    "shapes": "Name and reason about shapes, sides, corners, faces and how shapes fit together",
+    "measurement": "Length, perimeter, area, weight and other units",
+    "time": "Read clocks and work out times and durations",
+    "money": "Coins, prices and change",
+    "position": "Order in a line or race, left, right and between",
+    "logic": "Deduce an answer from clues or statements",
+    "letters": "Recognise letters, kana, characters and radicals, and their order",
+    "sounds": "How a word or character is said: first sounds, rhymes, syllables, readings",
+    "spelling": "Spell correctly and tell apart words that sound alike",
+    "vocabulary": "What a word or phrase means, or which word names a thing",
+    "word-relations": "Opposites, synonyms, analogies and the odd one out",
+    "word-building": "Build words from parts: prefixes, suffixes, compounds, roots, unscrambling",
+    "word-forms": "Change a word's form: plural, tense, comparative, possessive, contraction, politeness",
+    "grammar": "Choose the right small word or word class: verbs, pronouns, particles, measure words, joining words",
+    "sentences": "Write and recognise sentences: capitals, punctuation, word order, sentence types",
+    "figurative": "Idioms, sayings, figures of speech and sound-effect words",
+    "literature": "Well-known poem lines and their authors",
+    "reading": "Understand a short passage"
+  }
+}

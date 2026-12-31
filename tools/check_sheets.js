@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Learning Kangaroo: check every worksheet before printing.
    - every worksheet has 4 questions (2 a page, front and back), ids unique, 3–5 points
+   - every question has a skill id listed in data/skills.json
    - every question has 5 different choices and an answer letter A–E
    - the worked-out answer (calc) matches the chosen letter, and matches exactly one choice
    - the question text fits in 3 lines; the picture kind exists; both pages draw
@@ -16,6 +17,7 @@ const FP = path.join(__dirname, "fingerprints.json");
 const fps = fs.existsSync(FP) ? JSON.parse(fs.readFileSync(FP, "utf8")) : {};
 const update = process.argv.includes("--update");
 const key = c => (c && typeof c === "object") ? String(c.shape || c.dots || c.see) : String(c);
+const SKILLS = JSON.parse(fs.readFileSync(path.join(dir, "data/skills.json"), "utf8")).skills;
 const problems = [], ids = new Set(), out = {}, letters = {}, noHints = [];
 for (const s of LKG_SHEETS) {
   const say = m => problems.push("LK-" + s.code + ": " + m);
@@ -25,6 +27,7 @@ for (const s of LKG_SHEETS) {
     const sq = m => say(q.id + " " + m);
     if (ids.has(q.id)) sq("duplicate id"); ids.add(q.id);
     if (![3, 4, 5].includes(q.points)) sq("points must be 3, 4 or 5");
+    if (!Object.prototype.hasOwnProperty.call(SKILLS, q.skill)) sq(q.skill ? "unknown skill " + q.skill + " (see data/skills.json)" : "no skill (see data/skills.json)");
     if (!Array.isArray(q.choices) || q.choices.length !== 5) { sq("needs 5 choices"); continue; }
     if (new Set(q.choices.map(key)).size !== 5) sq("two choices are the same");
     const i = "ABCDE".indexOf(q.answer);

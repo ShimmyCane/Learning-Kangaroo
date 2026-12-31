@@ -6,12 +6,10 @@
 Printable worksheets for two children, with a spaced-review plan.
 
 - Open `index.html` (or the GitHub Pages copy) to start.
-- Drills and printable sets: `create/index.html`.
-- Settings and planning: `review/plan.html`.
+- Drills and printable sets: `library/index.html`.
+- Each track's plan, present work and what is coming: `child.html`.
 - The approach, in pictures for teachers, parents and students: `research/pages/approach.html`. The argument, its counterpoints and open questions: `philosophy.md`.
 - The skill chest: `past/chest.html`.
-- The teaching notebook, one per profile, with blind spots and a weekly revisit: `past/notebook.html` (kept on the device, not in the repo).
-- The family scrapbook: pages in the children's own words, the parent's and the family's, bound by month: `past/scrapbook.html` (on the device, with export for years).
 - The review plan: `schedule/plan.md`, rebuilt by `node tools/make_review.js`.
 
 ## How to come back to the plan and change it

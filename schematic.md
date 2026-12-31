@@ -1,8 +1,8 @@
 # Learning Kangaroo — Schematic
 
 **Track:** A. Family play. The worksheets are the product; the pages pick, check, print and record results.
-**Status:** Round 2 — 12 worksheets, 48 questions. Joey at level A (J4–J6), Roo at level B (R4–R6). The round 1 sheets (J1–J3, R1–R3, Starter (level 0)) are kept behind ⚙️ Settings (`?level=tk`). Not printed or tried yet.
-**Platform:** plain HTML/CSS/JS, no build, GitHub Pages (inside Felix-Maze for now). Letter portrait, black and white, two-sided.
+**Status:** 210 worksheets, 840 questions: 175 current (Math 23, English 46, Chinese 46, Japanese 60) and 35 retired math sheets. Each question has a skill id (`data/skills.json`). The site also has drill, weekly and younger-track sheets, and shape lessons.
+**Platform:** plain HTML/CSS/JS, no build, GitHub Pages (its own repo, `learning-kangaroo`). Letter portrait, black and white, two-sided.
 **Conversation:** `convo/convo v0.1.md`
 
 ## Purpose
