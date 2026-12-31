@@ -12,6 +12,8 @@
   button { font: inherit; font-weight: 700; color: inherit; min-height: 56px; min-width: 56px; padding: 6px 18px; background: #fff; border: 3px solid #3a3048; border-radius: 18px; box-shadow: 0 4px 0 #3a3048; cursor: pointer; }
   button:active { transform: translateY(3px); box-shadow: 0 1px 0 #3a3048; }
   button:disabled { opacity: .35; }
+  nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; }
+  .home { display: inline-block; padding: 8px 14px; color: inherit; text-decoration: none; background: #fff; border: 3px solid #3a3048; border-radius: 16px; }
   .ask { display: flex; gap: 10px; align-items: center; min-height: 84px; }
   .ask h1 { flex: 1; font-size: 22px; line-height: 1.3; margin: 0; }
   #stars { font-size: 30px; letter-spacing: 4px; min-height: 40px; }
@@ -35,6 +37,7 @@
 </head>
 <body>
 <main>
+  <nav><a class="home" href="../index.html">← Home</a><span>Shape lesson · Stretch</span></nav>
   <div class="ask"><button id="say" aria-label="Read it to me">🔊</button><h1 id="goal"></h1></div>
   <div id="stars" aria-live="polite"></div>
   <svg id="board" viewBox="0 0 600 600" aria-label="Drag the round corners"></svg>
@@ -50,7 +53,6 @@
 <div id="panel" hidden>
   <div id="levels"></div>
   <div class="row"><button id="voice"></button><button id="clear">Forget stars</button></div>
-  <p><a href="../../index.html">← Home</a></p>
 </div>
 <script src="stretch-logic.js"></script>
 <script>
@@ -76,6 +78,7 @@ function chime() {
   if (saved.quiet) return;
   try {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
     [523, 659, 784, 1047].forEach((f, i) => {
       const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .12;
       o.frequency.value = f; g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + .35);
@@ -136,7 +139,7 @@ function handles() {
 }
 function redraw() { draw(); handles(); status(); }
 function status() {
-  const list = shapes(), many = level !== S.LEVELS.length - 1 && level !== 10;
+  const list = shapes(), many = level !== S.LEVELS.length - 1; // the champion square has only one answer
   $('stars').textContent = many ? [0, 1].map(i => i < list.length ? '⭐' : '☆').join('') : (list.length ? '⭐' : '☆');
   $('next').disabled = !list.length || level === S.LEVELS.length - 1;
   $('next').classList.toggle('ready', !$('next').disabled);

@@ -172,3 +172,4 @@ Each guard below exists because the mistake happened. Keep them in step with the
 - **Test pages in the browser, not in Node.** A check script that reads `document` outside the page fails. Put the check inside `page.evaluate`. Keep such scripts in the scratchpad, not the repo.
 - **The GitHub Pages settings are not reachable through this proxy.** Say so when asked for a live link, and give the path to the file in the repo.
 - **Commit and push when the standing hook asks, and open a draft pull request after each push.** A merged pull request does not count as open; a new branch push needs a new draft.
+- **Publish a new page where the family can open it.** A private preview link could not be viewed; put lessons on the site, linked from the home page.

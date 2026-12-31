@@ -1,5 +1,5 @@
 // Every Stretch level can be done, does not start done, and says whether a second, different answer exists.
-const S = require('../prototype/games/stretch-logic.js');
+const S = require('../lessons/stretch-logic.js');
 const dots = [];
 for (let x = 0; x < S.SIZE; x++) for (let y = 0; y < S.SIZE; y++) dots.push([x, y]);
 let bad = 0;
