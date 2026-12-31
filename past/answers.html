@@ -46,14 +46,14 @@
         const right = res.filter(r => r && r.score === 1).length, wrong = res.filter(r => r && r.score === 0).length, skipped = res.filter(r => r && r.score === null).length, done = res.filter(Boolean).length;
         return `<section class="sheet" id="LK-${s.code}"><h2>#LK-${s.code} · ${esc(BANK.trackName(s))} · ${esc(s.title)} <span class="sum noprint">${done ? right + " right · " + wrong + " wrong · " + skipped + " skipped" : ""}</span></h2>${s.questions.map((q, i) => `
           <div class="q"><b>Q${i + 1}<br><small>${q.points} pts</small></b><span class="let">${q.answer}</span><span>${esc(q.text)}<br><small>${esc(q.why)}</small></span>
-          <span class="marks row">${MARKS.map(([v, t, name]) => `<button class="btn${res[i] && res[i].score === v ? " on" : ""}" aria-label="${name}" data-q="${q.id}" data-who="${who}" data-v="${v}" type="button">${t}</button>`).join("")}</span></div>`).join("")}</section>`;
+          <span class="marks row">${MARKS.map(([v, t, name]) => `<button class="btn${res[i] && res[i].score === v ? " on" : ""}" aria-label="${name}" data-q="${q.id}" data-who="${who}" data-skill="${q.skill}" data-v="${v}" type="button">${t}</button>`).join("")}</span></div>`).join("")}</section>`;
       }).join("")).join("");
       document.getElementById("jump").innerHTML = BANK.bySubject(BANK.sheets(BANK.viewOf(APP.param("level")))).map(g => `<a class="chip" href="#subject-${g.key}">${g.info.icon} ${esc(g.info.name)}</a>`).join("");
       if (location.hash) { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }
     }
     document.getElementById("key").addEventListener("click", e => {
       const b = e.target.closest("[data-q]"); if (!b) return;
-      APP.addReview({ code: b.dataset.q, kind: "result", who: b.dataset.who, score: b.dataset.v === "null" ? null : +b.dataset.v });
+      APP.addReview({ code: b.dataset.q, kind: "result", who: b.dataset.who, reason: b.dataset.skill, score: b.dataset.v === "null" ? null : +b.dataset.v });
     });
     document.getElementById("printKey").addEventListener("click", () => window.print());
     APP.onReviews = render;

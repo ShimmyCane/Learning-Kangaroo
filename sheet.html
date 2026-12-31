@@ -111,7 +111,7 @@
         if (!pick) { score = null; skipped++; }
         else if (pick === q.answer) { score = 1; right++; mine.filter(x => x.dataset.l === pick).forEach(x => x.classList.add("ok")); }
         else { score = 0; wrong++; mine.filter(x => x.dataset.l === pick).forEach(x => x.classList.add("no")); }
-        APP.addReview({ code: q.id, kind: "result", who, score });
+        APP.addReview({ code: q.id, kind: "result", who, score, reason: q.skill });
       });
       document.getElementById("checkMsg").textContent = right + " right · " + wrong + " wrong · " + skipped + " skipped. Saved for this child.";
     });
