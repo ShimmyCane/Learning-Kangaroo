@@ -17,3 +17,9 @@ Plan page: `../prototype/geometry-wonders.html`. No new sheets until ideas are p
 - Shape tasks for ages 7 to 11: https://nrich.maths.org/curriculum/properties-of-shapes-age-7-11
 
 The midpoint parallelogram (Varignon), corner tearing, stiff triangles, the paper-strip pentagon and cube slices are standard results written from general knowledge, not from a page read here.
+
+## Shape play book (`../prototype/shape-play.html`)
+Asked for: 10 to 25 two-sided sheets, mostly pictures only, some for supervised time.
+- Turned, skinny and odd triangles, not only the usual one: https://pmc.ncbi.nlm.nih.gov/articles/PMC4808058
+- Building shapes from shapes: https://dreme.stanford.edu/publication/evaluating-the-efficacy-of-a-learning-trajectory-for-early-shape-composition
+- Shape prints in dough, making pictures: https://nrich.maths.org/early-years/shape-and-space-activities

@@ -1,6 +1,6 @@
 // Version tracker: one entry per change, newest first. Shown in each page's settings.
 window.LK_VERSIONS = [
-  { version: "2.2.4", date: "2026-12-31", page: "prototype/geometry-wonders.html", summary: "Geometry: a plan page with ten shape discoveries to choose from, drawn, in place of repeating the same tasks for every shape. No new sheets yet." },
+  { version: "2.2.4", date: "2026-12-31", page: "prototype/shape-play.html, prototype/geometry-wonders.html", summary: "Shape play: 20 two-sided picture sheets to pull out now and then, most for exploring alone and six to do together. Also a plan page with ten shape discoveries." },
   { version: "2.2.3", date: "2026-12-30", page: "prototype/geometry.html", summary: "Geometry: drafts of all ten shape sheets, each two-sided, with the same seven tasks for Joey and Roo and harder numbers for Roo. Pick a shape and a track, then print." },
   { version: "2.2.2", date: "2026-12-29", page: "prototype/geometry-triangle.html, convo/convo geometry v0.1.html", summary: "Geometry planning: a prototype page for the triangle sheet (the first of ten shapes), and a planning form to pick the geometry concepts and how they connect. Nothing is printed or built by script yet." },
   { version: "2.2.1", date: "2026-12-29", page: "child.html, tools/make_younger.js, younger-sheets/", summary: "Joey's page shows only the new sheets, with a print for all ten addition sheets and a print for all ten subtraction sheets; the older plan lines are no longer shown on this track." },
